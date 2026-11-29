@@ -50,6 +50,8 @@ Every value `postTypeOverrides` accepts; the first is the default.
   that Facebook rejects leaves the video published with Facebook's own chosen
   frame rather than failing the post. Omit to let Facebook choose
 
+**Mentions:** write `@[Acme Corp](facebook:page:PAGE_ID)` in `content` to mention a Page; it publishes as a real mention in the post text and in a first comment, and links only if that Page allows tagging. <<<full: `search_mentions` on a Facebook channel takes the Page's username, numeric ID or URL (exact match) and returns the token to paste; check its `vanityName`. ||| core: Ask the user for the Page ID if they want a real mention token; this connector cannot look one up.>>> Other channels on the same post get plain `@Acme Corp`.
+
 ---
 
 ## Instagram
@@ -85,6 +87,8 @@ Every value `postTypeOverrides` accepts; the first is the default.
 - `coverUrl` — string, cover image URL for a video or Reel. Instagram accepts a cover image or a cover moment, never both, so this wins over `thumbnailTimestamp`
 - `isAiGenerated` — boolean, `true` shows Instagram's "AI info" label (feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself). Set it only when the user says the content was made with AI
 - `audio` — licensed music for a Reel: `{ audioId, audioVolume?, videoVolume? }`. `audioId` is the digits-only `id` of a track from `get_channel_options` on the Instagram channel (no `q` lists trending tracks, `q` searches); volumes are whole numbers 0 to 100 (default 100). Takes effect with `reel` or `feed_video`. **Only accounts connected through Facebook** (`metadata.connectionMethod: "facebook"` in `list_channels`) get music: on any other Instagram account the field is dropped and the Reel publishes without music, and the search answers `unavailable: "facebook_required"`. Tell the user to reconnect with Facebook rather than promising music. A silent video gets a silent sound track added to a copy so the music can apply
+
+**Mentions:** a plain `@username` in `content` is a mention; no token needed. <<<full: `search_mentions` on an Instagram channel confirms a business or creator account by exact username, only on an account connected through Facebook.>>>
 
 **IMPORTANT:** If you have video and don't set `postTypeOverrides.instagram`, it defaults to `feed_photo` and FAILS. Always set to `reel` or `feed_video` for video.
 

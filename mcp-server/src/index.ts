@@ -1568,7 +1568,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnn> = {
   get_channel_options: { title: "Get channel post-type options", ...READ, why: "GET /api/channels/{id}/options; static capability data." },
   list_channel_sets: { title: "List channel sets", ...READ, why: "GET /api/channel-sets." },
   list_rss_feeds: { title: "List RSS feeds", ...READ, why: "GET /api/rss-feeds; lists configured feeds, fetches none of them." },
-  search_mentions: { title: "Search mentions", ...READ, openWorldHint: true, why: "Read-only, but the lookup is proxied to the connected platform's own search (LinkedIn/X), so it reaches an external service." },
+  search_mentions: { title: "Search mentions", ...READ, openWorldHint: true, why: "Read-only, but the lookup is proxied to the connected platform's own search (X, Bluesky, Mastodon, LinkedIn, Facebook, Instagram), so it reaches an external service." },
   // ---- Widgets: the tool call itself only loads data for the panel -------
   // Any action taken inside the panel is a separate tools/call to the tool
   // named below (create_post, publish_post, delete_post, …), which carries
@@ -2069,7 +2069,10 @@ server.registerTool(
           "The post text content. Optional — defaults to empty for media-only posts. " +
           "X allows 280 characters, or 25,000 when every X channel on the post has a paid X subscription (metadata.xSubscription Basic, Premium or PremiumPlus in list_channels). " +
           "LinkedIn mentions: write @[Display Name](urn:li:organization:ID) for a Page or @[Display Name](urn:li:person:ID) for a person; " +
-          "search_mentions on a LinkedIn channel returns ready-made Page tokens. The token publishes as a real mention on LinkedIn and as plain @Display Name on other channels."
+          "search_mentions on a LinkedIn channel returns ready-made Page tokens. The token publishes as a real mention on LinkedIn and as plain @Display Name on other channels. " +
+          "Facebook Page mentions: write @[Display Name](facebook:page:PAGE_ID); it publishes as a real mention on Facebook (in the post text and in a first comment) and as plain @Display Name on other channels." +
+          " search_mentions on a Facebook channel returns ready-made tokens." +
+          " Instagram needs no token: a plain @username becomes a mention by itself. Every token counts as @Display Name toward character limits."
         ),
       channels: z
         .array(
@@ -3786,7 +3789,10 @@ server.registerTool(
 server.registerTool(
   "search_mentions",
   {
-    description: "Search for @mention suggestions on a channel (X, Bluesky, Mastodon, LinkedIn). On LinkedIn the query is a Page's URL slug (exact match), each result's handle is a ready-to-paste @[Name](urn:li:organization:ID) token, and vanityName is the slug it matched — check it against the Page you meant before using the token, since a display name alone is ambiguous.",
+    description: "Search for @mention suggestions on a channel (X, Bluesky, Mastodon, LinkedIn, Facebook, Instagram). On LinkedIn the query is a Page's URL slug (exact match), each result's handle is a ready-to-paste @[Name](urn:li:organization:ID) token, and vanityName is the slug it matched — check it against the Page you meant before using the token, since a display name alone is ambiguous. " +
+      "On Facebook the query is a Page's username (facebook.com/<username>), numeric Page ID or pasted Page URL (exact match, Pages only), each handle is a ready-to-paste @[Name](facebook:page:ID) token and vanityName is what it matched; the mention links only if that Page allows tagging. " +
+      "On Instagram the query is a business or creator account's exact username and the handle is a plain @username; it needs the account connected through Facebook (metadata.connectionMethod 'facebook' in list_channels), otherwise the answer is an empty list with a notice. " +
+      "When nothing is found, a notice says what to type instead.",
     inputSchema: {
       channelId: z.number().describe("The channel ID to search mentions on."),
       query: z.string().describe("Search query for the mention lookup."),
@@ -5367,6 +5373,7 @@ const UNSERVED_REF_REWRITES: Array<{ tool: string; from: string; to: string }> =
   { tool: "get_channel_options", from: "Numeric place ID from get_channel_options with a `q` search on a Threads channel.", to: "Numeric Threads place ID." },
   { tool: "reply_to_comment", from: "Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports.", to: "Each channel's entry has its postPlatformId and each comment its id." },
   { tool: "search_mentions", from: " search_mentions on a LinkedIn channel returns ready-made Page tokens.", to: "" },
+  { tool: "search_mentions", from: " search_mentions on a Facebook channel returns ready-made tokens.", to: "" },
 ];
 
 /** A tool definition with every reference to an unserved helper rewritten. */

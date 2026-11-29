@@ -234,7 +234,7 @@
         "type": "object",
         "properties": {
           "content": {
-            "description": "The post text content. Optional — defaults to empty for media-only posts. X allows 280 characters, or 25,000 when every X channel on the post has a paid X subscription (metadata.xSubscription Basic, Premium or PremiumPlus in list_channels). LinkedIn mentions: write @[Display Name](urn:li:organization:ID) for a Page or @[Display Name](urn:li:person:ID) for a person; search_mentions on a LinkedIn channel returns ready-made Page tokens. The token publishes as a real mention on LinkedIn and as plain @Display Name on other channels.",
+            "description": "The post text content. Optional — defaults to empty for media-only posts. X allows 280 characters, or 25,000 when every X channel on the post has a paid X subscription (metadata.xSubscription Basic, Premium or PremiumPlus in list_channels). LinkedIn mentions: write @[Display Name](urn:li:organization:ID) for a Page or @[Display Name](urn:li:person:ID) for a person; search_mentions on a LinkedIn channel returns ready-made Page tokens. The token publishes as a real mention on LinkedIn and as plain @Display Name on other channels. Facebook Page mentions: write @[Display Name](facebook:page:PAGE_ID); it publishes as a real mention on Facebook (in the post text and in a first comment) and as plain @Display Name on other channels. search_mentions on a Facebook channel returns ready-made tokens. Instagram needs no token: a plain @username becomes a mention by itself. Every token counts as @Display Name toward character limits.",
             "type": "string"
           },
           "channels": {
@@ -14338,7 +14338,7 @@
     {
       "name": "search_mentions",
       "title": "Search mentions",
-      "description": "Search for @mention suggestions on a channel (X, Bluesky, Mastodon, LinkedIn). On LinkedIn the query is a Page's URL slug (exact match), each result's handle is a ready-to-paste @[Name](urn:li:organization:ID) token, and vanityName is the slug it matched — check it against the Page you meant before using the token, since a display name alone is ambiguous. Use this when you need @mention suggestions from a connected channel while drafting a post.",
+      "description": "Search for @mention suggestions on a channel (X, Bluesky, Mastodon, LinkedIn, Facebook, Instagram). On LinkedIn the query is a Page's URL slug (exact match), each result's handle is a ready-to-paste @[Name](urn:li:organization:ID) token, and vanityName is the slug it matched — check it against the Page you meant before using the token, since a display name alone is ambiguous. On Facebook the query is a Page's username (facebook.com/<username>), numeric Page ID or pasted Page URL (exact match, Pages only), each handle is a ready-to-paste @[Name](facebook:page:ID) token and vanityName is what it matched; the mention links only if that Page allows tagging. On Instagram the query is a business or creator account's exact username and the handle is a plain @username; it needs the account connected through Facebook (metadata.connectionMethod 'facebook' in list_channels), otherwise the answer is an empty list with a notice. When nothing is found, a notice says what to type instead. Use this when you need @mention suggestions from a connected channel while drafting a post.",
       "inputSchema": {
         "type": "object",
         "properties": {

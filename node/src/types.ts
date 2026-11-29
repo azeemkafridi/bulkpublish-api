@@ -714,6 +714,12 @@ export interface CreatePostParams {
    * LinkedIn mentions: `@[Display Name](urn:li:organization:ID)` (Page) or `@[Display Name](urn:li:person:ID)`
    * publish as real mentions on LinkedIn and as plain `@Display Name` everywhere else.
    * `GET /api/channels/{id}/mentions?q=<vanity-name>` on a LinkedIn channel returns ready-made Page tokens.
+   *
+   * Facebook Page mentions: `@[Display Name](facebook:page:PAGE_ID)` publishes as a real mention on Facebook
+   * (in the post text and in a first comment) and as plain `@Display Name` everywhere else.
+   * `GET /api/channels/{id}/mentions?q=<page-username>` on a Facebook channel returns ready-made tokens.
+   * Instagram needs no token: a plain `@username` becomes a mention by itself.
+   * Every token counts as `@Display Name` toward character limits.
    */
   content?: string;
   /** Array of media file IDs to attach. */

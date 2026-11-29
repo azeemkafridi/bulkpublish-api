@@ -78,8 +78,13 @@ When that is what blocks a write, the 403 `PLATFORM_DISABLED` error names the
 <<<full:
 ## Mentions
 
-`search_mentions` works on X, Bluesky, Mastodon and LinkedIn. On LinkedIn the
-query is a Page's URL slug (exact match). On Mastodon each handle is
+`search_mentions` works on X, Bluesky, Mastodon, LinkedIn, Facebook and
+Instagram. On LinkedIn the query is a Page's URL slug (exact match). On Facebook
+it is a Page's username, numeric ID or URL (exact match, Pages only) and the
+handle is a `@[Name](facebook:page:ID)` token. On Instagram it is a business or
+creator account's exact username, the handle is a plain `@username`, and it
+needs the account connected through Facebook; otherwise, and whenever nothing
+matches, the answer carries a `notice` to show the user. On Mastodon each handle is
 `@username` for the same server or `@username@domain` for another, and a full
 `username@domain` query finds accounts the server has not seen yet.
 

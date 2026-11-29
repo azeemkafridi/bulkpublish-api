@@ -404,6 +404,15 @@ a video with sound or remove the music.
   rejects a request carrying both, so when both are set only `coverUrl` is sent.
   Both apply to `feed_video` as well as `reel` — they are the same container.
 
+### Mentions
+
+Instagram needs no token: a plain `@username` in `content` becomes a mention by
+itself when the post publishes.
+
+- `GET /api/channels/{id}/mentions?q=<username>` on an Instagram channel looks up a business or creator account by its exact username and returns its `handle` as `@username`. A personal account cannot be looked up, but typing its username still mentions it.
+- The lookup needs the account connected through Facebook (`metadata.connectionMethod: "facebook"` in the channel list). An account connected with Instagram sign-in answers `{ "users": [], "notice": "..." }`.
+- When nothing matches, the response carries a `notice` saying what to type instead.
+
 ---
 
 ## TikTok
@@ -791,6 +800,19 @@ failing. Anything but digits is rejected with `400 VALIDATION_ERROR`.
   as part of it. The post is reported successful as soon as the video is live.
 - **A cover never fails a post.** If the image cannot be fetched, or Facebook
   rejects it, the video stays published with the frame Facebook chose.
+
+### Mentions
+
+Mention a Facebook Page by writing a token into `content`:
+
+```
+Thanks to @[Acme Corp](facebook:page:1234567890) for hosting us
+```
+
+- `GET /api/channels/{id}/mentions?q=<page-username>` on a Facebook channel returns ready-made tokens in `handle`. The lookup is an exact match, not a name search: the query is the username in the Page's address (`facebook.com/<username>`), its numeric Page ID, or a pasted Page URL. `vanityName` is the username (or ID) it matched, so confirm it is the Page you meant. People's profiles are never returned.
+- The token publishes as a real mention in the post text and in a first comment. It links only when the mentioned Page allows others to tag it.
+- On every other channel of the same post the token publishes as plain `@Acme Corp`, and it counts as `@Acme Corp` toward character limits everywhere.
+- When nothing matches, the response carries a `notice` saying what to type instead.
 
 ---
 

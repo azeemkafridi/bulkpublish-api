@@ -78,9 +78,11 @@ type PlatformGuide = { label: string; guide: (ctx: PromptCtx) => string };
 const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
   facebook: {
     label: "Facebook",
-    guide: () =>
+    guide: (ctx) =>
       "Post types (postTypeOverrides.facebook): post, video, reel, story, carousel. A reel runs 3s to 90s, a story 3s to 60s. " +
-      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`.",
+      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`. " +
+      "Page mentions are written @[Display Name](facebook:page:PAGE_ID)" +
+      (ctx.has("search_mentions") ? "; search_mentions on the Facebook channel with a Page's username, ID or URL returns a ready token (check its vanityName is the Page you meant)." : "."),
   },
   instagram: {
     label: "Instagram",

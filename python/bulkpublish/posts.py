@@ -178,7 +178,14 @@ class PostsResource:
         """Create a new post.
 
         Args:
-            content: The text content of the post.
+            content: The text content of the post. Mention tokens:
+                ``@[Display Name](urn:li:organization:ID)`` (or ``urn:li:person:ID``)
+                is a real mention on LinkedIn, ``@[Display Name](facebook:page:PAGE_ID)``
+                a real mention on Facebook (in the post text and in a first comment);
+                both publish as plain ``@Display Name`` on every other channel and
+                count as ``@Display Name`` toward character limits.
+                ``GET /api/channels/{id}/mentions`` returns ready-made tokens.
+                Instagram needs no token: a plain ``@username`` becomes a mention.
             channels: Target channels, each a dict with ``channelId`` and
                 ``platform`` keys.
             status: Initial status — ``"draft"`` or ``"scheduled"``.

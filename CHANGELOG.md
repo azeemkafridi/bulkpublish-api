@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-29 — Facebook Page mentions and Instagram account lookup
+
+Node SDK **1.51.0** · Python **0.51.0** · MCP **1.63.0** · spec + Postman
+
+### Added
+
+- **Facebook Page mentions in `content`:** write `@[Display Name](facebook:page:PAGE_ID)`. It publishes as a real mention on Facebook (in the post text and in a first comment) and as plain `@Display Name` on every other channel of the same post, and counts as `@Display Name` toward every character limit. The mention links only when the mentioned Page allows others to tag it. Instagram needs no token: a plain `@username` becomes a mention by itself.
+- **`GET /api/channels/{id}/mentions` on Facebook and Instagram.** Facebook matches Pages exactly by the username in the Page's address (`facebook.com/<username>`), a numeric Page ID or a pasted Page URL; a person's profile is never returned. Each result's `handle` is the ready-to-insert token and `vanityName` the username (or ID) it matched. Instagram matches business and creator accounts by exact username and returns a plain `@username`; it needs the account connected through Facebook (`metadata.connectionMethod: "facebook"`), and an account connected with Instagram sign-in answers `{ users: [], notice }`. When a Facebook or Instagram lookup finds nothing, the response carries a `notice` saying what to type instead.
+- `vanityName` is now present on LinkedIn and Facebook results, and `notice` is described as a sentence to show the user in every case it appears.
+- **MCP:** `search_mentions` describes the Facebook and Instagram lookups; the `create_post` `content` description and the Facebook prompt guide carry the Facebook token.
+- Documented in the spec (the mentions endpoint, its 200 response, `vanityName`, and `content` on `POST /api/posts`), the Postman mentions request, the platforms guide (new Mentions sections under Facebook and Instagram), the README and MCP README tables, the Node `CreatePostParams.content` JSDoc, the Python `create` docstring, and the platform-reference and manage-channels skills. Host-parity snapshots refreshed.
+
 ## 2026-11-28 — Music on Instagram Reels
 
 Node SDK **1.50.0** · Python **0.50.0** · MCP **1.62.0** · spec + Postman
