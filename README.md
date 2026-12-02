@@ -437,6 +437,14 @@ See the [rate limits guide](guides/rate-limits.md) for headers, backoff strategi
 | **n8n** | [n8n-nodes-bulkpublish](https://github.com/azeemkafridi/n8n-nodes-bulkpublish) | Settings > Community Nodes > `n8n-nodes-bulkpublish` |
 | **Homebrew** | [homebrew-bulkpublish](https://github.com/azeemkafridi/homebrew-bulkpublish) | `brew tap azeemkafridi/bulkpublish && brew install bulkpublish` |
 
+### Build Zaps from ChatGPT or Claude
+
+You can build Zaps with BulkPublish from supported AI tools such as ChatGPT and Claude through Zapier. Describe the workflow you want, including what should trigger it and what should happen next, for example:
+
+> When a new row is added to my "Content" Google Sheet, schedule it as a post on LinkedIn and X with BulkPublish at the date in the row.
+
+Your assistant can build a Zap that keeps running on Zapier after the chat ends, triggered by an event or a schedule. Zapier handles authentication with each connected app (BulkPublish connects with an API key from **Settings → Developer**). See [Zapier's Help Center](https://help.zapier.com/) for current availability, plan requirements, and setup instructions.
+
 ## Links
 
 | Resource | URL |
