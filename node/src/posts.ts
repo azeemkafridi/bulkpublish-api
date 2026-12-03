@@ -5,6 +5,7 @@ import type {
   ListPostsResponse,
   CreatePostParams,
   UpdatePostParams,
+  PatchPostParams,
   RejectPostParams,
   ApprovePostParams,
   PublishPostResponse,
@@ -154,6 +155,26 @@ export class PostsResource {
    */
   update(id: number, params: UpdatePostParams): Promise<Post> {
     return this.http.put<Post>(`/api/posts/${id}`, params);
+  }
+
+  /**
+   * Change a post's assignee or its repeat-schedule link
+   * (`PATCH /api/posts/{id}`). These are not part of `update()`, the full
+   * save, so an edit cannot clear a teammate's assignment by accident. Any
+   * other field is refused with 400.
+   *
+   * @param id - The post ID.
+   * @param params - `assignedUserId` and/or `recurringScheduleId`; `null` clears either.
+   * @returns The updated post.
+   *
+   * @example
+   * ```typescript
+   * await bp.posts.patch(42, { assignedUserId: 'user_abc123' });
+   * await bp.posts.patch(42, { recurringScheduleId: null }); // detach from its repeat schedule
+   * ```
+   */
+  patch(id: number, params: PatchPostParams): Promise<Post> {
+    return this.http.patch<Post>(`/api/posts/${id}`, params);
   }
 
   /**

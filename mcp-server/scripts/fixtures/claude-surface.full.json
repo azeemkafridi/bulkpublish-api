@@ -1953,14 +1953,15 @@
                 ]
               },
               "threads": {
-                "description": "Post type for the post's Threads destinations.",
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
                 "type": "string",
                 "enum": [
                   "text",
                   "image",
                   "video",
                   "carousel",
-                  "repost"
+                  "repost",
+                  "thread"
                 ]
               },
               "bluesky": {
@@ -10989,6 +10990,68 @@
               ]
             }
           },
+          "platformThreadParts": {
+            "description": "Optional. Replace the per-platform thread parts, keyed by platform, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post they replace threadParts for that platform; in any other post, a platform whose postTypeOverrides value is \"thread\" publishes these parts as its own thread (at least 2 parts) while the others publish the post as usual. Not available on a post with a recurring schedule. Omit to leave them unchanged.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "Thread part content."
+                  },
+                  "mediaFileIds": {
+                    "description": "Media files for this thread part.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "poll": {
+                    "description": "Optional poll on this part. X and Threads post it on whichever part carries it, replies included; Mastodon only on the first part; Bluesky has no polls. A part with a poll cannot have mediaFileIds and needs text (its question).",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "options": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 25
+                            },
+                            "description": "2 to 4 choices, 1 to 25 characters each."
+                          },
+                          "durationMinutes": {
+                            "description": "How long the poll runs, 5 to 10080 minutes. Default 1440 (one day). X and Mastodon only; Threads polls run 24 hours.",
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 10080
+                          }
+                        },
+                        "required": [
+                          "options"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          },
           "assignedUserId": {
             "description": "Optional. The member expected to act on this post next (a user id from the organization), or null to unassign. Omit to leave the assignment unchanged.",
             "anyOf": [
@@ -11094,14 +11157,15 @@
                 ]
               },
               "threads": {
-                "description": "Post type for the post's Threads destinations.",
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
                 "type": "string",
                 "enum": [
                   "text",
                   "image",
                   "video",
                   "carousel",
-                  "repost"
+                  "repost",
+                  "thread"
                 ]
               },
               "bluesky": {
@@ -13993,7 +14057,7 @@
     {
       "name": "get_channel_options",
       "title": "Get channel post-type options",
-      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. Use this when you need a platform's valid post types before creating a post for it.",
+      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. When the platform refuses the channel's access (revoked or expired), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is flagged needsReconnect: ask the user to reconnect it from the Channels page. Use this when you need a platform's valid post types before creating a post for it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -15126,6 +15190,197 @@
             "description": "IANA timezone (e.g. \"America/New_York\"). Defaults to UTC.",
             "type": "string"
           },
+          "postFormat": {
+            "description": "'thread' to post a multi-part thread on every run (send threadParts too); 'post' (the default) for a single post.",
+            "type": "string",
+            "enum": [
+              "post",
+              "thread"
+            ]
+          },
+          "threadParts": {
+            "description": "Thread parts, required when postFormat is 'thread' (at least 2), replayed on every run. Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Thread part content."
+                },
+                "mediaFileIds": {
+                  "description": "Media files for this thread part.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "content"
+              ]
+            }
+          },
+          "postTypeOverrides": {
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "type": "object",
+            "properties": {
+              "instagram": {
+                "description": "Post type for the post's Instagram destinations.",
+                "type": "string",
+                "enum": [
+                  "feed_photo",
+                  "feed_video",
+                  "reel",
+                  "story",
+                  "carousel"
+                ]
+              },
+              "facebook": {
+                "description": "Post type for the post's Facebook destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "video",
+                  "reel",
+                  "story",
+                  "carousel"
+                ]
+              },
+              "x": {
+                "description": "Post type for the post's X destinations.",
+                "type": "string",
+                "enum": [
+                  "tweet",
+                  "video",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "tiktok": {
+                "description": "Post type for the post's TikTok destinations.",
+                "type": "string",
+                "enum": [
+                  "video",
+                  "photo_slideshow"
+                ]
+              },
+              "youtube": {
+                "description": "Post type for the post's YouTube destinations.",
+                "type": "string",
+                "enum": [
+                  "video",
+                  "short"
+                ]
+              },
+              "threads": {
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "repost",
+                  "thread"
+                ]
+              },
+              "bluesky": {
+                "description": "Post type for the post's Bluesky destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "video",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "linkedin": {
+                "description": "document: one PDF, Word or PowerPoint file from the media library (exactly one document, no images or videos; title from platformSpecific.linkedin.documentTitle). poll: a question with 2-4 answers from platformSpecific.linkedin.poll (needs post text, no media). reshare: shares an existing LinkedIn post from platformSpecific.linkedin.reshareId (post text optional, no media).",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "multi_image",
+                  "pdf_carousel",
+                  "article",
+                  "document",
+                  "poll",
+                  "reshare"
+                ]
+              },
+              "pinterest": {
+                "description": "Post type for the post's Pinterest destinations.",
+                "type": "string",
+                "enum": [
+                  "pin",
+                  "video_pin",
+                  "carousel"
+                ]
+              },
+              "gmb": {
+                "description": "Post type for the post's Google Business Profile destinations.",
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "event",
+                  "offer"
+                ]
+              },
+              "mastodon": {
+                "description": "Post type for the post's Mastodon destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "discord": {
+                "description": "Post type for the post's Discord destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "telegram": {
+                "description": "Post type for the post's Telegram destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "tumblr": {
+                "description": "Post type for the post's Tumblr destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "snapchat": {
+                "description": "story (default): 1 image or video, caption NOT sent. saved_story: 1 image or video with a title. spotlight: video only, 6–60s, caption becomes the description. Story videos must be 5–60s; a video outside its range is refused when the post is scheduled or published. saved_story video length is not checked.",
+                "type": "string",
+                "enum": [
+                  "story",
+                  "saved_story",
+                  "spotlight"
+                ]
+              }
+            }
+          },
+          "platformSpecific": {
+            "description": "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
           "isActive": {
             "description": "Whether the schedule starts active. Defaults to true.",
             "type": "boolean"
@@ -15247,7 +15502,7 @@
     {
       "name": "update_schedule",
       "title": "Update recurring schedule",
-      "description": "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, or active status. The next run time is recomputed by the server when timing changes. Use this when the user wants to change a recurring schedule.",
+      "description": "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes. Use this when the user wants to change a recurring schedule.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -15455,6 +15710,197 @@
           "timezone": {
             "description": "New IANA timezone.",
             "type": "string"
+          },
+          "postFormat": {
+            "description": "Optional. 'thread' to turn the schedule into a multi-part thread (needs threadParts, in this call or already stored), 'post' for a single post.",
+            "type": "string",
+            "enum": [
+              "post",
+              "thread"
+            ]
+          },
+          "threadParts": {
+            "description": "Optional. Replace the thread parts (at least 2 for a thread). Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Thread part content."
+                },
+                "mediaFileIds": {
+                  "description": "Media files for this thread part.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "content"
+              ]
+            }
+          },
+          "postTypeOverrides": {
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "type": "object",
+            "properties": {
+              "instagram": {
+                "description": "Post type for the post's Instagram destinations.",
+                "type": "string",
+                "enum": [
+                  "feed_photo",
+                  "feed_video",
+                  "reel",
+                  "story",
+                  "carousel"
+                ]
+              },
+              "facebook": {
+                "description": "Post type for the post's Facebook destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "video",
+                  "reel",
+                  "story",
+                  "carousel"
+                ]
+              },
+              "x": {
+                "description": "Post type for the post's X destinations.",
+                "type": "string",
+                "enum": [
+                  "tweet",
+                  "video",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "tiktok": {
+                "description": "Post type for the post's TikTok destinations.",
+                "type": "string",
+                "enum": [
+                  "video",
+                  "photo_slideshow"
+                ]
+              },
+              "youtube": {
+                "description": "Post type for the post's YouTube destinations.",
+                "type": "string",
+                "enum": [
+                  "video",
+                  "short"
+                ]
+              },
+              "threads": {
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "repost",
+                  "thread"
+                ]
+              },
+              "bluesky": {
+                "description": "Post type for the post's Bluesky destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "video",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "linkedin": {
+                "description": "document: one PDF, Word or PowerPoint file from the media library (exactly one document, no images or videos; title from platformSpecific.linkedin.documentTitle). poll: a question with 2-4 answers from platformSpecific.linkedin.poll (needs post text, no media). reshare: shares an existing LinkedIn post from platformSpecific.linkedin.reshareId (post text optional, no media).",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "multi_image",
+                  "pdf_carousel",
+                  "article",
+                  "document",
+                  "poll",
+                  "reshare"
+                ]
+              },
+              "pinterest": {
+                "description": "Post type for the post's Pinterest destinations.",
+                "type": "string",
+                "enum": [
+                  "pin",
+                  "video_pin",
+                  "carousel"
+                ]
+              },
+              "gmb": {
+                "description": "Post type for the post's Google Business Profile destinations.",
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "event",
+                  "offer"
+                ]
+              },
+              "mastodon": {
+                "description": "Post type for the post's Mastodon destinations.",
+                "type": "string",
+                "enum": [
+                  "post",
+                  "thread",
+                  "repost"
+                ]
+              },
+              "discord": {
+                "description": "Post type for the post's Discord destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "telegram": {
+                "description": "Post type for the post's Telegram destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "tumblr": {
+                "description": "Post type for the post's Tumblr destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "snapchat": {
+                "description": "story (default): 1 image or video, caption NOT sent. saved_story: 1 image or video with a title. spotlight: video only, 6–60s, caption becomes the description. Story videos must be 5–60s; a video outside its range is refused when the post is scheduled or published. saved_story video length is not checked.",
+                "type": "string",
+                "enum": [
+                  "story",
+                  "saved_story",
+                  "spotlight"
+                ]
+              }
+            }
+          },
+          "platformSpecific": {
+            "description": "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
           },
           "isActive": {
             "description": "Enable or disable the schedule.",
@@ -18913,7 +19359,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. Some platforms have no comment access (TikTok, Pinterest, Google Business, Telegram, Snapchat) and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram and Snapchat have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -19235,7 +19681,7 @@
     {
       "name": "moderate_comment",
       "title": "Like, hide or delete comment",
-      "description": "Like, unlike, hide, unhide or delete a comment on one of the workspace's published posts, on the platform, as the channel the post was published to. Likes and hides can be undone; delete is permanent and needs a role that can publish. Hiding or deleting also removes the comment from the Inbox. Which actions a channel supports is in its commentActions from list_post_comments (Threads supports hide and unhide; Facebook supports hide, unhide and delete). A comment hidden on Threads or Facebook comes back with hidden: true. If the channel's connection has stopped working, the call is refused and the channel needs reconnecting from the Channels page. Replying to and moderating comments is on every plan except Free; on Free, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to like, hide or delete a comment on one of their published posts.",
+      "description": "Like, unlike, hide, unhide or delete a comment on one of the workspace's published posts, on the platform, as the channel the post was published to. Likes and hides can be undone; delete is permanent and needs a role that can publish. Hiding or deleting also removes the comment from the Inbox. Which actions a channel supports is in its commentActions from list_post_comments (Threads supports hide and unhide; Facebook supports hide, unhide and delete; TikTok supports like, unlike, hide, unhide and delete once comments and insights are enabled for the account). A comment hidden on Threads or Facebook comes back with hidden: true. If the channel's connection has stopped working, the call is refused and the channel needs reconnecting from the Channels page. Replying to and moderating comments is on every plan except Free; on Free, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to like, hide or delete a comment on one of their published posts.",
       "inputSchema": {
         "type": "object",
         "properties": {

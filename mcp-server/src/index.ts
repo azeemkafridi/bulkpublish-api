@@ -245,7 +245,7 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
     x: z.enum(["tweet", "video", "thread", "repost"]).optional().describe("Post type for the post's X destinations."),
     tiktok: z.enum(["video", "photo_slideshow"]).optional().describe("Post type for the post's TikTok destinations."),
     youtube: z.enum(["video", "short"]).optional().describe("Post type for the post's YouTube destinations."),
-    threads: z.enum(["text", "image", "video", "carousel", "repost"]).optional().describe("Post type for the post's Threads destinations."),
+    threads: z.enum(["text", "image", "video", "carousel", "repost", "thread"]).optional().describe("Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts)."),
     bluesky: z.enum(["post", "video", "thread", "repost"]).optional().describe("Post type for the post's Bluesky destinations."),
     linkedin: z
       .enum(["post", "multi_image", "pdf_carousel", "article", "document", "poll", "reshare"])
@@ -3440,6 +3440,21 @@ server.registerTool(
         .describe(
           "Optional. Replace the thread parts (at least 2 when postFormat is thread). Every part is measured against the character limit of every platform the post targets; an over-long part is rejected naming the part, platform and limit."
         ),
+      platformThreadParts: z
+        .record(
+          z.string(),
+          z.array(
+            z.object({
+              content: z.string().describe("Thread part content."),
+              mediaFileIds: z.array(z.number()).optional().describe("Media files for this thread part."),
+              poll: THREAD_PART_POLL_SCHEMA,
+            })
+          )
+        )
+        .optional()
+        .describe(
+          'Optional. Replace the per-platform thread parts, keyed by platform, e.g. { "x": [{ "content": "Part 1" }, { "content": "Part 2" }] }. In a thread post they replace threadParts for that platform; in any other post, a platform whose postTypeOverrides value is "thread" publishes these parts as its own thread (at least 2 parts) while the others publish the post as usual. Not available on a post with a recurring schedule. Omit to leave them unchanged.'
+        ),
       assignedUserId: z
         .string()
         .nullable()
@@ -3521,6 +3536,7 @@ server.registerTool(
     platformMediaFileIds,
     postFormat,
     threadParts,
+    platformThreadParts,
     assignedUserId,
     recurringScheduleId,
   }) => {
@@ -3531,6 +3547,7 @@ server.registerTool(
     if (platformMediaFileIds !== undefined) body.platformMediaFileIds = platformMediaFileIds;
     if (postFormat !== undefined) body.postFormat = postFormat;
     if (threadParts !== undefined) body.threadParts = threadParts;
+    if (platformThreadParts !== undefined) body.platformThreadParts = platformThreadParts;
     if (status !== undefined) body.status = status;
     if (scheduledAt !== undefined) body.scheduledAt = scheduledAt;
     if (timezone !== undefined) body.timezone = timezone;
@@ -3726,7 +3743,8 @@ server.registerTool(
   "get_channel_options",
   {
     description: "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. " +
-      "Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now.",
+      "Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. " +
+      "When the platform refuses the channel's access (revoked or expired), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is flagged needsReconnect: ask the user to reconnect it from the Channels page.",
     inputSchema: {
       channelId: z.number().describe("The channel ID to get options for, from list_channels."),
       q: z
@@ -3947,6 +3965,28 @@ server.registerTool(
         .string()
         .optional()
         .describe('IANA timezone (e.g. "America/New_York"). Defaults to UTC.'),
+      postFormat: z
+        .enum(["post", "thread"])
+        .optional()
+        .describe("'thread' to post a multi-part thread on every run (send threadParts too); 'post' (the default) for a single post."),
+      threadParts: z
+        .array(
+          z.object({
+            content: z.string().describe("Thread part content."),
+            mediaFileIds: z.array(z.number()).optional().describe("Media files for this thread part."),
+          })
+        )
+        .optional()
+        .describe(
+          "Thread parts, required when postFormat is 'thread' (at least 2), replayed on every run. Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit."
+        ),
+      postTypeOverrides: POST_TYPE_OVERRIDES_SCHEMA,
+      platformSpecific: z
+        .record(z.string(), z.record(z.string(), z.unknown()))
+        .optional()
+        .describe(
+          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
+        ),
       isActive: z
         .boolean()
         .optional()
@@ -3959,7 +3999,7 @@ server.registerTool(
         ),
     },
   },
-  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, mediaFileIds, platformMediaFileIds, timezone, isActive, requireApproval }) => {
+  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
     const body: Record<string, unknown> = {
       name,
       channelIds,
@@ -3971,6 +4011,10 @@ server.registerTool(
     if (contentTemplate !== undefined) body.contentTemplate = contentTemplate;
     if (mediaFileIds !== undefined) body.mediaFileIds = mediaFileIds;
     if (platformMediaFileIds !== undefined) body.platformMediaFileIds = platformMediaFileIds;
+    if (postFormat !== undefined) body.postFormat = postFormat;
+    if (threadParts !== undefined) body.threadParts = threadParts;
+    if (postTypeOverrides !== undefined) body.postTypeOverrides = postTypeOverrides;
+    if (platformSpecific !== undefined) body.platformSpecific = platformSpecific;
     if (timezone) body.timezone = timezone;
     if (isActive !== undefined) body.isActive = isActive;
     if (requireApproval !== undefined) body.requireApproval = requireApproval;
@@ -3986,7 +4030,7 @@ server.registerTool(
 server.registerTool(
   "update_schedule",
   {
-    description: "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, or active status. The next run time is recomputed by the server when timing changes.",
+    description: "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes.",
     inputSchema: {
       scheduleId: z.number().describe("The schedule ID to update."),
       name: z.string().optional().describe("New schedule name."),
@@ -4016,6 +4060,28 @@ server.registerTool(
         'Optional. Which of mediaFileIds each platform gets on every run, keyed by platform, e.g. { "x": [12] }. A platform that is not listed gets all of them; an empty list posts it without media; every id must also be in the schedule\'s mediaFileIds. Sending it replaces the stored choice. When it is omitted but mediaFileIds changes, files no longer attached are dropped from each list, and a platform left with none of the files it named goes back to all of them.'
       ),
       timezone: z.string().optional().describe("New IANA timezone."),
+      postFormat: z
+        .enum(["post", "thread"])
+        .optional()
+        .describe("Optional. 'thread' to turn the schedule into a multi-part thread (needs threadParts, in this call or already stored), 'post' for a single post."),
+      threadParts: z
+        .array(
+          z.object({
+            content: z.string().describe("Thread part content."),
+            mediaFileIds: z.array(z.number()).optional().describe("Media files for this thread part."),
+          })
+        )
+        .optional()
+        .describe(
+          "Optional. Replace the thread parts (at least 2 for a thread). Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit."
+        ),
+      postTypeOverrides: POST_TYPE_OVERRIDES_SCHEMA,
+      platformSpecific: z
+        .record(z.string(), z.record(z.string(), z.unknown()))
+        .optional()
+        .describe(
+          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
+        ),
       isActive: z
         .boolean()
         .optional()
@@ -4028,7 +4094,7 @@ server.registerTool(
         ),
     },
   },
-  async ({ scheduleId, name, contentTemplate, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, timezone, isActive, requireApproval }) => {
+  async ({ scheduleId, name, contentTemplate, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
     const body: Record<string, unknown> = {};
     if (name !== undefined) body.name = name;
     if (contentTemplate !== undefined) body.contentTemplate = contentTemplate;
@@ -4038,6 +4104,10 @@ server.registerTool(
     if (dayOfMonth !== undefined) body.dayOfMonth = dayOfMonth;
     if (mediaFileIds !== undefined) body.mediaFileIds = mediaFileIds;
     if (platformMediaFileIds !== undefined) body.platformMediaFileIds = platformMediaFileIds;
+    if (postFormat !== undefined) body.postFormat = postFormat;
+    if (threadParts !== undefined) body.threadParts = threadParts;
+    if (postTypeOverrides !== undefined) body.postTypeOverrides = postTypeOverrides;
+    if (platformSpecific !== undefined) body.platformSpecific = platformSpecific;
     if (timezone !== undefined) body.timezone = timezone;
     if (isActive !== undefined) body.isActive = isActive;
     if (requireApproval !== undefined) body.requireApproval = requireApproval;
@@ -5275,7 +5345,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "list_post_comments",
     {
-      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. Some platforms have no comment access (TikTok, Pinterest, Google Business, Telegram, Snapchat) and say so in a notice.",
+      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram and Snapchat have no comment access and say so in a notice.",
       inputSchema: {
         postId: z.number().describe("The post id."),
         commentsLimit: z.number().optional().describe("Max comments per channel (default 25, max 100)."),
@@ -5317,7 +5387,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "moderate_comment",
     {
-      description: "Like, unlike, hide, unhide or delete a comment on one of the workspace's published posts, on the platform, as the channel the post was published to. Likes and hides can be undone; delete is permanent and needs a role that can publish. Hiding or deleting also removes the comment from the Inbox. Which actions a channel supports is in its commentActions from list_post_comments (Threads supports hide and unhide; Facebook supports hide, unhide and delete). A comment hidden on Threads or Facebook comes back with hidden: true." +
+      description: "Like, unlike, hide, unhide or delete a comment on one of the workspace's published posts, on the platform, as the channel the post was published to. Likes and hides can be undone; delete is permanent and needs a role that can publish. Hiding or deleting also removes the comment from the Inbox. Which actions a channel supports is in its commentActions from list_post_comments (Threads supports hide and unhide; Facebook supports hide, unhide and delete; TikTok supports like, unlike, hide, unhide and delete once comments and insights are enabled for the account). A comment hidden on Threads or Facebook comes back with hidden: true." +
         RECONNECT +
         MODERATION_AVAILABILITY,
       inputSchema: {

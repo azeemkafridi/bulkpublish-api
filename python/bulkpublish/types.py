@@ -361,6 +361,37 @@ class ChannelOptions(TypedDict, total=False):
     unavailable: Any  # bool (Threads) or str (Instagram)
 
 
+class MentionUser(TypedDict, total=False):
+    """One account from :meth:`ChannelsResource.mentions`.
+
+    ``handle`` is what to insert into the post text: ``@username`` on X,
+    Bluesky and Instagram, ``@username`` or ``@username@domain`` on Mastodon,
+    and a ready-made token on LinkedIn (``@[Name](urn:li:organization:ID)``)
+    and Facebook (``@[Name](facebook:page:ID)``). ``vanityName`` is present on
+    LinkedIn and Facebook results only: the Page's URL slug or username (or
+    the Page ID when that was the query), i.e. the value the search matched on.
+    """
+
+    id: str
+    handle: str
+    name: str
+    profileImage: Optional[str]
+    vanityName: Optional[str]
+
+
+class MentionSearchResult(TypedDict, total=False):
+    """Response from ``GET /api/channels/{id}/mentions``.
+
+    ``notice`` is a sentence to show the user, present when nothing could be
+    searched (a LinkedIn personal channel without a connected Page, an
+    Instagram account connected with Instagram sign-in) or when a Facebook or
+    Instagram lookup found nothing.
+    """
+
+    users: List[MentionUser]
+    notice: str
+
+
 # ---------------------------------------------------------------------------
 # Media
 # ---------------------------------------------------------------------------

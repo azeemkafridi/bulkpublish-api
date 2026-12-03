@@ -146,7 +146,7 @@ Tools marked ★ are in the `core` profile (see [Tool profiles](#tool-profiles))
 | **Posts** | |
 | `create_post` ★ | Create and optionally schedule a post (supports reels, stories, carousels, threads via `postTypeOverrides`) |
 | `compose_post` ★ | Open an interactive composer UI (MCP Apps) to draft/schedule a post; submits via `create_post` |
-| `update_post` ★ | Update a draft or scheduled post: content, timing, media, labels, the full channel list (add or drop channels), per-platform text, thread parts, assignee and recurring schedule |
+| `update_post` ★ | Update a draft, scheduled, failed or partial post: content, timing, media, labels, the full channel list (add or drop channels), per-platform text, thread parts, assignee and recurring schedule |
 | `get_post` ★ | Get a single post with full details |
 | `list_posts` ★ | List posts with filters (status, search, date range, labels, recurring) |
 | `delete_post` ★ | Delete a post |
@@ -159,7 +159,7 @@ Tools marked ★ are in the `core` profile (see [Tool profiles](#tool-profiles))
 | `bulk_posts` ✉ | Bulk delete, retry or reschedule up to 100 posts |
 | `share_post` ✉ | Get a review link for one post that anyone with it can open without an account |
 | `unshare_post` ✉ | Stop a post's review link from working |
-| `get_queue_slot` ★ | Get the next optimal time slot for a channel |
+| `get_queue_slot` ★ | Get the workspace's next free queue slot |
 | **Channels** | |
 | `list_channels` ★ | List all connected social media channels |
 | `list_platforms` | List which platforms can be connected right now |

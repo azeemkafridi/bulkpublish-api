@@ -25,7 +25,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | X | `x` | `tweet`, `video`, `thread`, `repost` |
 | TikTok | `tiktok` | `video`, `photo_slideshow` |
 | YouTube | `youtube` | `video`, `short` |
-| Threads | `threads` | `text`, `image`, `video`, `carousel`, `repost` |
+| Threads | `threads` | `text`, `image`, `video`, `carousel`, `repost`, `thread` |
 | Bluesky | `bluesky` | `post`, `video`, `thread`, `repost` |
 | LinkedIn | `linkedin` | `post`, `multi_image`, `pdf_carousel`, `article`, `document`, `poll`, `reshare` |
 | Pinterest | `pinterest` | `pin`, `video_pin`, `carousel` |

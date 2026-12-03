@@ -8,6 +8,8 @@ import type {
   ChannelOptionsParams,
   ChannelOptionsResponse,
   DeleteChannelResponse,
+  MentionSearchParams,
+  MentionSearchResponse,
   UpdateChannelParams,
   UpdateChannelResponse,
 } from './types.js';
@@ -138,6 +140,11 @@ export class ChannelsResource {
    * `unavailable: 'disabled'` means music is not available for this workspace
    * right now.
    *
+   * When the platform refuses the channel's access (revoked or expired), the
+   * call throws a `BulkPublishError` with `status` 409 and `code`
+   * `'CHANNEL_NEEDS_RECONNECT'`, and the channel is flagged `needsReconnect`:
+   * reconnect it from the Channels page in the app.
+   *
    * @param id - The channel ID.
    * @param params - Optional per-platform query (`q`, `boardId`, `audioType`, `probe`).
    *
@@ -163,5 +170,36 @@ export class ChannelsResource {
       probe: params?.probe ? '1' : undefined,
     };
     return this.http.get<ChannelOptionsResponse>(`/api/channels/${id}/options`, query);
+  }
+
+  /**
+   * Search accounts on a channel's platform to @mention in post content.
+   * Supported on X, Bluesky, Mastodon, LinkedIn, Facebook and Instagram; other
+   * platforms return an empty `users` list. Insert a result's `handle` into the
+   * post text as it is.
+   *
+   * - Mastodon searches on the account's own server: `@username` for an
+   *   account there, `@username@domain` for one elsewhere.
+   * - LinkedIn matches Pages by their exact URL slug (a pasted URL works);
+   *   people cannot be searched. A personal profile channel uses a connected
+   *   Page in the same workspace; without one the answer is
+   *   `{ users: [], notice }`.
+   * - Facebook matches Pages exactly, by username, numeric Page ID or pasted
+   *   URL. The mention links only when that Page allows others to tag it.
+   * - Instagram matches business and creator accounts by exact username, and
+   *   needs the account connected through Facebook (otherwise
+   *   `{ users: [], notice }`).
+   *
+   * @param id - The channel ID.
+   * @param params - `{ q }`, the search query (up to 100 characters).
+   *
+   * @example
+   * ```typescript
+   * const { users, notice } = await bp.channels.mentions(12, { q: 'bulkpublish' });
+   * const token = users[0]?.handle; // e.g. '@[BulkPublish](urn:li:organization:123)'
+   * ```
+   */
+  mentions(id: number, params: MentionSearchParams): Promise<MentionSearchResponse> {
+    return this.http.get<MentionSearchResponse>(`/api/channels/${id}/mentions`, { q: params.q });
   }
 }

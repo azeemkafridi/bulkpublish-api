@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 if TYPE_CHECKING:
     from .client import _BaseClient
 
-from .types import Channel, ChannelHealth, ChannelOptions, PlatformAvailability
+from .types import Channel, ChannelHealth, ChannelOptions, MentionSearchResult, PlatformAvailability
 
 
 class ChannelsResource:
@@ -208,6 +208,11 @@ class ChannelsResource:
         and ``unavailable: "disabled"`` means music is not available for this
         workspace right now.
 
+        When the platform refuses the channel's access (revoked or expired),
+        the call raises :class:`~bulkpublish.exceptions.ConflictError` (409,
+        code ``CHANNEL_NEEDS_RECONNECT``) and the channel is flagged
+        ``needsReconnect``: reconnect it from the Channels page in the app.
+
         Args:
             channel_id: The channel's unique identifier.
             q: Search term. Threads: place search. Instagram: track search
@@ -235,6 +240,47 @@ class ChannelsResource:
             "GET",
             f"/api/channels/{channel_id}/options",
             params=_options_params(q, board_id, audio_type, probe),
+        )
+
+
+    # -- Mentions -------------------------------------------------------------
+
+    def mentions(self, channel_id: str, *, q: str) -> MentionSearchResult:
+        """Search accounts on a channel's platform to @mention in post content.
+
+        Supported on X, Bluesky, Mastodon, LinkedIn, Facebook and Instagram;
+        other platforms return an empty ``users`` list. Insert a result's
+        ``handle`` into the post text as it is.
+
+        - **Mastodon** searches on the account's own server: ``@username`` for
+          an account there, ``@username@domain`` for one elsewhere.
+        - **LinkedIn** matches Pages by their exact URL slug
+          (linkedin.com/company/<slug>, a pasted URL works); people cannot be
+          searched. ``handle`` is the token ``@[Name](urn:li:organization:ID)``.
+          A personal profile channel uses a connected Page in the same
+          workspace for the lookup; without one the answer is
+          ``{"users": [], "notice": ...}``.
+        - **Facebook** matches Pages exactly, by username, numeric Page ID or
+          pasted Page URL; ``handle`` is ``@[Name](facebook:page:ID)``. It links
+          only when the mentioned Page allows others to tag it.
+        - **Instagram** matches business and creator accounts by exact
+          username; ``handle`` is a plain ``@username``. Needs the account
+          connected through Facebook, otherwise ``{"users": [], "notice": ...}``.
+
+        Queries under 2 characters return an empty list without a lookup.
+
+        Args:
+            channel_id: The channel's unique identifier.
+            q: Search query (up to 100 characters).
+
+        Example::
+
+            res = bp.channels.mentions("12", q="bulkpublish")
+            for user in res["users"]:
+                print(user["handle"], user.get("vanityName"))
+        """
+        return self._client._request(
+            "GET", f"/api/channels/{channel_id}/mentions", params={"q": q}
         )
 
 
@@ -324,4 +370,10 @@ class AsyncChannelsResource:
             "GET",
             f"/api/channels/{channel_id}/options",
             params=_options_params(q, board_id, audio_type, probe),
+        )
+
+    async def mentions(self, channel_id: str, *, q: str) -> MentionSearchResult:
+        """Search accounts to @mention — see :meth:`ChannelsResource.mentions`."""
+        return await self._client._request(
+            "GET", f"/api/channels/{channel_id}/mentions", params={"q": q}
         )

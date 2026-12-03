@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import httpx
 
+from ._version import __version__
 from .analytics import AnalyticsResource, AsyncAnalyticsResource
 from .channel_sets import AsyncChannelSetsResource, ChannelSetsResource
 from .channels import AsyncChannelsResource, ChannelsResource
@@ -71,11 +72,10 @@ __all__ = ["BulkPublish", "AsyncBulkPublish"]
 
 _DEFAULT_BASE_URL = "https://app.bulkpublish.com"
 _DEFAULT_TIMEOUT = 30.0
-_SDK_VERSION = "0.1.0"
 
 
 def _user_agent() -> str:
-    return f"bulkpublish-python/{_SDK_VERSION}"
+    return f"bulkpublish-python/{__version__}"
 
 
 # ---------------------------------------------------------------------------

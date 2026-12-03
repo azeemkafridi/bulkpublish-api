@@ -129,7 +129,7 @@ Use the `postTypeOverrides` field to set a specific post type per platform:
 | YouTube | `video`, `short` |
 | LinkedIn | `post`, `multi_image`, `pdf_carousel`, `article`, `document`, `poll`, `reshare` |
 | Pinterest | `pin`, `video_pin`, `carousel` |
-| Threads | `text`, `image`, `video`, `carousel`, `repost` |
+| Threads | `text`, `image`, `video`, `carousel`, `repost`, `thread` (this platform's own thread from `platformThreadParts`) |
 | X (Twitter) | `tweet` (use `postFormat: "thread"` for threads), `repost` |
 | Bluesky | `post` (use `postFormat: "thread"` for threads), `repost` |
 | Mastodon | `post` (use `postFormat: "thread"` for threads), `repost` |
@@ -609,6 +609,8 @@ You can fetch available boards for a channel:
 curl "https://app.bulkpublish.com/api/channels/5/options" \
   -H "Authorization: Bearer bp_your_key_here"
 ```
+
+If the platform refuses the channel's access (it was revoked or has expired), `GET /api/channels/{id}/options` answers `409` with `"code": "CHANNEL_NEEDS_RECONNECT"` on any platform, and the channel is flagged `needsReconnect` in the channel list. Reconnect it from the Channels page in the app, then ask again.
 
 ### Notes
 

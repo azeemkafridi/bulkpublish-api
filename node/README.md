@@ -70,8 +70,8 @@ import type { Post, Channel, CreatePostParams } from 'bulkpublish';
 
 | Resource | Methods |
 |----------|---------|
-| `bp.posts` | `create`, `list`, `get`, `update`, `delete`, `publish`, `retry`, `approve`, `reject`, `bulk`, `queueSlot`, `metrics`, `story`, `share`, `unshare`, `engagement`, `replyToComment`, `moderateComment` |
-| `bp.channels` | `list`, `get`, `update`, `delete`, `health` |
+| `bp.posts` | `create`, `list`, `get`, `update`, `patch` (assignee and repeat-schedule link), `delete`, `publish`, `retry`, `approve`, `reject`, `bulk`, `queueSlot`, `metrics`, `story`, `share`, `unshare`, `engagement`, `replyToComment`, `moderateComment` |
+| `bp.channels` | `list`, `get`, `update`, `delete`, `health`, `options`, `mentions` |
 | `bp.media` | `upload`, `list`, `get`, `delete`, `getLabels`, `setLabels`, `createMultipart`, `completeMultipart`, `abortMultipart` |
 | `bp.analytics` | `summary`, `engagement`, `refresh`, `account`, `postHistory`, `links` |
 | `bp.platforms` | `list` — which platforms can be connected right now |

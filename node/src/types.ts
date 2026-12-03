@@ -462,6 +462,43 @@ export interface ChannelOptionsResponse {
   unavailable?: boolean | 'facebook_required' | 'disabled';
 }
 
+/** Parameters for `channels.mentions()`. */
+export interface MentionSearchParams {
+  /** Search query, up to 100 characters. Under 2 characters returns an empty list without a lookup. */
+  q: string;
+}
+
+/** One account from `channels.mentions()`. */
+export interface MentionUser {
+  id: string;
+  /**
+   * What to insert into the post text: `@username` on X, Bluesky and
+   * Instagram; `@username` or `@username@domain` on Mastodon; a ready-made
+   * token on LinkedIn (`@[Name](urn:li:organization:ID)`) and Facebook
+   * (`@[Name](facebook:page:ID)`).
+   */
+  handle: string;
+  name: string;
+  profileImage?: string | null;
+  /**
+   * LinkedIn and Facebook only: the Page's URL slug or Facebook username (or
+   * the Page ID when that was the query), i.e. the value the search matched on.
+   */
+  vanityName?: string | null;
+}
+
+/** Response from `GET /api/channels/{id}/mentions`. */
+export interface MentionSearchResponse {
+  users: MentionUser[];
+  /**
+   * A sentence to show the user: present when nothing could be searched (a
+   * LinkedIn personal channel without a connected Page, an Instagram account
+   * connected with Instagram sign-in) or when a Facebook or Instagram lookup
+   * found nothing.
+   */
+  notice?: string;
+}
+
 // ---------- Posts ----------
 
 /** A channel target for a post. */
@@ -749,7 +786,7 @@ export interface CreatePostParams {
    *   `platformSpecific.linkedin.documentTitle`), `poll` (from `platformSpecific.linkedin.poll`; needs text, no media),
    *   `reshare` (from `platformSpecific.linkedin.reshareId`; text optional, no media)
    * - pinterest: `pin`, `video_pin`, `carousel`
-   * - threads: `text`, `image`, `video`, `carousel`, `repost`
+   * - threads: `text`, `image`, `video`, `carousel`, `repost`, `thread` (publishes `platformThreadParts.threads` as its own thread)
    * - bluesky: `post`
    * - mastodon: `post`, `repost`
    * - gmb: `standard`, `event`, `offer`
@@ -970,6 +1007,31 @@ export interface CreatePostParams {
    * publish as written and `true` has no effect.
    */
   linkTrackingOverride?: boolean | null;
+}
+
+/**
+ * Parameters for `posts.patch()` (`PATCH /api/posts/{id}`). Only these fields
+ * can be changed there; everything else goes through `posts.update()`.
+ */
+export interface PatchPostParams {
+  /**
+   * The member expected to act on the post next (a user id from the
+   * workspace), or `null` to unassign. Someone outside the workspace is
+   * refused with 422. Omit to leave it unchanged.
+   */
+  assignedUserId?: string | null;
+  /**
+   * A repeat schedule id in the workspace to attach, or `null` to detach
+   * (which deactivates that schedule if no other post uses it). Another
+   * workspace's id is refused with 422 VALIDATION_ERROR; a value that is not a
+   * positive integer or null with 400. Omit to leave it unchanged.
+   */
+  recurringScheduleId?: number | null;
+  /**
+   * Optional precondition: the post's `updatedAt` exactly as you last read it.
+   * The change is refused with 409 CONFLICT if a teammate changed the post since.
+   */
+  ifUnmodifiedSince?: string;
 }
 
 /** Parameters for updating an existing post. All fields are optional. */
@@ -1699,6 +1761,17 @@ export interface CreateScheduleParams {
   postTypeOverrides?: Record<string, string>;
   /** Per-platform specific settings. */
   platformSpecific?: Record<string, Record<string, unknown>>;
+  /**
+   * `'post'` (the default) or `'thread'`. A thread needs `threadParts`.
+   */
+  postFormat?: 'post' | 'thread';
+  /**
+   * Thread parts, required when `postFormat` is `'thread'` (at least 2). Every
+   * part is measured against the character limit of every platform the
+   * schedule posts to; an over-long part is rejected with 400 naming the part,
+   * the platform and its limit. Replayed on every run.
+   */
+  threadParts?: ThreadPart[];
   /** Whether the schedule is active. Default: true. */
   isActive?: boolean;
   /**
@@ -1734,6 +1807,17 @@ export interface UpdateScheduleParams {
   contentTemplate?: string;
   postTypeOverrides?: Record<string, string>;
   platformSpecific?: Record<string, Record<string, unknown>>;
+  /**
+   * `'post'` or `'thread'`. Switching to a thread needs `threadParts` (in this call or already stored).
+   */
+  postFormat?: 'post' | 'thread';
+  /**
+   * Thread parts, required when `postFormat` is `'thread'` (at least 2). Every
+   * part is measured against the character limit of every platform the
+   * schedule posts to; an over-long part is rejected with 400 naming the part,
+   * the platform and its limit. Replayed on every run.
+   */
+  threadParts?: ThreadPart[];
   isActive?: boolean;
   /**
    * Hold every occurrence this schedule generates for team approval — each

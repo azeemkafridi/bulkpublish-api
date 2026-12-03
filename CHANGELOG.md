@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-03 — SDK and MCP catch up with the posts, schedules and channels contract
+
+Node SDK **1.52.0** · Python **0.52.0** · MCP **1.64.0**
+
+### Fixed
+
+- **Python `posts.update(if_unmodified_since=...)` now works.** The keyword was sent as `if_unmodified_since` instead of `ifUnmodifiedSince`, so the server never saw the precondition and the update overwrote a teammate's newer version. Fixed for the sync and async clients.
+- **The queue-slot example in the scheduling guide** passed `channelId`, which the endpoint does not read. The queue is workspace-wide: the guide now shows `?timezone=America/New_York`, `position=end` and `excludePostId`, and the MCP README describes `get_queue_slot` as the workspace's next free slot.
+- **`PUT /api/posts/{id}` edits draft, scheduled, failed or partial posts**, as the README and MCP README now say (they said draft or scheduled).
+- **The User-Agent carries the real SDK version.** Node sent `bulkpublish-node/1.2.0` and Python `bulkpublish-python/0.1.0` whatever was installed. Node reads it from a constant that a test keeps equal to `package.json`; Python from `bulkpublish.__version__`, which a test keeps equal to `pyproject.toml`.
+- **Node errors keep `code` when the server puts it beside the message** (`{ "error": "...", "code": "..." }`) rather than inside it. `CHANNEL_NEEDS_RECONNECT` from `channels.options()` used to arrive with `code: undefined`.
+
+### Added
+
+- **`channels.mentions()` in both SDKs** for `GET /api/channels/{id}/mentions`: Node `bp.channels.mentions(id, { q })` (`MentionSearchParams`, `MentionSearchResponse`, `MentionUser`), Python `bp.channels.mentions(channel_id, q=...)` (sync and async; `MentionSearchResult`, `MentionUser`).
+- **`posts.patch()` in both SDKs** for `PATCH /api/posts/{id}`: change the assignee (`assignedUserId`) or the repeat-schedule link (`recurringScheduleId`), `null` to clear either, with the optional `ifUnmodifiedSince`. Node `PatchPostParams`; Python keeps an explicit `None` (it clears) apart from an omitted argument. Sync and async.
+- **Python `posts.create()`** takes `platform_thread_parts`, `repeat_schedule`, `auto_plug_enabled`, `auto_plug_text`, `auto_plug_threshold`, `auto_repost_enabled` and `auto_repost_threshold`, and `posts.update()` converts the same names.
+- **Python `posts.list()`** takes `scheduled_from`, `scheduled_to`, `recurring` and `assigned_to` (sync and async).
+- **Repeat schedules take `postFormat` and `threadParts`**: Node `CreateScheduleParams` / `UpdateScheduleParams`, and MCP `create_schedule` / `update_schedule`, which also take `postTypeOverrides` and `platformSpecific` and forward all four. The Python `schedules.create()` docstring lists them.
+- **MCP `update_post` takes `platformThreadParts`**, and `postTypeOverrides.threads` accepts `thread`, so a Threads destination can publish its own thread from one post as X, Bluesky and Mastodon already could.
+- **`409 CHANNEL_NEEDS_RECONNECT` on `GET /api/channels/{id}/options`** is documented on Node `channels.options`, the Python `options` docstring (raised as `ConflictError`), MCP `get_channel_options` and the platforms guide: the platform refused the channel's access, the channel is flagged `needsReconnect`, and it needs reconnecting from the Channels page.
+- **TikTok comments:** MCP `list_post_comments` and `moderate_comment`, the comments prompt and the Inbox guide now say TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for the account.
+- Platform-reference and schedule-post skills regenerated; host-parity snapshots refreshed.
+
 ## 2026-11-29 — Facebook Page mentions and Instagram account lookup
 
 Node SDK **1.51.0** · Python **0.51.0** · MCP **1.63.0** · spec + Postman

@@ -311,7 +311,7 @@ Authorization: Bearer bp_your_key_here
 | `POST` | `/api/posts` | Create a post (draft, scheduled, or immediate) |
 | `GET` | `/api/posts` | List posts (paginated, filterable by status/date/channel/label) |
 | `GET` | `/api/posts/:id` | Get a post with platform statuses and metrics |
-| `PUT` | `/api/posts/:id` | Update a draft or scheduled post |
+| `PUT` | `/api/posts/:id` | Update a draft, scheduled, failed or partial post |
 | `DELETE` | `/api/posts/:id` | Delete a post |
 | `POST` | `/api/posts/:id/publish` | Publish a draft immediately |
 | `POST` | `/api/posts/:id/retry` | Retry failed platforms |

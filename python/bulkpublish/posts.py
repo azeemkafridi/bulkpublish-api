@@ -14,6 +14,10 @@ if TYPE_CHECKING:
 
 from .types import BulkOperationResult, Post, PostList, PostMetrics, QueueSlot
 
+# Marks a keyword argument the caller did not pass, where ``None`` is a real
+# value (it clears the field) and so cannot mean "leave unchanged".
+_UNSET: Any = object()
+
 
 class PostsResource:
     """Operations on social-media posts.
@@ -48,6 +52,10 @@ class PostsResource:
         sort_order: Optional[str] = None,
         approval_status: Optional[str] = None,
         order: Optional[str] = None,
+        scheduled_from: Optional[str] = None,
+        scheduled_to: Optional[str] = None,
+        recurring: Optional[bool] = None,
+        assigned_to: Optional[str] = None,
     ) -> PostList:
         """List posts with optional filtering and pagination.
 
@@ -83,6 +91,15 @@ class PostsResource:
                 ``"pending"`` for the approval queue).
             order: ``"desc"`` (default, newest first) or ``"asc"`` (earliest
                 first).
+            scheduled_from: Only posts scheduled on or after this date
+                (``YYYY-MM-DD``).
+            scheduled_to: Only posts scheduled on or before this date
+                (``YYYY-MM-DD``).
+            recurring: ``True`` to return only posts that belong to a repeat
+                schedule.
+            assigned_to: Filter by assignee: a user id, ``"me"`` for the
+                caller, or ``"unassigned"`` for posts nobody has taken.
+                Orthogonal to ``status``: a post can be scheduled and assigned.
 
         Returns:
             A dict with ``posts``, ``total``, ``page``, ``limit``, and
@@ -129,6 +146,14 @@ class PostsResource:
             params["order"] = order
         if approval_status is not None:
             params["approvalStatus"] = approval_status
+        if scheduled_from is not None:
+            params["scheduledFrom"] = scheduled_from
+        if scheduled_to is not None:
+            params["scheduledTo"] = scheduled_to
+        if recurring:
+            params["recurring"] = "true"
+        if assigned_to is not None:
+            params["assignedTo"] = assigned_to
         return self._client._request("GET", "/api/posts", params=params)
 
     # -- Get ------------------------------------------------------------------
@@ -174,6 +199,13 @@ class PostsResource:
         request_approval: Optional[bool] = None,
         publish_when_approved: Optional[bool] = None,
         link_tracking_override: Optional[bool] = None,
+        platform_thread_parts: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+        repeat_schedule: Optional[Dict[str, Any]] = None,
+        auto_plug_enabled: Optional[bool] = None,
+        auto_plug_text: Optional[str] = None,
+        auto_plug_threshold: Optional[int] = None,
+        auto_repost_enabled: Optional[bool] = None,
+        auto_repost_threshold: Optional[int] = None,
     ) -> Post:
         """Create a new post.
 
@@ -390,7 +422,8 @@ class PostsResource:
                   (one PDF, Word or PowerPoint file; title from ``documentTitle``), ``poll`` (from
                   ``poll``; needs text, no media), ``reshare`` (from ``reshareId``; text optional, no media)
                 - pinterest: ``pin``, ``video_pin``, ``carousel``
-                - threads: ``text``, ``image``, ``video``, ``carousel``
+                - threads: ``text``, ``image``, ``video``, ``carousel``, ``repost``, ``thread``
+                  (``thread`` publishes ``platform_thread_parts["threads"]`` as its own thread)
                 - gmb: ``standard``, ``event``, ``offer``
                 - snapchat: ``story`` (default), ``saved_story``, ``spotlight`` (video only)
                 - mastodon, discord, telegram, tumblr: ``post``
@@ -431,6 +464,34 @@ class PostsResource:
                 rewrite would push the post past that platform's character
                 limit (a short URL is 28 characters and can be longer than the
                 link it replaces).
+
+            platform_thread_parts: Per-platform thread parts, keyed by
+                platform, e.g. ``{"x": [{"content": "Part 1"}, {"content":
+                "Part 2"}]}``. In a thread post (``post_format="thread"``) they
+                replace ``thread_parts`` for that platform. In any other post, a
+                thread-capable platform (x, threads, bluesky, mastodon) whose
+                ``post_type_overrides`` value is ``"thread"`` and that has at
+                least 2 parts here publishes them as its own thread while the
+                other platforms publish the post as usual (an X thread and an
+                Instagram Reel from one post). Fewer than 2 parts is a 400
+                VALIDATION_ERROR, and a ``"thread"`` override with no entry here
+                publishes as an ordinary post. Not available with
+                ``repeat_schedule`` (400 VALIDATION_ERROR).
+
+            repeat_schedule: Make the post recurring: ``{"frequency":
+                "daily"|"weekly"|"biweekly"|"monthly", "daysOfWeek": [0-6]
+                (0 = Sunday), "dayOfMonth": 1-31, "timeOfDay": "HH:MM",
+                "timezone": "<IANA>"}``.
+
+            auto_plug_enabled: Post a promotional comment once the post
+                reaches ``auto_plug_threshold`` likes (default ``False``).
+            auto_plug_text: The comment text for auto-plug.
+            auto_plug_threshold: Likes that trigger auto-plug (default 50; a
+                whole number from 0 to 2147483647).
+            auto_repost_enabled: Repost/reshare the post once it reaches
+                ``auto_repost_threshold`` likes (default ``False``).
+            auto_repost_threshold: Likes that trigger the repost (default 100;
+                a whole number from 0 to 2147483647).
 
         Returns:
             The newly created post object.
@@ -502,6 +563,20 @@ class PostsResource:
             body["publishWhenApproved"] = publish_when_approved
         if link_tracking_override is not None:
             body["linkTrackingOverride"] = link_tracking_override
+        if platform_thread_parts is not None:
+            body["platformThreadParts"] = platform_thread_parts
+        if repeat_schedule is not None:
+            body["repeatSchedule"] = repeat_schedule
+        if auto_plug_enabled is not None:
+            body["autoPlugEnabled"] = auto_plug_enabled
+        if auto_plug_text is not None:
+            body["autoPlugText"] = auto_plug_text
+        if auto_plug_threshold is not None:
+            body["autoPlugThreshold"] = auto_plug_threshold
+        if auto_repost_enabled is not None:
+            body["autoRepostEnabled"] = auto_repost_enabled
+        if auto_repost_threshold is not None:
+            body["autoRepostThreshold"] = auto_repost_threshold
         return self._client._request("POST", "/api/posts", json=body)
 
     # -- Update ---------------------------------------------------------------
@@ -545,6 +620,9 @@ class PostsResource:
                 instead of overwriting their version.  Omit it for the previous
                 last-write-wins behaviour.
 
+                The assignee and the repeat-schedule link are not part of this
+                full save: change them with :meth:`patch`.
+
         Note:
             Fields passed as ``None`` are dropped, not sent as JSON ``null``.
             So a nullable field cannot be *cleared* through this method —
@@ -566,6 +644,47 @@ class PostsResource:
         """
         body = _snake_to_camel_dict(fields)
         return self._client._request("PUT", f"/api/posts/{post_id}", json=body)
+
+    # -- Patch ----------------------------------------------------------------
+
+    def patch(
+        self,
+        post_id: str,
+        *,
+        assigned_user_id: Any = _UNSET,
+        recurring_schedule_id: Any = _UNSET,
+        if_unmodified_since: Optional[str] = None,
+    ) -> Post:
+        """Change a post's assignee or repeat-schedule link (``PATCH /api/posts/{id}``).
+
+        Only these two fields can be changed here; everything else is edited
+        with :meth:`update`. Omit an argument to leave it unchanged; pass
+        ``None`` to clear it (unassign, or detach from the repeat schedule,
+        which deactivates that schedule if no other post uses it).
+
+        Args:
+            post_id: The post's unique identifier.
+            assigned_user_id: The member expected to act on the post next (a
+                user id from the workspace), or ``None`` to unassign. Someone
+                outside the workspace is refused with 422.
+            recurring_schedule_id: A repeat schedule id in the workspace to
+                attach, or ``None`` to detach. Another workspace's id is
+                refused with 422 ``VALIDATION_ERROR``; anything that is not a
+                positive integer or ``None`` with 400.
+            if_unmodified_since: Optional. The post's ``updatedAt`` exactly as
+                your last read returned it; the change is refused with 409
+                CONFLICT if a teammate changed the post since.
+
+        Returns:
+            The updated post object.
+
+        Example::
+
+            bp.posts.patch("42", assigned_user_id="user_abc123")
+            bp.posts.patch("42", recurring_schedule_id=None)  # detach
+        """
+        body = _build_patch_body(assigned_user_id, recurring_schedule_id, if_unmodified_since)
+        return self._client._request("PATCH", f"/api/posts/{post_id}", json=body)
 
     # -- Delete ---------------------------------------------------------------
 
@@ -1008,6 +1127,18 @@ class AsyncPostsResource:
         body = _snake_to_camel_dict(fields)
         return await self._client._request("PUT", f"/api/posts/{post_id}", json=body)
 
+    async def patch(
+        self,
+        post_id: str,
+        *,
+        assigned_user_id: Any = _UNSET,
+        recurring_schedule_id: Any = _UNSET,
+        if_unmodified_since: Optional[str] = None,
+    ) -> Post:
+        """Change assignee / repeat-schedule link — see :meth:`PostsResource.patch`."""
+        body = _build_patch_body(assigned_user_id, recurring_schedule_id, if_unmodified_since)
+        return await self._client._request("PATCH", f"/api/posts/{post_id}", json=body)
+
     async def delete(self, post_id: str) -> Dict[str, Any]:
         """Delete a post — see :meth:`PostsResource.delete` for full docs."""
         return await self._client._request("DELETE", f"/api/posts/{post_id}")
@@ -1137,6 +1268,17 @@ _SNAKE_TO_CAMEL = {
     "publish_when_approved": "publishWhenApproved",
     "approval_status": "approvalStatus",
     "link_tracking_override": "linkTrackingOverride",
+    "if_unmodified_since": "ifUnmodifiedSince",
+    "platform_thread_parts": "platformThreadParts",
+    "repeat_schedule": "repeatSchedule",
+    "auto_plug_enabled": "autoPlugEnabled",
+    "auto_plug_text": "autoPlugText",
+    "auto_plug_threshold": "autoPlugThreshold",
+    "auto_repost_enabled": "autoRepostEnabled",
+    "auto_repost_threshold": "autoRepostThreshold",
+    "scheduled_from": "scheduledFrom",
+    "scheduled_to": "scheduledTo",
+    "assigned_to": "assignedTo",
 }
 
 
@@ -1171,9 +1313,28 @@ def _build_list_params(kwargs: Dict[str, Any]) -> Dict[str, Any]:
         camel = _LIST_PARAM_OVERRIDES.get(k) or _SNAKE_TO_CAMEL.get(k, k)
         if k == "label_ids" and isinstance(v, list):
             params[camel] = ",".join(v)
+        elif k == "recurring":
+            # The server matches the literal string "true"; a Python bool
+            # would go out as "True" and filter nothing.
+            if v:
+                params[camel] = "true"
         else:
             params[camel] = v
     return params
+
+
+def _build_patch_body(
+    assigned_user_id: Any, recurring_schedule_id: Any, if_unmodified_since: Optional[str]
+) -> Dict[str, Any]:
+    """Build the PATCH body, keeping an explicit ``None`` (it clears the field)."""
+    body: Dict[str, Any] = {}
+    if assigned_user_id is not _UNSET:
+        body["assignedUserId"] = assigned_user_id
+    if recurring_schedule_id is not _UNSET:
+        body["recurringScheduleId"] = recurring_schedule_id
+    if if_unmodified_since is not None:
+        body["ifUnmodifiedSince"] = if_unmodified_since
+    return body
 
 
 def _build_create_body(kwargs: Dict[str, Any]) -> Dict[str, Any]:

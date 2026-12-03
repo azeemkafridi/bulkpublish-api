@@ -1934,14 +1934,15 @@
                 ]
               },
               "threads": {
-                "description": "Post type for the post's Threads destinations.",
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
                 "type": "string",
                 "enum": [
                   "text",
                   "image",
                   "video",
                   "carousel",
-                  "repost"
+                  "repost",
+                  "thread"
                 ]
               },
               "bluesky": {
@@ -7977,6 +7978,68 @@
               ]
             }
           },
+          "platformThreadParts": {
+            "description": "Optional. Replace the per-platform thread parts, keyed by platform, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post they replace threadParts for that platform; in any other post, a platform whose postTypeOverrides value is \"thread\" publishes these parts as its own thread (at least 2 parts) while the others publish the post as usual. Not available on a post with a recurring schedule. Omit to leave them unchanged.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "Thread part content."
+                  },
+                  "mediaFileIds": {
+                    "description": "Media files for this thread part.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "poll": {
+                    "description": "Optional poll on this part. X and Threads post it on whichever part carries it, replies included; Mastodon only on the first part; Bluesky has no polls. A part with a poll cannot have mediaFileIds and needs text (its question).",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "options": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 25
+                            },
+                            "description": "2 to 4 choices, 1 to 25 characters each."
+                          },
+                          "durationMinutes": {
+                            "description": "How long the poll runs, 5 to 10080 minutes. Default 1440 (one day). X and Mastodon only; Threads polls run 24 hours.",
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 10080
+                          }
+                        },
+                        "required": [
+                          "options"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          },
           "assignedUserId": {
             "description": "Optional. The member expected to act on this post next (a user id from the organization), or null to unassign. Omit to leave the assignment unchanged.",
             "anyOf": [
@@ -8082,14 +8145,15 @@
                 ]
               },
               "threads": {
-                "description": "Post type for the post's Threads destinations.",
+                "description": "Post type for the post's Threads destinations. thread: publish this platform's platformThreadParts as its own thread (at least 2 parts).",
                 "type": "string",
                 "enum": [
                   "text",
                   "image",
                   "video",
                   "carousel",
-                  "repost"
+                  "repost",
+                  "thread"
                 ]
               },
               "bluesky": {
@@ -10767,7 +10831,7 @@
     {
       "name": "get_channel_options",
       "title": "Get channel post-type options",
-      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. Use this when you need a platform's valid post types before creating a post for it.",
+      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. When the platform refuses the channel's access (revoked or expired), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is flagged needsReconnect: ask the user to reconnect it from the Channels page. Use this when you need a platform's valid post types before creating a post for it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -12279,7 +12343,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id. Some platforms have no comment access (TikTok, Pinterest, Google Business, Telegram, Snapchat) and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram and Snapchat have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {

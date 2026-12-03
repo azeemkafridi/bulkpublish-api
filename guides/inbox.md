@@ -201,7 +201,7 @@ bp.posts.moderate_comment("42", post_platform_id=entry["postPlatformId"], commen
 - **Moderate** takes `like`, `unlike`, `hide`, `unhide` or `delete`. Likes and hides can be undone; **delete is permanent** on the platform. Which actions a channel supports is in `commentActions` on its engagement entry; anything else returns `422`. Hiding or deleting also removes the comment from your Inbox. Limited to 30 actions a minute.
 - Both return `409` when the channel needs reconnecting (`RECONNECT_REQUIRED`) or the post has not been published to that channel.
 
-TikTok, Pinterest, Google Business, Telegram and Snapchat have no comment access for posts; their engagement entries say so in `notice`.
+TikTok comments can be read, answered and moderated (`like`, `unlike`, `hide`, `unhide`, `delete`) once comments and insights are enabled for that TikTok account on the Channels page; until then its engagement entry says so in `notice`. Pinterest, Google Business, Telegram and Snapchat have no comment access for posts; their engagement entries say so in `notice`.
 
 ## From an AI assistant
 

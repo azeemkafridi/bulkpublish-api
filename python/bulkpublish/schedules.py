@@ -80,7 +80,13 @@ class SchedulesResource:
                 ``{"instagram": [12], "linkedin": []}``; a platform not listed
                 gets all of them, an empty list posts it without media, and
                 every id must also be in ``mediaFileIds`` or the request is
-                a 400), ``isActive`` (default True),
+                a 400), ``postFormat`` (``"post"``, the default, or
+                ``"thread"``), ``threadParts`` (required for a thread, at least
+                2: ``[{"content": "...", "mediaFileIds": [12]}, ...]``; every
+                part is checked against the character limit of every platform
+                the schedule posts to), ``postTypeOverrides`` (per-platform post
+                type, as on posts), ``platformSpecific`` (per-platform options,
+                as on posts; replayed on every run), ``isActive`` (default True),
                 ``requireApproval`` (default False — when True, every
                 occurrence this schedule generates lands with
                 ``approvalStatus: "pending"`` and does not publish until

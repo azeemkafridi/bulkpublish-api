@@ -876,7 +876,7 @@ const PROMPTS: PromptDef[] = [
       given("Post", a.postId) +
       "\nCall list_post_comments" +
       (ctx.has("list_posts") ? " (find the post with list_posts first if I described it)" : "") +
-      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. TikTok, Pinterest, Google Business, Telegram and Snapchat have no comment access and say so." +
+      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram and Snapchat have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
       (ctx.has("reply_to_comment") ? " Offer to draft replies (I will approve each one)." : " Change nothing."),
   },
   {

@@ -7,10 +7,10 @@ import {
   RateLimitError,
   ValidationError,
 } from './errors.js';
+import { SDK_VERSION } from './version.js';
 
 const DEFAULT_BASE_URL = 'https://app.bulkpublish.com';
 const DEFAULT_TIMEOUT = 30_000;
-const SDK_VERSION = '1.2.0';
 
 /**
  * Low-level HTTP client used by all resource classes.
@@ -128,7 +128,8 @@ export class HttpClient {
     const message = typeof errorObj === 'string'
       ? errorObj
       : errorObj?.message || `HTTP ${response.status}`;
-    const code = typeof errorObj === 'object' ? errorObj?.code : undefined;
+    // Most routes nest `code` in `error`; a few answer `{ error: '<message>', code }`.
+    const code = typeof errorObj === 'object' ? errorObj?.code : data?.code;
     const hint = typeof errorObj === 'object' ? errorObj?.hint : undefined;
 
     switch (response.status) {

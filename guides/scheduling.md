@@ -123,14 +123,14 @@ Approval is not limited to posts you create by hand — the two automated post s
 
 ## Queue Slots
 
-Queue slots help you find optimal posting times. Request an available slot for a specific channel:
+The queue is workspace-wide: it follows your queue settings, not one channel. Ask for the next free slot in a timezone:
 
 ```bash
-curl "https://app.bulkpublish.com/api/posts/queue-slot?channelId=1" \
+curl "https://app.bulkpublish.com/api/posts/queue-slot?timezone=America/New_York" \
   -H "Authorization: Bearer bp_your_key_here"
 ```
 
-The response suggests a time when the channel has no other posts scheduled, helping you avoid overlap and maximize reach.
+The response is `{ "suggestedTime": "<ISO 8601>", "timezone": "America/New_York" }`. `timezone` defaults to UTC. Add `&position=end` for the slot after the last scheduled post (the bottom of the queue), and `&excludePostId=<id>` to leave a post's own slot out when you are rescheduling it. Then create or update the post with `status: "scheduled"` and `scheduledAt` set to `suggestedTime`.
 
 ## Recurring Schedules
 
