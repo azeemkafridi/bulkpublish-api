@@ -3453,7 +3453,7 @@ server.registerTool(
         )
         .optional()
         .describe(
-          'Optional. Replace the per-platform thread parts, keyed by platform, e.g. { "x": [{ "content": "Part 1" }, { "content": "Part 2" }] }. In a thread post they replace threadParts for that platform; in any other post, a platform whose postTypeOverrides value is "thread" publishes these parts as its own thread (at least 2 parts) while the others publish the post as usual. Not available on a post with a recurring schedule. Omit to leave them unchanged.'
+          'Optional. Replace the per-platform thread parts, keyed by platform, e.g. { "x": [{ "content": "Part 1" }, { "content": "Part 2" }] }. In a thread post they replace threadParts for that platform; in any other post, a platform whose postTypeOverrides value is "thread" publishes these parts as its own thread (at least 2 parts) while the others publish the post as usual; that per-network form is not available on a post with a recurring schedule. Omit to leave them unchanged.'
         ),
       assignedUserId: z
         .string()
@@ -3744,7 +3744,7 @@ server.registerTool(
   {
     description: "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. " +
       "Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. " +
-      "When the platform refuses the channel's access (revoked or expired), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is flagged needsReconnect: ask the user to reconnect it from the Channels page.",
+      "When the platform refuses the channel's access (for example it was revoked), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is usually flagged needsReconnect too: ask the user to reconnect it from the Channels page.",
     inputSchema: {
       channelId: z.number().describe("The channel ID to get options for, from list_channels."),
       q: z

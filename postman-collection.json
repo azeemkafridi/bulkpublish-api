@@ -424,7 +424,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
+              "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -483,7 +483,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
+                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -534,7 +534,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
+                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -591,7 +591,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
+                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -804,7 +804,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
+              "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -1016,7 +1016,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
+                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1095,7 +1095,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
+                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"x\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1145,7 +1145,7 @@
           "request": {
             "name": "Attach or detach a post's recurring schedule",
             "description": {
-              "content": "Narrow companion to PUT. This endpoint ONLY accepts `recurringScheduleId` — passing `null` detaches the post from its repeat schedule (and deactivates that schedule if it is left orphaned).\n\nAny other field (including `status` and `scheduledAt`) is rejected with **400** and `unsupportedFields` listing what was sent. **To edit a post — including moving a draft to `scheduled` — use `PUT /api/posts/{id}` with `{ \"status\": \"scheduled\", \"scheduledAt\": \"<future ISO 8601>\" }`.** Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+              "content": "Narrow companion to PUT. This endpoint ONLY accepts `recurringScheduleId` — passing `null` detaches the post from its repeat schedule (and deactivates that schedule).\n\nAny other field (including `status` and `scheduledAt`) is rejected with **400** and `unsupportedFields` listing what was sent. **To edit a post — including moving a draft to `scheduled` — use `PUT /api/posts/{id}` with `{ \"status\": \"scheduled\", \"scheduledAt\": \"<future ISO 8601>\" }`.** Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
               "type": "text/plain"
             },
             "url": {
@@ -3094,7 +3094,8 @@
               "code": 200,
               "header": [],
               "cookie": [],
-              "_postman_previewlanguage": "text"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"scheduledAt\": \"<date-time>\",\n  \"dayLabel\": \"<string>\"\n}"
             },
             {
               "id": "5ca27598-cee8-4f0c-87cf-978093e84e86",
@@ -5274,7 +5275,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "Search query (max 100 chars)",
+                    "content": "(Required) Search query (max 100 chars)",
                     "type": "text/plain"
                   },
                   "key": "q",
@@ -8278,7 +8279,8 @@
               "code": 200,
               "header": [],
               "cookie": [],
-              "_postman_previewlanguage": "text"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"uploadId\": \"<string>\",\n  \"r2Key\": \"<string>\",\n  \"partSize\": \"<integer>\",\n  \"partUrls\": [\n    \"<string>\"\n  ],\n  \"expiresIn\": \"<integer>\"\n}"
             },
             {
               "id": "aa61cc4c-ef04-4965-bc12-0c1b132e4053",
@@ -8328,6 +8330,75 @@
               "header": [],
               "cookie": [],
               "_postman_previewlanguage": "text"
+            },
+            {
+              "id": "da0c120e-d291-4549-bccb-f9920ad67fe7",
+              "name": "`FORBIDDEN` when the role is read-only; `QUOTA_EXCEEDED` when storage is full (with `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`)",
+              "originalRequest": {
+                "name": "Start multipart upload (large videos, up to 1GB)",
+                "description": {
+                  "content": "Step 1 of the chunked direct-to-storage upload for large files. Returns an uploadId, the fixed part size (10MB), and a presigned PUT URL per part. Upload each 10MB slice of the file to its URL (a failed part can be retried on its own — a network drop never restarts the whole file), collect each response's ETag header, then call /api/media/multipart/complete. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "media",
+                    "multipart",
+                    "create"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contentType\": \"<string>\",\n  \"sizeBytes\": \"<integer>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -14198,6 +14269,134 @@
               "cookie": [],
               "_postman_previewlanguage": "json",
               "body": "{\n  \"id\": \"<integer>\",\n  \"name\": \"<string>\",\n  \"frequency\": \"weekly\",\n  \"dayOfWeek\": \"<integer>\",\n  \"dayOfMonth\": \"<integer>\",\n  \"timeOfDay\": \"<string>\",\n  \"timezone\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\"\n  ],\n  \"contentTemplate\": \"<string>\",\n  \"isActive\": \"<boolean>\",\n  \"nextRunAt\": \"<dateTime>\"\n}"
+            },
+            {
+              "id": "5b7f6a35-b259-4d39-8302-d7469945c90e",
+              "name": "The id is not a positive integer",
+              "originalRequest": {
+                "name": "Get schedule",
+                "description": {
+                  "content": "Returns one recurring schedule, in the same shape as an item of GET /api/schedules. A schedule that does not exist or belongs to another organization returns 404. Readable by every role.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "schedules",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "method": "GET",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "544715a8-19ea-4e69-841d-aadddbbe007e",
+              "name": "Schedule not found",
+              "originalRequest": {
+                "name": "Get schedule",
+                "description": {
+                  "content": "Returns one recurring schedule, in the same shape as an item of GET /api/schedules. A schedule that does not exist or belongs to another organization returns 404. Readable by every role.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "schedules",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "method": "GET",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -15907,7 +16106,8 @@
               "code": 200,
               "header": [],
               "cookie": [],
-              "_postman_previewlanguage": "text"
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"<integer>\",\n    \"name\": \"<string>\",\n    \"keyPreview\": \"<string>\",\n    \"access\": \"full\",\n    \"lastUsedAt\": \"<date-time>\",\n    \"expiresAt\": \"<date-time>\",\n    \"isActive\": \"<boolean>\",\n    \"createdAt\": \"<date-time>\"\n  }\n]"
             }
           ],
           "event": [],
@@ -16016,7 +16216,142 @@
               "code": 201,
               "header": [],
               "cookie": [],
-              "_postman_previewlanguage": "text"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"<integer>\",\n  \"name\": \"<string>\",\n  \"key\": \"<string>\",\n  \"keyPrefix\": \"<string>\",\n  \"access\": \"full\",\n  \"expiresAt\": \"<date-time>\",\n  \"createdAt\": \"<date-time>\"\n}"
+            },
+            {
+              "id": "40c0ec1b-659f-4e26-a8b7-6feede19a3f4",
+              "name": "Invalid name, expiry or access level",
+              "originalRequest": {
+                "name": "Create API key",
+                "description": {
+                  "content": "Keys are created from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403**, so a key can never mint its own replacement. Documented here for the shape of the key it returns.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "api-keys"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"access\": \"read_only\",\n  \"expires_in_days\": 90,\n  \"expiresAt\": \"<dateTime>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "fdbfdea6-e4d8-4358-994b-d3d793f19be5",
+              "name": "Not called from a signed-in session",
+              "originalRequest": {
+                "name": "Create API key",
+                "description": {
+                  "content": "Keys are created from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403**, so a key can never mint its own replacement. Documented here for the shape of the key it returns.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "api-keys"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"access\": \"read_only\",\n  \"expires_in_days\": 90,\n  \"expiresAt\": \"<dateTime>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -16218,7 +16553,7 @@
           "request": {
             "name": "Delete API key",
             "description": {
-              "content": "Keys are revoked from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403** with \"API keys can only be revoked from the app.\" Documented here so a client can tell that refusal apart from a missing key. Only the key's creator or a team admin can revoke it.",
+              "content": "Keys are revoked from a signed-in session in the app (the API page). A request made with a full-access API key gets **403** with the message \"API keys can only be revoked from the app.\" and no `code`; an OAuth token or a read-only key gets **403** `FORBIDDEN` (the endpoint is not open to them). Documented here so a client can tell those refusals apart from a missing key. Only the key's creator or a team admin can revoke it.",
               "type": "text/plain"
             },
             "url": {
@@ -16299,6 +16634,198 @@
               "header": [],
               "cookie": [],
               "_postman_previewlanguage": "text"
+            },
+            {
+              "id": "b02314f4-5ff6-45cd-9f15-2a54098cdd46",
+              "name": "Invalid API key ID",
+              "originalRequest": {
+                "name": "Delete API key",
+                "description": {
+                  "content": "Keys are revoked from a signed-in session in the app (the API page). A request made with a full-access API key gets **403** with the message \"API keys can only be revoked from the app.\" and no `code`; an OAuth token or a read-only key gets **403** `FORBIDDEN` (the endpoint is not open to them). Documented here so a client can tell those refusals apart from a missing key. Only the key's creator or a team admin can revoke it.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "api-keys",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "e560271b-4622-4b7d-bede-18b6e4aff565",
+              "name": "Not called from a signed-in session (see above), or the caller is neither the key's creator nor a team admin (`FORBIDDEN`)",
+              "originalRequest": {
+                "name": "Delete API key",
+                "description": {
+                  "content": "Keys are revoked from a signed-in session in the app (the API page). A request made with a full-access API key gets **403** with the message \"API keys can only be revoked from the app.\" and no `code`; an OAuth token or a read-only key gets **403** `FORBIDDEN` (the endpoint is not open to them). Documented here so a client can tell those refusals apart from a missing key. Only the key's creator or a team admin can revoke it.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "api-keys",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "c0957fb2-a133-4292-a6d7-99d573e1def2",
+              "name": "No API key with this id in the workspace",
+              "originalRequest": {
+                "name": "Delete API key",
+                "description": {
+                  "content": "Keys are revoked from a signed-in session in the app (the API page). A request made with a full-access API key gets **403** with the message \"API keys can only be revoked from the app.\" and no `code`; an OAuth token or a read-only key gets **403** `FORBIDDEN` (the endpoint is not open to them). Documented here so a client can tell those refusals apart from a missing key. Only the key's creator or a team admin can revoke it.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "api-keys",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -18999,6 +19526,431 @@
               "body": "{\n  \"success\": true,\n  \"message\": {\n    \"id\": \"<integer>\",\n    \"direction\": \"note\",\n    \"text\": \"<string>\",\n    \"sentAt\": \"<dateTime>\",\n    \"authorUserId\": \"<string>\",\n    \"author\": {\n      \"id\": \"<string>\",\n      \"name\": \"<string>\",\n      \"image\": \"<string,null>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "e9bb01ae-b567-473f-b736-85bb711c128f",
+              "name": "Invalid id, invalid JSON, or `text` missing or longer than 4,000 characters",
+              "originalRequest": {
+                "name": "Add an internal note to a conversation",
+                "description": {
+                  "content": "Leaves a note in the conversation for your team. It is never sent to the other person and nothing changes on the platform. Notes come back inline in `GET /api/inbox/conversations/{id}/messages` with `direction: \"note\"`, and `q` on the conversation list searches them.\n\nThe note's author is the person the API key or OAuth app acts for.\n\n**Mentioning a teammate.** Write `@[Display Name](user:USER_ID)` in `text` to mention a member of the workspace; when note mentions are available to your account they are notified (at most 10 people per note, never the author, and only real members of the workspace). The name is for display only; the user id decides who is told. The teammate the conversation is assigned to is told about every note, unless a mention already told them.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "notes"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Refund approved, @[Sam](user:USER_ID) please reply.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "df657a8b-453d-4c63-8ecd-0555be30dfb5",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "Add an internal note to a conversation",
+                "description": {
+                  "content": "Leaves a note in the conversation for your team. It is never sent to the other person and nothing changes on the platform. Notes come back inline in `GET /api/inbox/conversations/{id}/messages` with `direction: \"note\"`, and `q` on the conversation list searches them.\n\nThe note's author is the person the API key or OAuth app acts for.\n\n**Mentioning a teammate.** Write `@[Display Name](user:USER_ID)` in `text` to mention a member of the workspace; when note mentions are available to your account they are notified (at most 10 people per note, never the author, and only real members of the workspace). The name is for display only; the user id decides who is told. The teammate the conversation is assigned to is told about every note, unless a mention already told them.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "notes"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Refund approved, @[Sam](user:USER_ID) please reply.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "7c4a5ec8-dcb0-41f5-a025-cc783dd0d3f1",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "Add an internal note to a conversation",
+                "description": {
+                  "content": "Leaves a note in the conversation for your team. It is never sent to the other person and nothing changes on the platform. Notes come back inline in `GET /api/inbox/conversations/{id}/messages` with `direction: \"note\"`, and `q` on the conversation list searches them.\n\nThe note's author is the person the API key or OAuth app acts for.\n\n**Mentioning a teammate.** Write `@[Display Name](user:USER_ID)` in `text` to mention a member of the workspace; when note mentions are available to your account they are notified (at most 10 people per note, never the author, and only real members of the workspace). The name is for display only; the user id decides who is told. The teammate the conversation is assigned to is told about every note, unless a mention already told them.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "notes"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Refund approved, @[Sam](user:USER_ID) please reply.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "4fb65319-4a25-4b28-ab56-a43fea2da5fb",
+              "name": "Conversation not found in this workspace",
+              "originalRequest": {
+                "name": "Add an internal note to a conversation",
+                "description": {
+                  "content": "Leaves a note in the conversation for your team. It is never sent to the other person and nothing changes on the platform. Notes come back inline in `GET /api/inbox/conversations/{id}/messages` with `direction: \"note\"`, and `q` on the conversation list searches them.\n\nThe note's author is the person the API key or OAuth app acts for.\n\n**Mentioning a teammate.** Write `@[Display Name](user:USER_ID)` in `text` to mention a member of the workspace; when note mentions are available to your account they are notified (at most 10 people per note, never the author, and only real members of the workspace). The name is for display only; the user id decides who is told. The teammate the conversation is assigned to is told about every note, unless a mention already told them.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "notes"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Refund approved, @[Sam](user:USER_ID) please reply.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "6424ee6b-eaf7-4a01-a89a-b77de1c8aa1e",
+              "name": "Rate limited",
+              "originalRequest": {
+                "name": "Add an internal note to a conversation",
+                "description": {
+                  "content": "Leaves a note in the conversation for your team. It is never sent to the other person and nothing changes on the platform. Notes come back inline in `GET /api/inbox/conversations/{id}/messages` with `direction: \"note\"`, and `q` on the conversation list searches them.\n\nThe note's author is the person the API key or OAuth app acts for.\n\n**Mentioning a teammate.** Write `@[Display Name](user:USER_ID)` in `text` to mention a member of the workspace; when note mentions are available to your account they are notified (at most 10 people per note, never the author, and only real members of the workspace). The name is for display only; the user id decides who is told. The teammate the conversation is assigned to is told about every note, unless a mention already told them.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "notes"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Refund approved, @[Sam](user:USER_ID) please reply.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -19139,6 +20091,516 @@
               "body": "{\n  \"success\": true,\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "09d6c238-9388-4d4c-98de-0fe101bb14e7",
+              "name": "Invalid id, invalid JSON, `labelIds` not an array of positive whole numbers, or more than 20 labels",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "d0b002ec-348f-447d-8fdf-db56e781cf3d",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "2772fc42-bc46-40c4-9b65-3293a4af6ae2",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "72cec0b4-44f2-4f41-a539-f1509d6e781e",
+              "name": "Conversation not found in this workspace",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "fbcba27b-83a9-4e97-a38d-4620d834d721",
+              "name": "One or more ids are not inbox labels of this workspace",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "bd331650-29ac-465d-bb93-e09eb306a5fa",
+              "name": "Rate limited",
+              "originalRequest": {
+                "name": "Set a conversation's labels",
+                "description": {
+                  "content": "Replaces the conversation's inbox labels with exactly the ids sent; `[]` removes them all. Every id must be a label of type `inbox` in this workspace (list them with `GET /api/labels?type=inbox`, create one with `POST /api/labels` and `type: \"inbox\"`); if any is not, nothing changes and you get 422. A conversation carries at most 20 labels. Duplicate ids are counted once. Labels are your workspace's own organization: nothing is sent to the other person.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "conversations",
+                    ":id",
+                    "labels"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Conversation id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"labelIds\": [\n    \"<integer>\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -19238,6 +20700,124 @@
               "body": "{\n  \"savedReplies\": [\n    {\n      \"id\": \"<integer>\",\n      \"name\": \"<string>\",\n      \"body\": \"Hi {{first_name}}, thanks for reaching out.\",\n      \"createdBy\": \"<string,null>\",\n      \"updatedAt\": \"<dateTime>\"\n    }\n  ],\n  \"variables\": [\n    {\n      \"key\": \"first_name\",\n      \"description\": \"<string>\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "65f02c4c-534e-495e-905e-efb2f19fa884",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "List saved replies",
+                "description": {
+                  "content": "Your workspace's saved replies (reusable answer text), sorted by name; a workspace holds at most 200. `variables` lists the placeholders a reply may contain. They are returned exactly as written: fill them in yourself before sending the text with `POST /api/inbox/conversations/{id}/messages`.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nReadable by every role. OAuth apps need the `inbox:read` scope (or `full`).",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "03fd2022-ccbf-48ca-bcfa-21288436b0c2",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "List saved replies",
+                "description": {
+                  "content": "Your workspace's saved replies (reusable answer text), sorted by name; a workspace holds at most 200. `variables` lists the placeholders a reply may contain. They are returned exactly as written: fill them in yourself before sending the text with `POST /api/inbox/conversations/{id}/messages`.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nReadable by every role. OAuth apps need the `inbox:read` scope (or `full`).",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -19363,6 +20943,366 @@
               "body": "{\n  \"id\": \"<integer>\",\n  \"name\": \"<string>\",\n  \"body\": \"<string>\",\n  \"createdBy\": \"<string,null>\",\n  \"updatedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "48bb4be4-8a1a-4968-9beb-8639a9eca75b",
+              "name": "Invalid JSON, `name` or `body` missing or too long, or the workspace already has 200 saved replies",
+              "originalRequest": {
+                "name": "Create a saved reply",
+                "description": {
+                  "content": "Adds a saved reply for the whole workspace. At most 200 per workspace (400 beyond that).\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"Hi {{first_name}}, thanks for reaching out.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "cd0db43f-4e64-469f-aae2-02d51699dc1c",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "Create a saved reply",
+                "description": {
+                  "content": "Adds a saved reply for the whole workspace. At most 200 per workspace (400 beyond that).\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"Hi {{first_name}}, thanks for reaching out.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "ff1a84ae-d3d4-45e0-af41-f340a24d167f",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "Create a saved reply",
+                "description": {
+                  "content": "Adds a saved reply for the whole workspace. At most 200 per workspace (400 beyond that).\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"Hi {{first_name}}, thanks for reaching out.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "6f34cadb-7f5f-41d3-ad3e-172075cb9a83",
+              "name": "A saved reply with this name already exists",
+              "originalRequest": {
+                "name": "Create a saved reply",
+                "description": {
+                  "content": "Adds a saved reply for the whole workspace. At most 200 per workspace (400 beyond that).\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"Hi {{first_name}}, thanks for reaching out.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "55756eaf-200a-437a-bac2-f99b683450c8",
+              "name": "Rate limited",
+              "originalRequest": {
+                "name": "Create a saved reply",
+                "description": {
+                  "content": "Adds a saved reply for the whole workspace. At most 200 per workspace (400 beyond that).\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"Hi {{first_name}}, thanks for reaching out.\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -19501,6 +21441,510 @@
               "body": "{\n  \"id\": \"<integer>\",\n  \"name\": \"<string>\",\n  \"body\": \"<string>\",\n  \"createdBy\": \"<string,null>\",\n  \"updatedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "d9e26cbf-6095-4a82-8d46-384fc96b3297",
+              "name": "Invalid id, invalid JSON, or `name` or `body` missing or too long",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "10bc9f52-ca7d-4f68-96b7-b040d570847e",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "2f3963b0-58eb-420f-a7d0-dceaf657e16a",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "02c524b1-27cc-41a3-91b5-29d98b5afca3",
+              "name": "Saved reply not found in this workspace",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "11e8af00-ca54-4081-9d12-d4028b4a8126",
+              "name": "Another saved reply already has this name",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "aba301e3-3fda-45f6-aa8c-9e60a06dcbde",
+              "name": "Rate limited",
+              "originalRequest": {
+                "name": "Update a saved reply",
+                "description": {
+                  "content": "Replaces a saved reply's name and text; send both.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<string>\",\n  \"body\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -19613,6 +22057,361 @@
               "body": "{\n  \"success\": true\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "98791855-9a2e-4344-acfd-eada47e83650",
+              "name": "Invalid id",
+              "originalRequest": {
+                "name": "Delete a saved reply",
+                "description": {
+                  "content": "Deletes a saved reply for the whole workspace. Replies already sent with its text are not affected.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "2919dd1c-5332-4223-a0af-5a1b7470233e",
+              "name": "Unauthorized",
+              "originalRequest": {
+                "name": "Delete a saved reply",
+                "description": {
+                  "content": "Deletes a saved reply for the whole workspace. Replies already sent with its text are not affected.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "15daa68e-b330-41e4-8ad8-2babb3f1aa66",
+              "name": "Not available: `FEATURE_DISABLED` (see Availability above), or `FORBIDDEN` when your role cannot do this, or `INSUFFICIENT_SCOPE` for an OAuth app or read-only API key without the scope.",
+              "originalRequest": {
+                "name": "Delete a saved reply",
+                "description": {
+                  "content": "Deletes a saved reply for the whole workspace. Replies already sent with its text are not affected.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\",\n    \"feature\": \"<string>\",\n    \"plan\": \"<string>\",\n    \"upgrade\": \"<boolean>\",\n    \"hint\": \"<string>\"\n  }\n}"
+            },
+            {
+              "id": "9c427148-f0b0-410f-8e0d-d7e4505ec1cb",
+              "name": "Saved reply not found in this workspace",
+              "originalRequest": {
+                "name": "Delete a saved reply",
+                "description": {
+                  "content": "Deletes a saved reply for the whole workspace. Replies already sent with its text are not affected.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"<string>\"\n}"
+            },
+            {
+              "id": "f12b4654-7414-48eb-909c-b1c3211c7126",
+              "name": "Rate limited",
+              "originalRequest": {
+                "name": "Delete a saved reply",
+                "description": {
+                  "content": "Deletes a saved reply for the whole workspace. Replies already sent with its text are not affected.\n\n**Availability.** The Inbox is being rolled out and is part of the Pro and Business plans. Until it is available to your account every Inbox endpoint returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"inbox\"`. On a plan without the Inbox the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence.\n\nRequires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 `FORBIDDEN`. Limited to 60 Inbox changes per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`); a read-only API key gets 403 `INSUFFICIENT_SCOPE`.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "inbox",
+                    "saved-replies",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Saved reply id",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}"
             }
           ],
           "event": [],
@@ -21138,7 +23937,8 @@
               "code": 200,
               "header": [],
               "cookie": [],
-              "_postman_previewlanguage": "text"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"url\": \"<uri>\",\n  \"checkoutId\": \"<string>\",\n  \"creditCents\": \"<integer>\",\n  \"feeCents\": \"<integer>\",\n  \"totalCents\": \"<integer>\"\n}"
             }
           ],
           "event": [],

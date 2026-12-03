@@ -140,10 +140,10 @@ export class ChannelsResource {
    * `unavailable: 'disabled'` means music is not available for this workspace
    * right now.
    *
-   * When the platform refuses the channel's access (revoked or expired), the
-   * call throws a `BulkPublishError` with `status` 409 and `code`
-   * `'CHANNEL_NEEDS_RECONNECT'`, and the channel is flagged `needsReconnect`:
-   * reconnect it from the Channels page in the app.
+   * When the platform refuses the channel's access (for example it was
+   * revoked), the call throws a `BulkPublishError` with `status` 409 and
+   * `code` `'CHANNEL_NEEDS_RECONNECT'`, and the channel is usually flagged
+   * `needsReconnect` too: reconnect it from the Channels page in the app.
    *
    * @param id - The channel ID.
    * @param params - Optional per-platform query (`q`, `boardId`, `audioType`, `probe`).

@@ -2104,7 +2104,7 @@
                     "description": "Optional. Required when postFormat is 'thread' (min 2 parts). A part with neither text nor media is left out when the thread publishes, since no network accepts an empty segment."
                   },
                   "platformThreadParts": {
-                    "description": "Optional. Per-platform thread parts, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post (postFormat 'thread') they replace threadParts for that platform. In any other post, a thread-capable platform (x, threads, bluesky, mastodon) whose postTypeOverrides value is 'thread' and that has at least 2 parts here publishes them as its own thread while the other platforms publish the post as usual (for example an X thread and an Instagram Reel from one post); sending it fewer than 2 parts is a 400 VALIDATION_ERROR, and a 'thread' override with no entry here publishes as an ordinary post. Not available with repeatSchedule (400 VALIDATION_ERROR): a repeat post's schedule does not keep per-platform parts. For such a platform its parts are measured against its character limit instead of content, and the post's shared media is not checked against it. Entries for platforms not set to 'thread' are dropped outside a thread post. Part content must be a plain string \u2014 non-string shapes are rejected with 400 VALIDATION_ERROR.",
+                    "description": "Optional. Per-platform thread parts, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post (postFormat 'thread') they replace threadParts for that platform. In any other post, a thread-capable platform (x, threads, bluesky, mastodon) whose postTypeOverrides value is 'thread' and that has at least 2 parts here publishes them as its own thread while the other platforms publish the post as usual (for example an X thread and an Instagram Reel from one post); sending it fewer than 2 parts is a 400 VALIDATION_ERROR, and a 'thread' override with no entry here publishes as an ordinary post. A platform posting its own thread this way is not available with repeatSchedule (400 VALIDATION_ERROR): a repeat post's schedule does not keep per-platform parts. In a whole-post thread (postFormat 'thread') sent with repeatSchedule they are accepted, but the schedule keeps only threadParts. For such a platform its parts are measured against its character limit instead of content, and the post's shared media is not checked against it. Entries for platforms not set to 'thread' are dropped outside a thread post. Part content must be a plain string \u2014 non-string shapes are rejected with 400 VALIDATION_ERROR.",
                     "type": "object",
                     "additionalProperties": {
                       "type": "array",
@@ -2325,7 +2325,7 @@
             }
           },
           "403": {
-            "description": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FEATURE_DISABLED` when a platform is not on the plan; `PLATFORM_DISABLED` when a platform is switched off server-side; `QUOTA_EXCEEDED` when a plan limit is reached (posts per day or month, scheduled posts waiting to publish, scheduled posts on one day, repeat schedules). A quota refusal also carries `resource` (which limit), `current`, `limit`, `plan`, `upgrade` (true when a higher plan exists) and a `hint`.",
+            "description": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FEATURE_DISABLED` when a platform is not on the plan, or (with the same `resource`, `current`, `limit`, `plan`, `upgrade` and `hint` fields as a quota refusal) when the plan does not include a feature at all, such as repeat posts on Free; `PLATFORM_DISABLED` when a platform is switched off server-side; `QUOTA_EXCEEDED` when a plan limit is reached (posts per day or month, scheduled posts waiting to publish, scheduled posts on one day, repeat schedules). A quota refusal also carries `resource` (which limit), `current`, `limit`, `plan`, `upgrade` (true when a higher plan exists) and a `hint`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2448,7 +2448,7 @@
                   },
                   "timezone": {
                     "type": "string",
-                    "description": "Optional. IANA timezone. Omit to keep the stored one; null or an empty string means UTC. An unknown zone is refused with 400 VALIDATION_ERROR."
+                    "description": "Optional. IANA timezone. Omit to keep the stored one; null means UTC. An unknown zone is refused with 400 VALIDATION_ERROR."
                   },
                   "deleteMediaAfterPublish": {
                     "type": "boolean",
@@ -2487,7 +2487,7 @@
                     }
                   },
                   "platformThreadParts": {
-                    "description": "Optional. Per-platform thread parts, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post (postFormat 'thread') they replace threadParts for that platform. In any other post, a thread-capable platform (x, threads, bluesky, mastodon) whose postTypeOverrides value is 'thread' and that has at least 2 parts here publishes them as its own thread while the other platforms publish the post as usual (for example an X thread and an Instagram Reel from one post); sending it fewer than 2 parts is a 400 VALIDATION_ERROR, and a 'thread' override with no entry here publishes as an ordinary post. Not available on a post that belongs to a repeat schedule, or in a request that sends repeatSchedule (400 VALIDATION_ERROR): a repeat post's schedule does not keep per-platform parts. For such a platform its parts are measured against its character limit instead of content, and the post's shared media is not checked against it. Entries for platforms not set to 'thread' are dropped outside a thread post. Part content must be a plain string \u2014 non-string shapes are rejected with 400 VALIDATION_ERROR. Omit to keep the stored parts, except that turning a thread post into an ordinary one without sending this field drops the stored per-platform parts, so the old thread is not published instead of the new text. Replaced wholesale when sent.",
+                    "description": "Optional. Per-platform thread parts, e.g. { \"x\": [{ \"content\": \"Part 1\" }, { \"content\": \"Part 2\" }] }. In a thread post (postFormat 'thread') they replace threadParts for that platform. In any other post, a thread-capable platform (x, threads, bluesky, mastodon) whose postTypeOverrides value is 'thread' and that has at least 2 parts here publishes them as its own thread while the other platforms publish the post as usual (for example an X thread and an Instagram Reel from one post); sending it fewer than 2 parts is a 400 VALIDATION_ERROR, and a 'thread' override with no entry here publishes as an ordinary post. A platform posting its own thread this way is not available on a post that belongs to a repeat schedule, or in a request that sends repeatSchedule (400 VALIDATION_ERROR): a repeat post's schedule does not keep per-platform parts. In a whole-post thread (postFormat 'thread') they are accepted, but the schedule keeps only threadParts. For such a platform its parts are measured against its character limit instead of content, and the post's shared media is not checked against it. Entries for platforms not set to 'thread' are dropped outside a thread post. Part content must be a plain string \u2014 non-string shapes are rejected with 400 VALIDATION_ERROR. Omit to keep the stored parts, except that turning a thread post into an ordinary one without sending this field drops the stored per-platform parts, so the old thread is not published instead of the new text. Replaced wholesale when sent.",
                     "type": "object",
                     "additionalProperties": {
                       "type": "array",
@@ -2537,11 +2537,11 @@
                   },
                   "autoPlugEnabled": {
                     "type": "boolean",
-                    "description": "Optional. Auto-post a comment when the post reaches a like threshold Omit to keep the stored value. Sending autoPlugEnabled or autoPlugThreshold re-arms the auto-plug, so it can fire again."
+                    "description": "Optional. Auto-post a comment when the post reaches a like threshold. Omit to keep the stored value. Sending autoPlugEnabled or autoPlugThreshold re-arms the auto-plug, so it can fire again."
                   },
                   "autoPlugText": {
                     "type": "string",
-                    "description": "Optional. The promotional comment text for auto-plug Omit to keep the stored value."
+                    "description": "Optional. The promotional comment text for auto-plug. Omit to keep the stored value."
                   },
                   "autoPlugThreshold": {
                     "type": "integer",
@@ -2551,7 +2551,7 @@
                   },
                   "autoRepostEnabled": {
                     "type": "boolean",
-                    "description": "Optional. Auto-repost/reshare when the post reaches a like threshold Omit to keep the stored value. Sending autoRepostEnabled or autoRepostThreshold re-arms the auto-repost, so it can fire again."
+                    "description": "Optional. Auto-repost/reshare when the post reaches a like threshold. Omit to keep the stored value. Sending autoRepostEnabled or autoRepostThreshold re-arms the auto-repost, so it can fire again."
                   },
                   "autoRepostThreshold": {
                     "type": "integer",
@@ -2690,7 +2690,7 @@
           "Posts"
         ],
         "summary": "Attach or detach a post's recurring schedule",
-        "description": "Narrow companion to PUT. This endpoint ONLY accepts `recurringScheduleId` \u2014 passing `null` detaches the post from its repeat schedule (and deactivates that schedule if it is left orphaned).\n\nAny other field (including `status` and `scheduledAt`) is rejected with **400** and `unsupportedFields` listing what was sent. **To edit a post \u2014 including moving a draft to `scheduled` \u2014 use `PUT /api/posts/{id}` with `{ \"status\": \"scheduled\", \"scheduledAt\": \"<future ISO 8601>\" }`.** Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "description": "Narrow companion to PUT. This endpoint ONLY accepts `recurringScheduleId` \u2014 passing `null` detaches the post from its repeat schedule (and deactivates that schedule).\n\nAny other field (including `status` and `scheduledAt`) is rejected with **400** and `unsupportedFields` listing what was sent. **To edit a post \u2014 including moving a draft to `scheduled` \u2014 use `PUT /api/posts/{id}` with `{ \"status\": \"scheduled\", \"scheduledAt\": \"<future ISO 8601>\" }`.** Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
         "parameters": [
           {
             "name": "id",
@@ -5793,7 +5793,18 @@
         ],
         "responses": {
           "200": {
-            "description": "Next available queue slot"
+            "description": "Next available queue slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scheduledAt": { "type": "string", "format": "date-time", "description": "The slot, as an ISO 8601 UTC time. Pass it as scheduledAt when creating or updating the post." },
+                    "dayLabel": { "type": "string", "description": "A short label for the slot's day in the requested timezone, e.g. \"Today\", \"Tomorrow\" or \"Wed, Feb 14\"." }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "`timezone` is not an IANA timezone name, or `position`/`excludePostId` is invalid (`VALIDATION_ERROR`)",
@@ -7866,7 +7877,7 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "description": "Optional. Per-platform post type for every post the schedule creates, keyed by platform, e.g. { \"instagram\": \"reel\" }. Same values as postTypeOverrides on POST /api/posts."
+                    "description": "Optional. Per-platform post type for every post the schedule creates, keyed by platform, e.g. { \"instagram\": \"reel\" }. Same values as postTypeOverrides on POST /api/posts; a type the platform does not offer is refused with 400."
                   },
                   "platformSpecific": {
                     "$ref": "#/components/schemas/PlatformSpecific",
@@ -8074,7 +8085,7 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "description": "Optional. Per-platform post type for every post the schedule creates, keyed by platform, e.g. { \"instagram\": \"reel\" }. Same values as postTypeOverrides on POST /api/posts. Sending it replaces the stored object (not merged); omit to keep it."
+                    "description": "Optional. Per-platform post type for every post the schedule creates, keyed by platform, e.g. { \"instagram\": \"reel\" }. Same values as postTypeOverrides on POST /api/posts; a type the platform does not offer is refused with 400. Sending it replaces the stored object (not merged); omit to keep it."
                   },
                   "platformSpecific": {
                     "$ref": "#/components/schemas/PlatformSpecific",
@@ -9591,7 +9602,7 @@
             "description": "Disallowed type or file too large"
           },
           "403": {
-            "description": "Storage quota exceeded (`QUOTA_EXCEEDED`, with `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`)"
+            "description": "`FORBIDDEN` when the role is read-only; `QUOTA_EXCEEDED` when storage is full (with `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`)"
           }
         },
         "operationId": "createMultipartUpload",
@@ -10260,7 +10271,7 @@
           "API Keys"
         ],
         "summary": "Delete API key",
-        "description": "Keys are revoked from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403** with \"API keys can only be revoked from the app.\" Documented here so a client can tell that refusal apart from a missing key. Only the key's creator or a team admin can revoke it.",
+        "description": "Keys are revoked from a signed-in session in the app (the API page). A request made with a full-access API key gets **403** with the message \"API keys can only be revoked from the app.\" and no `code`; an OAuth token or a read-only key gets **403** `FORBIDDEN` (the endpoint is not open to them). Documented here so a client can tell those refusals apart from a missing key. Only the key's creator or a team admin can revoke it.",
         "parameters": [
           {
             "name": "id",
@@ -10279,7 +10290,7 @@
             "description": "Invalid API key ID"
           },
           "403": {
-            "description": "Not called from a signed-in session, or the caller is neither the key's creator nor a team admin (`FORBIDDEN`)"
+            "description": "Not called from a signed-in session (see above), or the caller is neither the key's creator nor a team admin (`FORBIDDEN`)"
           },
           "404": {
             "description": "No API key with this id in the workspace"

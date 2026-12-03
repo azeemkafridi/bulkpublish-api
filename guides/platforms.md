@@ -610,7 +610,7 @@ curl "https://app.bulkpublish.com/api/channels/5/options" \
   -H "Authorization: Bearer bp_your_key_here"
 ```
 
-If the platform refuses the channel's access (it was revoked or has expired), `GET /api/channels/{id}/options` answers `409` with `"code": "CHANNEL_NEEDS_RECONNECT"` on any platform, and the channel is flagged `needsReconnect` in the channel list. Reconnect it from the Channels page in the app, then ask again.
+If the platform refuses the channel's access (for example it was revoked), `GET /api/channels/{id}/options` answers `409` with `"code": "CHANNEL_NEEDS_RECONNECT"`, and the channel is usually flagged `needsReconnect` in the channel list as well. Reconnect it from the Channels page in the app, then ask again.
 
 ### Notes
 

@@ -130,7 +130,7 @@ curl "https://app.bulkpublish.com/api/posts/queue-slot?timezone=America/New_York
   -H "Authorization: Bearer bp_your_key_here"
 ```
 
-The response is `{ "suggestedTime": "<ISO 8601>", "timezone": "America/New_York" }`. `timezone` defaults to UTC. Add `&position=end` for the slot after the last scheduled post (the bottom of the queue), and `&excludePostId=<id>` to leave a post's own slot out when you are rescheduling it. Then create or update the post with `status: "scheduled"` and `scheduledAt` set to `suggestedTime`.
+The response is `{ "scheduledAt": "<ISO 8601>", "dayLabel": "Today" }`. `timezone` defaults to UTC and sets which day counts as today. Add `&position=end` for the slot after the last scheduled post (the bottom of the queue), and `&excludePostId=<id>` to leave a post's own slot out when you are rescheduling it. Then create or update the post with `status: "scheduled"` and the returned `scheduledAt`.
 
 ## Recurring Schedules
 

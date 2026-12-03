@@ -208,10 +208,11 @@ class ChannelsResource:
         and ``unavailable: "disabled"`` means music is not available for this
         workspace right now.
 
-        When the platform refuses the channel's access (revoked or expired),
-        the call raises :class:`~bulkpublish.exceptions.ConflictError` (409,
-        code ``CHANNEL_NEEDS_RECONNECT``) and the channel is flagged
-        ``needsReconnect``: reconnect it from the Channels page in the app.
+        When the platform refuses the channel's access (for example it was
+        revoked), the call raises :class:`~bulkpublish.exceptions.ConflictError`
+        (409; ``err.code == "CHANNEL_NEEDS_RECONNECT"``) and the channel is
+        usually flagged ``needsReconnect`` too: reconnect it from the Channels
+        page in the app.
 
         Args:
             channel_id: The channel's unique identifier.

@@ -1022,7 +1022,7 @@ export interface PatchPostParams {
   assignedUserId?: string | null;
   /**
    * A repeat schedule id in the workspace to attach, or `null` to detach
-   * (which deactivates that schedule if no other post uses it). Another
+   * (which also deactivates that schedule). Another
    * workspace's id is refused with 422 VALIDATION_ERROR; a value that is not a
    * positive integer or null with 400. Omit to leave it unchanged.
    */
@@ -1214,8 +1214,10 @@ export interface BulkPostResponse {
 
 /** Response from getting the next queue slot. */
 export interface QueueSlotResponse {
-  suggestedTime: string;
-  timezone: string;
+  /** The slot as an ISO 8601 UTC time; pass it as `scheduledAt`. */
+  scheduledAt: string;
+  /** The slot's day in the requested timezone: "Today", "Tomorrow", "Wed, Feb 14". */
+  dayLabel: string;
 }
 
 // ---------- Post Metrics ----------

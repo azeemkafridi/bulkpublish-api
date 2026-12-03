@@ -178,10 +178,12 @@ class PostMetrics(TypedDict, total=False):
 
 
 class QueueSlot(TypedDict, total=False):
-    """Next optimal publishing slot."""
+    """Next free queue slot."""
 
-    suggestedTime: str
-    timezone: str
+    scheduledAt: str
+    """The slot as an ISO 8601 UTC time; pass it as ``scheduled_at``."""
+    dayLabel: str
+    """The slot's day in the requested timezone, e.g. "Today" or "Wed, Feb 14"."""
 
 
 class BulkOperationResult(TypedDict, total=False):

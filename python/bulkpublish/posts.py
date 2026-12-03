@@ -475,8 +475,9 @@ class PostsResource:
                 other platforms publish the post as usual (an X thread and an
                 Instagram Reel from one post). Fewer than 2 parts is a 400
                 VALIDATION_ERROR, and a ``"thread"`` override with no entry here
-                publishes as an ordinary post. Not available with
-                ``repeat_schedule`` (400 VALIDATION_ERROR).
+                publishes as an ordinary post. A platform posting its own
+                thread this way is not available with ``repeat_schedule``
+                (400 VALIDATION_ERROR).
 
             repeat_schedule: Make the post recurring: ``{"frequency":
                 "daily"|"weekly"|"biweekly"|"monthly", "daysOfWeek": [0-6]
@@ -660,7 +661,7 @@ class PostsResource:
         Only these two fields can be changed here; everything else is edited
         with :meth:`update`. Omit an argument to leave it unchanged; pass
         ``None`` to clear it (unassign, or detach from the repeat schedule,
-        which deactivates that schedule if no other post uses it).
+        which also deactivates that schedule).
 
         Args:
             post_id: The post's unique identifier.
@@ -1076,12 +1077,12 @@ class PostsResource:
                 when the answer is for rescheduling it.
 
         Returns:
-            Dict with ``suggestedTime`` and ``timezone``.
+            Dict with ``scheduledAt`` (ISO 8601 UTC) and ``dayLabel``.
 
         Example::
 
             slot = bp.posts.queue_slot(timezone="America/New_York")
-            print(f"Best time to post: {slot['suggestedTime']}")
+            print(f"Next slot: {slot['scheduledAt']} ({slot['dayLabel']})")
         """
         params: Dict[str, Any] = {}
         if timezone is not None:

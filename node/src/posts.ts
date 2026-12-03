@@ -404,7 +404,7 @@ export class PostsResource {
    * @example
    * ```typescript
    * const slot = await bp.posts.queueSlot('America/New_York');
-   * console.log('Next available slot:', slot.suggestedTime);
+   * console.log('Next available slot:', slot.scheduledAt, slot.dayLabel);
    * const last = await bp.posts.queueSlot('America/New_York', 'end');
    * ```
    */

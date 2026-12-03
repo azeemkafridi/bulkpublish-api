@@ -41,6 +41,21 @@ class BulkPublishError(Exception):
         self.response_body = response_body or {}
         super().__init__(message)
 
+    @property
+    def code(self) -> Optional[str]:
+        """The error's machine-readable code, e.g. ``"QUOTA_EXCEEDED"``.
+
+        Read from ``{"error": {"code": ...}}`` or, for the few routes that put
+        it beside the message, ``{"error": "...", "code": ...}``. ``None`` when
+        the response carried no code.
+        """
+        body = self.response_body
+        err = body.get("error")
+        if isinstance(err, dict) and isinstance(err.get("code"), str):
+            return err["code"]
+        code = body.get("code")
+        return code if isinstance(code, str) else None
+
     def __repr__(self) -> str:
         return (
             f"{self.__class__.__name__}(message={self.message!r}, "
