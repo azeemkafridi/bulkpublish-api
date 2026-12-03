@@ -397,7 +397,7 @@
           "request": {
             "name": "Create post",
             "description": {
-              "content": "Create a new post as draft or scheduled. Validates character limits per platform, media ownership, channel ownership, and plan quotas.\n\n**Character limits:** X: 280, or 25,000 for an X account with a paid X subscription (Basic, Premium or Premium+), which is read when the account is connected: reconnect the channel after subscribing, and check `metadata.xSubscription` on `GET /api/channels`. A post going to several X accounts is held to the smallest of their limits, and thread parts follow the same rule. Bluesky: 300, Threads: 500, Mastodon: 500, Pinterest: 500, GMB: 1500, Instagram: 2200, TikTok: 2200, LinkedIn: 3000, YouTube: 5000, Facebook: 63206. On X and Mastodon every URL counts as a flat 23 characters (t.co wrapping / Mastodon link counting), regardless of its real length.\n\n**Link cards:** for a text-only post (no media) containing a URL, the first URL is unfurled at publish time. Facebook receives it as the `link` param, Bluesky as an external embed (with thumbnail), and LinkedIn as a `content.article` card (LinkedIn's API never scrapes URLs itself; if the page yields no title, the post publishes as plain text without a card). Other platforms unfurl the URL themselves or render it as plain text (links in Instagram/TikTok captions are not clickable).\n\nReturns **403** with `code: \"PLATFORM_DISABLED\"` when a target channel's platform has been switched off server-side (`PLATFORM_<NAME>=off`). This is distinct from `FEATURE_DISABLED`, which means the platform is not on the organization's plan. Check `GET /api/platforms` for current availability. A channel's *variant* can be off on its own — LinkedIn company pages are gated separately from personal profiles — in which case the error also carries `accountType` (e.g. `\"organization\"`) naming the variant that is unavailable. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+              "content": "Create a new post as draft or scheduled. Validates character limits per platform, media ownership, channel ownership, and plan quotas.\n\n**Character limits:** X: 280, or 25,000 for an X account with a paid X subscription (Basic, Premium or Premium+), which is read when the account is connected: reconnect the channel after subscribing, and check `metadata.xSubscription` on `GET /api/channels`. A post going to several X accounts is held to the smallest of their limits, and thread parts follow the same rule. Bluesky: 300, Threads: 500, Mastodon: 500, Pinterest: 500, GMB: 1500, Instagram: 2200, TikTok: 2200, LinkedIn: 3000, YouTube: 5000, Facebook: 63206, Discord: 2000, Telegram: 4096, Tumblr: 32768, Snapchat: 160 (the Spotlight description; stories take no caption). On X and Mastodon every URL counts as a flat 23 characters (t.co wrapping / Mastodon link counting), regardless of its real length.\n\n**Link cards:** for a text-only post (no media) containing a URL, the first URL is unfurled at publish time. Facebook receives it as the `link` param, Bluesky as an external embed (with thumbnail), and LinkedIn as a `content.article` card (LinkedIn's API never scrapes URLs itself; if the page yields no title, the post publishes as plain text without a card). Other platforms unfurl the URL themselves or render it as plain text (links in Instagram/TikTok captions are not clickable).\n\nReturns **403** with `code: \"PLATFORM_DISABLED\"` when a target channel's platform has been switched off server-side (`PLATFORM_<NAME>=off`). This is distinct from `FEATURE_DISABLED`, which means the platform is not on the organization's plan. Check `GET /api/platforms` for current availability. A channel's *variant* can be off on its own — LinkedIn company pages are gated separately from personal profiles — in which case the error also carries `accountType` (e.g. `\"organization\"`) naming the variant that is unavailable. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
               "type": "text/plain"
             },
             "url": {
@@ -557,7 +557,7 @@
             },
             {
               "id": "79c38a65-c642-4fed-87cd-75d45bea44b3",
-              "name": "Platform not on the plan (`FEATURE_DISABLED`) or switched off server-side (`PLATFORM_DISABLED`)",
+              "name": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FE",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -611,53 +611,6 @@
               "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
-            },
-            {
-              "id": "2406499d-462b-4b38-9cc4-93bdb6410ffd",
-              "name": "Quota exceeded",
-              "originalRequest": {
-                "url": {
-                  "path": [
-                    "api",
-                    "posts"
-                  ],
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "description": {
-                      "content": "Added as a part of security scheme: apikey",
-                      "type": "text/plain"
-                    },
-                    "key": "Authorization",
-                    "value": "<API Key>"
-                  }
-                ],
-                "method": "POST",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"channels\": [\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    },\n    {\n      \"channelId\": \"<integer>\",\n      \"platform\": \"<string>\"\n    }\n  ],\n  \"content\": \"<string>\",\n  \"status\": \"draft\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  },\n  \"platformContent\": {\n    \"labore_a29\": \"<string>\",\n    \"ea45\": \"<string>\"\n  },\n  \"deleteMediaAfterPublish\": false,\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"poll\": {\n        \"options\": [\n          \"<string>\",\n          \"<string>\"\n        ],\n        \"durationMinutes\": 1440\n      }\n    }\n  ],\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100,\n  \"requestApproval\": false,\n  \"publishWhenApproved\": false,\n  \"linkTrackingOverride\": null\n}",
-                  "options": {
-                    "raw": {
-                      "headerFamily": "json",
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
-              "code": 422,
-              "header": [],
-              "cookie": [],
-              "_postman_previewlanguage": "text"
             }
           ],
           "event": [],
@@ -851,7 +804,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\"\n}",
+              "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -1021,6 +974,164 @@
               "header": [],
               "cookie": [],
               "_postman_previewlanguage": "text"
+            },
+            {
+              "id": "9ebef085-847a-4f58-900e-fdcb917bc8bc",
+              "name": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FE",
+              "originalRequest": {
+                "name": "Update post",
+                "description": {
+                  "content": "Update a draft, scheduled, failed, or partial post. Note: the per-platform object fields (platformSpecific, platformContent, postTypeOverrides, platformThreadParts) are replaced wholesale, not merged — send the complete object including keys for every platform you want to keep. Sending a partial object (e.g. only one platform's content) removes the stored values for all other platforms. Editing a FAILED post silently resets its status to draft and clears its failed platform results (they revert to pending). Editing a PARTIAL post keeps it partial and leaves every platform row untouched — it is live on some channels; re-send the failed ones with POST /api/posts/{id}/retry, or send status 'scheduled' with a scheduledAt, which re-queues exactly the failed channels for that time. Platforms in 'published', 'processing', or 'unconfirmed' are never reset by an edit. When `channels` is sent, rows for channels that remain keep their state (a published channel is NOT re-published on the next publish); removed channels are dropped and new ones added as pending. A channel whose destination has already gone out (status `published`, `publishing`, `processing` or `unconfirmed`) cannot be left out: the request is refused with 400 `CHANNEL_ALREADY_PUBLISHED` before anything is saved, and `error.channelIds` lists the channels concerned. The post stays live on those platforms either way; keep them in the list. Send the optional status field ('draft' or 'scheduled') to move a post between draft and scheduled; other status values are rejected. To publish immediately, use POST /api/posts/{id}/publish instead. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "posts",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "5d3f47af-a05e-4af4-8dcc-7b94535b4c80",
+              "name": "No post with this id in the workspace (`NOT_FOUND`)",
+              "originalRequest": {
+                "name": "Update post",
+                "description": {
+                  "content": "Update a draft, scheduled, failed, or partial post. Note: the per-platform object fields (platformSpecific, platformContent, postTypeOverrides, platformThreadParts) are replaced wholesale, not merged — send the complete object including keys for every platform you want to keep. Sending a partial object (e.g. only one platform's content) removes the stored values for all other platforms. Editing a FAILED post silently resets its status to draft and clears its failed platform results (they revert to pending). Editing a PARTIAL post keeps it partial and leaves every platform row untouched — it is live on some channels; re-send the failed ones with POST /api/posts/{id}/retry, or send status 'scheduled' with a scheduledAt, which re-queues exactly the failed channels for that time. Platforms in 'published', 'processing', or 'unconfirmed' are never reset by an edit. When `channels` is sent, rows for channels that remain keep their state (a published channel is NOT re-published on the next publish); removed channels are dropped and new ones added as pending. A channel whose destination has already gone out (status `published`, `publishing`, `processing` or `unconfirmed`) cannot be left out: the request is refused with 400 `CHANNEL_ALREADY_PUBLISHED` before anything is saved, and `error.channelIds` lists the channels concerned. The post stays live on those platforms either way; keep them in the list. Send the optional status field ('draft' or 'scheduled') to move a post between draft and scheduled; other status values are rejected. To publish immediately, use POST /api/posts/{id}/publish instead. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "posts",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"<string>\",\n  \"mediaFiles\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"scheduledAt\": \"<dateTime>\",\n  \"status\": \"scheduled\",\n  \"channels\": \"<array>\",\n  \"labels\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformSpecific\": {},\n  \"platformContent\": {\n    \"in3\": \"<string>\",\n    \"ut_4\": \"<string>\"\n  },\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {\n    \"voluptate282\": \"<string>\"\n  },\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"requestApproval\": false,\n  \"publishWhenApproved\": \"<boolean>\",\n  \"linkTrackingOverride\": null,\n  \"ifUnmodifiedSince\": \"<dateTime>\",\n  \"timezone\": \"UTC\",\n  \"deleteMediaAfterPublish\": false,\n  \"repeatSchedule\": {\n    \"frequency\": \"weekly\",\n    \"daysOfWeek\": [\n      \"<integer>\",\n      \"<integer>\"\n    ],\n    \"dayOfMonth\": \"<integer>\",\n    \"timeOfDay\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"platformThreadParts\": {\n    \"magna4\": [\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      },\n      {\n        \"content\": \"<string>\",\n        \"mediaFileIds\": [\n          \"<integer>\",\n          \"<integer>\"\n        ]\n      }\n    ]\n  },\n  \"autoPlugEnabled\": false,\n  \"autoPlugText\": \"<string>\",\n  \"autoPlugThreshold\": 50,\n  \"autoRepostEnabled\": false,\n  \"autoRepostThreshold\": 100\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"message\": \"<string>\",\n    \"code\": \"<string>\"\n  }\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -2062,7 +2173,7 @@
           "request": {
             "name": "Get post engagement (commenters + reactors)",
             "description": {
-              "content": "Returns per-platform lists of the people/pages who commented on or reacted to a published post — with name, handle/headline, profile photo and profile URL when the platform exposes them.\n\nTen of the fifteen platforms return engagement: Facebook, Instagram, X, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Discord and Tumblr. Platforms that expose commenters but never individual likers (Instagram, YouTube, Threads) populate `comments` only and set `reactionsUnsupported: true` plus an explanatory `notice`.\n\nExactly five platforms have no comment API at all and return `unsupported: true` with a `notice` saying why: **TikTok** (comments are Research-API only), **Pinterest** (v5 exposes no Pin comments), **Google Business** (local posts have no comment surface; reviews attach to the location, not the post), **Telegram** (a bot learns of comments only through pushed updates, so they cannot be read on request) and **Snapchat** (the Public Profile API reports reply counts only, never individual comments).\n\nPlatform-specific behaviour worth knowing: **X** bills for every read, so each half has its own per-channel opt-in, set with `PATCH /api/channels/{id}`: replies are returned only when the channel has `inboxSyncEnabled` turned on, likers only when it has `metricsSyncEnabled` (the opt-in that governs X metrics), and either only while the org is within its read budget — otherwise that list is empty and `commentsNotice`/`notice` says which gate declined; X replies also come from recent search, which only covers the last 7 days. **Tumblr** has no comments endpoint — replies and reblogs-with-commentary map to `comments`, and likes plus bare reblogs to `reactions`. **Discord** returns reactors plus the replies in a thread started from the message; plain channel replies are ordinary messages elsewhere in the channel and are not fetched.\n\n`engagement` is `null` (rather than an empty object) when the post was never published to that channel, or when the channel has no stored access token.",
+              "content": "Returns per-platform lists of the people/pages who commented on or reacted to a published post — with name, handle/headline, profile photo and profile URL when the platform exposes them.\n\nEleven of the fifteen platforms return engagement: Facebook, Instagram, X, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Discord, Tumblr and TikTok. Platforms that expose commenters but never individual likers (Instagram, YouTube, Threads, TikTok) populate `comments` only and set `reactionsUnsupported: true`, usually with an explanatory `notice`.\n\nExactly four platforms have no comment API at all and return `unsupported: true` with a `notice` saying why: **Pinterest** (v5 exposes no Pin comments), **Google Business** (local posts have no comment surface; reviews attach to the location, not the post), **Telegram** (a bot learns of comments only through pushed updates, so they cannot be read on request) and **Snapchat** (the Public Profile API reports reply counts only, never individual comments).\n\n**TikTok** returns comments, with `commentActions`, once comments and insights are enabled for the account (a separate opt-in on the Channels page, after connecting it). Until then, or when that authorization has expired, its entry has `unsupported: true` and a `notice` saying what to do. A TikTok post that has no public video yet returns empty `comments` with a `commentsNotice`.\n\n**Facebook and Instagram Stories** have no comments or reactions. A Story's entry has empty lists with `unsupported`, `reactionsUnsupported` and `replyUnsupported` all true, and a `notice` (repeated in `commentsNotice` and `replyNotice`) explaining that replies to a Story arrive as direct messages.\n\nPlatform-specific behaviour worth knowing: **X** bills for every read, so each half has its own per-channel opt-in, set with `PATCH /api/channels/{id}`: replies are returned only when the channel has `inboxSyncEnabled` turned on, likers only when it has `metricsSyncEnabled` (the opt-in that governs X metrics), and either only while the org is within its read budget — otherwise that list is empty and `commentsNotice`/`notice` says which gate declined; X replies also come from recent search, which only covers the last 7 days. **Tumblr** has no comments endpoint — replies and reblogs-with-commentary map to `comments`, and likes plus bare reblogs to `reactions`. **Discord** returns reactors plus the replies in a thread started from the message; plain channel replies are ordinary messages elsewhere in the channel and are not fetched.\n\n`engagement` is `null` (rather than an empty object) when the post was never published to that channel, or when the channel has no stored access token.",
               "type": "text/plain"
             },
             "url": {
@@ -4287,7 +4398,10 @@
           "name": "Get channel",
           "request": {
             "name": "Get channel",
-            "description": {},
+            "description": {
+              "content": "Get channel",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -4752,7 +4866,10 @@
           "name": "Check channel health",
           "request": {
             "name": "Check channel health",
-            "description": {},
+            "description": {
+              "content": "Check channel health",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -5019,6 +5136,114 @@
               "body": "{\n  \"type\": \"sections\",\n  \"items\": [\n    {\n      \"id\": \"<string>\",\n      \"name\": \"<string>\",\n      \"title\": \"<string>\",\n      \"artist\": \"<string>\",\n      \"coverUrl\": \"<string>\",\n      \"durationMs\": \"<integer>\",\n      \"previewUrl\": \"<string>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"name\": \"<string>\",\n      \"title\": \"<string>\",\n      \"artist\": \"<string>\",\n      \"coverUrl\": \"<string>\",\n      \"durationMs\": \"<integer>\",\n      \"previewUrl\": \"<string>\"\n    }\n  ],\n  \"info\": {},\n  \"unavailable\": \"<boolean,string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "6d6905c6-9793-4da1-8eee-59a269dddf57",
+              "name": "The platform refused this channel's stored access (`code: CHANNEL_NEEDS_RECONNECT`). The channel is marked as needing a reconnect, the same as after a failed publish; reconnect it to load its options ",
+              "originalRequest": {
+                "name": "Get platform-specific options for a channel",
+                "description": {
+                  "content": "Returns the channel's platform sub-resources, keyed by `type`: `boards` (Pinterest), `playlists` (YouTube), `blogs` (Tumblr), `channels` (Discord text channels), `locations` (Threads, see below) and `creator_info` (TikTok, where the payload is an `info` object with the creator's `privacyLevelOptions` and limits rather than an `items` list). Returns `{ type: null, items: [] }` for platforms without sub-resources. Threads: `?q=<place>` returns `{ type: 'locations', items: [{ id, name, address? }] }`; until the connected account has granted location tagging the response is `{ type: 'locations', items: [], unavailable: true }`. Pinterest: with `?boardId=<boardId>` it returns `{ type: 'sections', items: [{ id, name }] }`, the sections of that board, instead of the boards; the section `id` is what `platformSpecific.pinterest.boardSectionId` takes. Instagram: `{ type: 'audio', items: [{ id, title, artist?, coverUrl?, durationMs?, previewUrl? }] }`, licensed music for `platformSpecific.instagram.audio` (pass the item's `id` as `audioId`). With no `q` it lists trending tracks; `?q=<words>` searches; `?audioType=original_sound` searches original sounds instead of music. `?probe=1` only reports whether the account can add music, without searching. Music needs an Instagram account connected through Facebook: any other Instagram channel answers `{ type: 'audio', unavailable: 'facebook_required', items: [] }` (reconnect it with Facebook), and `unavailable: 'disabled'` means music is not available for this workspace right now.",
+                  "type": "text/plain"
+                },
+                "url": {
+                  "path": [
+                    "api",
+                    "channels",
+                    ":id",
+                    "options"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "**optional** — Search term. Threads: place search for `platformSpecific.threads.locationId`. Instagram: track search for `platformSpecific.instagram.audio` (empty lists trending tracks).",
+                        "type": "text/plain"
+                      },
+                      "key": "q",
+                      "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "**optional** Instagram only: `music` (default) or `original_sound`. Any other value is read as `music`.",
+                        "type": "text/plain"
+                      },
+                      "key": "audioType",
+                      "value": "music"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "**optional** Instagram only: `1` answers `{ type: 'audio', items: [] }` when the account can add music (or the `unavailable` answer when it cannot) without running a search.",
+                        "type": "text/plain"
+                      },
+                      "key": "probe",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "**optional** Pinterest only: numeric board ID. Returns that board's sections instead of the boards. Anything non-numeric returns 400 `Invalid board ID`.",
+                        "type": "text/plain"
+                      },
+                      "key": "boardId",
+                      "value": "<string>"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "type": "any",
+                      "value": "<integer>",
+                      "key": "id",
+                      "disabled": false,
+                      "description": {
+                        "content": "(Required) Channel ID",
+                        "type": "text/plain"
+                      }
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {},
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"CHANNEL_NEEDS_RECONNECT\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -5049,7 +5274,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) Search query (max 100 chars)",
+                    "content": "Search query (max 100 chars)",
                     "type": "text/plain"
                   },
                   "key": "q",
@@ -6479,7 +6704,10 @@
           "name": "List media files",
           "request": {
             "name": "List media files",
-            "description": {},
+            "description": {
+              "content": "List media files",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -6765,7 +6993,7 @@
           "request": {
             "name": "Get a direct upload URL",
             "description": {
-              "content": "Step 1 of the direct-to-storage upload. Checks the storage quota and returns a presigned PUT URL plus the object key. PUT the file (max 100MB — videos up to 1GB go through the multipart endpoints instead) to `uploadUrl` with a matching `Content-Type` header, then call POST /api/media/finalize. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+              "content": "Step 1 of the direct-to-storage upload. Checks the storage quota and returns a presigned PUT URL plus the object key. PUT the file (max 100MB — videos up to 1GB go through the multipart endpoints instead) to `uploadUrl` with a matching `Content-Type` header, then call POST /api/media/finalize. The URL is valid for 5 minutes (`expiresIn`: 300 seconds); ask for a new one if the upload has not started by then. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
               "type": "text/plain"
             },
             "url": {
@@ -7192,7 +7420,10 @@
           "name": "Get media file",
           "request": {
             "name": "Get media file",
-            "description": {},
+            "description": {
+              "content": "Get media file",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -7727,7 +7958,10 @@
           "name": "Get media labels",
           "request": {
             "name": "Get media labels",
-            "description": {},
+            "description": {
+              "content": "Get media labels",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -8404,7 +8638,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — Start date (YYYY-MM-DD)",
+                    "content": "**required** — Start date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "from",
@@ -8413,7 +8647,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — End date (YYYY-MM-DD)",
+                    "content": "**required** — End date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "to",
@@ -8669,7 +8903,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — Start date (YYYY-MM-DD)",
+                    "content": "**required** — Start date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "from",
@@ -8678,7 +8912,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — End date (YYYY-MM-DD)",
+                    "content": "**required** — End date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "to",
@@ -9550,7 +9784,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — The post id.",
+                    "content": "**required** — The post id.",
                     "type": "text/plain"
                   },
                   "key": "postId",
@@ -9743,7 +9977,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — Start date (YYYY-MM-DD)",
+                    "content": "**required** — Start date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "from",
@@ -9752,7 +9986,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — End date (YYYY-MM-DD)",
+                    "content": "**required** — End date (YYYY-MM-DD)",
                     "type": "text/plain"
                   },
                   "key": "to",
@@ -10097,7 +10331,7 @@
           "request": {
             "name": "List labels",
             "description": {
-              "content": "Sorted by name (ties by `id`) and capped at 500 labels; a workspace with more gets the first 500 alphabetically. Response is `Cache-Control: private, no-store`. Each label: `{ id, name, color, type, createdAt }`. Add `?counts=1` to include `usageCount` (posts or media files carrying the label) on each row.",
+              "content": "Sorted by name (ties by `id`) and capped at 500 labels; a workspace with more gets the first 500 alphabetically. Response is `Cache-Control: private, no-store`. Each label: `{ id, name, color, type, createdAt }`. Add `?counts=1` to include `usageCount` (posts, media files or conversations carrying the label) on each row. Labels are read with the `posts:read` scope. An OAuth app or read-only key also needs `inbox:read` to see `inbox` labels here, and `inbox:write` to create, rename or delete one (deleting an inbox label removes it from every conversation); without it those labels are left out of the list and answer 404. An app that only has `inbox:read` sees a conversation's labels on the conversation itself (`labels` in `GET /api/inbox/conversations`).",
               "type": "text/plain"
             },
             "url": {
@@ -13791,7 +14025,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"frequency\": \"monthly\",\n  \"timeOfDay\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"dayOfWeek\": \"<integer>\",\n  \"dayOfMonth\": \"<integer>\",\n  \"timezone\": \"<string>\",\n  \"contentTemplate\": \"<string>\",\n  \"isActive\": true,\n  \"postFormat\": \"post\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"requireApproval\": false,\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  }\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"frequency\": \"monthly\",\n  \"timeOfDay\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"dayOfWeek\": \"<integer>\",\n  \"dayOfMonth\": \"<integer>\",\n  \"timezone\": \"<string>\",\n  \"contentTemplate\": \"<string>\",\n  \"isActive\": true,\n  \"postFormat\": \"post\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"requireApproval\": false,\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -14012,7 +14246,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"frequency\": \"biweekly\",\n  \"dayOfWeek\": \"<integer>\",\n  \"dayOfMonth\": \"<integer>\",\n  \"timeOfDay\": \"<string>\",\n  \"timezone\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"contentTemplate\": \"<string>\",\n  \"isActive\": true,\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"requireApproval\": false,\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  }\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"frequency\": \"biweekly\",\n  \"dayOfWeek\": \"<integer>\",\n  \"dayOfMonth\": \"<integer>\",\n  \"timeOfDay\": \"<string>\",\n  \"timezone\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"contentTemplate\": \"<string>\",\n  \"isActive\": true,\n  \"postFormat\": \"thread\",\n  \"threadParts\": [\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    },\n    {\n      \"content\": \"<string>\",\n      \"mediaFileIds\": [\n        \"<integer>\",\n        \"<integer>\"\n      ]\n    }\n  ],\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"requireApproval\": false,\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"postTypeOverrides\": {},\n  \"platformSpecific\": {\n    \"facebook\": {\n      \"shareToStory\": \"<boolean>\",\n      \"thumbnailUrl\": \"<uri>\"\n    },\n    \"x\": {\n      \"replySettings\": \"everyone\"\n    },\n    \"tiktok\": {\n      \"privacyLevel\": \"FOLLOWER_OF_CREATOR\",\n      \"disableDuet\": \"<boolean>\",\n      \"disableStitch\": \"<boolean>\",\n      \"disableComment\": \"<boolean>\",\n      \"isAigc\": \"<boolean>\",\n      \"brandContentToggle\": \"<boolean>\",\n      \"brandOrganicToggle\": \"<boolean>\",\n      \"thumbnailTimestamp\": \"<number>\"\n    },\n    \"youtube\": {\n      \"title\": \"<string>\",\n      \"privacyStatus\": \"public\",\n      \"categoryId\": \"<string>\",\n      \"madeForKids\": \"<boolean>\",\n      \"playlistId\": \"<string>\",\n      \"thumbnailUrl\": \"<string>\"\n    },\n    \"pinterest\": {\n      \"title\": \"<string>\",\n      \"description\": \"<string>\",\n      \"link\": \"<string>\",\n      \"dominantColor\": \"<string>\",\n      \"coverImageUrl\": \"<string>\"\n    },\n    \"gmb\": {\n      \"ctaType\": \"CALL\",\n      \"ctaUrl\": \"<string>\",\n      \"eventTitle\": \"<string>\",\n      \"startDate\": \"<string>\",\n      \"startTime\": \"<string>\",\n      \"endDate\": \"<string>\",\n      \"endTime\": \"<string>\",\n      \"couponCode\": \"<string>\",\n      \"redeemOnlineUrl\": \"<string>\",\n      \"termsConditions\": \"<string>\"\n    },\n    \"instagram\": {\n      \"collaborators\": \"<string>\",\n      \"shareToStory\": \"<boolean>\",\n      \"trialReel\": \"<boolean>\",\n      \"graduationStrategy\": \"manual\",\n      \"thumbnailTimestamp\": \"<number>\",\n      \"coverUrl\": \"<uri>\",\n      \"isAiGenerated\": \"<boolean>\",\n      \"audio\": {\n        \"audioId\": \"<string>\",\n        \"audioVolume\": \"<integer>\",\n        \"videoVolume\": \"<integer>\",\n        \"title\": \"<string>\",\n        \"artist\": \"<string>\",\n        \"coverUrl\": \"<uri>\"\n      }\n    },\n    \"threads\": {\n      \"quotePostId\": \"<string>\",\n      \"isAiGenerated\": \"<boolean>\"\n    },\n    \"discord\": {\n      \"channelId\": \"<string>\"\n    },\n    \"telegram\": {},\n    \"tumblr\": {\n      \"blogName\": \"<string>\",\n      \"title\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"link\": \"<string>\",\n      \"sourceUrl\": \"<string>\"\n    },\n    \"snapchat\": {\n      \"title\": \"<string>\",\n      \"locale\": \"<string>\",\n      \"link\": \"<uri>\",\n      \"linkStickerText\": \"<string>\",\n      \"linkStickerPosition\": \"middle\",\n      \"overlayText\": \"<string>\",\n      \"overlayPosition\": \"top\",\n      \"storyDurationDays\": 1\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -14198,7 +14432,10 @@
           "name": "List organizations",
           "request": {
             "name": "List organizations",
-            "description": {},
+            "description": {
+              "content": "List organizations",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -14276,7 +14513,10 @@
           "name": "Create organization",
           "request": {
             "name": "Create organization",
-            "description": {},
+            "description": {
+              "content": "Create organization",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -14382,7 +14622,10 @@
           "name": "Get organization details",
           "request": {
             "name": "Get organization details",
-            "description": {},
+            "description": {
+              "content": "Get organization details",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -14765,7 +15008,10 @@
           "name": "Switch active organization",
           "request": {
             "name": "Switch active organization",
-            "description": {},
+            "description": {
+              "content": "Switch active organization",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15038,7 +15284,10 @@
           "name": "List notifications",
           "request": {
             "name": "List notifications",
-            "description": {},
+            "description": {
+              "content": "List notifications",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15172,7 +15421,10 @@
           "name": "Mark as read",
           "request": {
             "name": "Mark as read",
-            "description": {},
+            "description": {
+              "content": "Mark as read",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15278,7 +15530,10 @@
           "name": "Delete notifications",
           "request": {
             "name": "Delete notifications",
-            "description": {},
+            "description": {
+              "content": "Delete notifications",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15384,7 +15639,10 @@
           "name": "Get notification preferences",
           "request": {
             "name": "Get notification preferences",
-            "description": {},
+            "description": {
+              "content": "Get notification preferences",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15464,7 +15722,10 @@
           "name": "Update preferences",
           "request": {
             "name": "Update preferences",
-            "description": {},
+            "description": {
+              "content": "Update preferences",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15578,7 +15839,10 @@
           "name": "List API keys",
           "request": {
             "name": "List API keys",
-            "description": {},
+            "description": {
+              "content": "Lists the workspace's keys with their secrets masked. Each key reports its `access` level. Read-only keys cannot call this endpoint.",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -15657,7 +15921,7 @@
           "request": {
             "name": "Create API key",
             "description": {
-              "content": "Keys are created from a signed-in session in the app (the API page); a request authenticated with an API key or OAuth token gets 403. `access` is `full` (default) or `read_only`: a read-only key can read but never change anything. A change gets 403 INSUFFICIENT_SCOPE, or 403 FORBIDDEN on surfaces it may not reach at all (account administration and channel settings, even to read).",
+              "content": "Keys are created from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403**, so a key can never mint its own replacement. Documented here for the shape of the key it returns.",
               "type": "text/plain"
             },
             "url": {
@@ -15680,7 +15944,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"access\": \"read_only\",\n  \"expires_in_days\": 90\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"access\": \"read_only\",\n  \"expires_in_days\": 90,\n  \"expiresAt\": \"<dateTime>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -15953,7 +16217,10 @@
           "name": "Delete API key",
           "request": {
             "name": "Delete API key",
-            "description": {},
+            "description": {
+              "content": "Keys are revoked from a signed-in session in the app (the API page). A request authenticated with an API key or OAuth token gets **403** with \"API keys can only be revoked from the app.\" Documented here so a client can tell that refusal apart from a missing key. Only the key's creator or a team admin can revoke it.",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",
@@ -19909,7 +20176,7 @@
           "request": {
             "name": "Like, hide or delete a comment on a published post",
             "description": {
-              "content": "Acts on a comment, on the platform, as the channel the post was published to. `like`/`unlike` and `hide`/`unhide` can be undone; **`delete` is permanent on the platform** and needs a role that can publish (owner, admin, approver) — other roles get 403. Hiding or deleting also removes the comment from your Inbox.\n\nWhich actions a channel supports is in `commentActions` on its `GET /api/posts/{id}/engagement` entry; anything else returns 422. Threads supports `hide` and `unhide`; Facebook supports `hide`, `unhide` and `delete`. A comment you hid on Threads or Facebook comes back from `GET /api/posts/{id}/engagement` with `hidden: true`.\n\n`postPlatformId` and `commentId` come from `GET /api/posts/{id}/engagement`: the post's entry for that channel, and the comment's `id`.\n\n**Availability.** Replying to and moderating comments is being rolled out. Until it is available to your account this returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"comments_inbox\"`. Comment replies are part of every plan except Free: on Free the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence. Reading comments through `GET /api/posts/{id}/engagement` is not affected and stays available on every plan.\n\nRequires a role that can edit posts (owner, admin, approver, contributor). Limited to 30 actions per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`). `posts:write` does **not** cover this: answering people is a separate consent from publishing posts.",
+              "content": "Acts on a comment, on the platform, as the channel the post was published to. `like`/`unlike` and `hide`/`unhide` can be undone; **`delete` is permanent on the platform** and needs a role that can publish (owner, admin, approver) — other roles get 403. Hiding or deleting also removes the comment from your Inbox.\n\nWhich actions a channel supports is in `commentActions` on its `GET /api/posts/{id}/engagement` entry; anything else returns 422. Threads supports `hide` and `unhide`; Facebook supports `hide`, `unhide` and `delete`; TikTok supports `like`, `unlike`, `hide`, `unhide` and `delete` once comments and insights are enabled for the account. A comment you hid on Threads, Facebook or TikTok comes back from `GET /api/posts/{id}/engagement` with `hidden: true`.\n\n`postPlatformId` and `commentId` come from `GET /api/posts/{id}/engagement`: the post's entry for that channel, and the comment's `id`.\n\n**Availability.** Replying to and moderating comments is being rolled out. Until it is available to your account this returns **403** with `code: \"FEATURE_DISABLED\"` and `feature: \"comments_inbox\"`. Comment replies are part of every plan except Free: on Free the same 403 also carries `plan`, `upgrade: true` and a `hint` naming the plan to upgrade to. Check for the code, not the sentence. Reading comments through `GET /api/posts/{id}/engagement` is not affected and stays available on every plan.\n\nRequires a role that can edit posts (owner, admin, approver, contributor). Limited to 30 actions per minute per user, after which you get 429. OAuth apps need the `inbox:write` scope (or `full`). `posts:write` does **not** cover this: answering people is a separate consent from publishing posts.",
               "type": "text/plain"
             },
             "url": {
@@ -20480,7 +20747,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "(Required) **required** — HTTP/HTTPS URL to preview",
+                    "content": "**required** — HTTP/HTTPS URL to preview",
                     "type": "text/plain"
                   },
                   "key": "url",
@@ -20772,7 +21039,7 @@
           "request": {
             "name": "Create X credits checkout",
             "description": {
-              "content": "Create a checkout session to top up X (Twitter) API credits. The user pays the chosen amount; their credit balance increases 1:1 once the payment completes. Requires the workspace owner; other roles get 403 FORBIDDEN.",
+              "content": "Create a checkout session to top up X (Twitter) API credits. `amountCents` is the X usage to buy. Checkout charges that amount plus a processing fee (for example $0.72 on $5, $1.59 on $20), and the credit balance increases by `amountCents` once the payment completes. The response states the fee and the total so a client can show them before redirecting. Requires the workspace owner; other roles get 403 FORBIDDEN.",
               "type": "text/plain"
             },
             "url": {
@@ -20998,7 +21265,7 @@
           "request": {
             "name": "Add extra channel slots",
             "description": {
-              "content": "Purchase extra channel slots — a seat-based subscription at $2.99 per slot per month (seats = slot count, one subscription per organization). Each active slot raises the organization's effective total channel limit by one and allows one channel above the per-platform cap (slots are generic and shared across platforms). Body: `{ count?: number }` — slots to add, default 1, clamped to 1..100. With no existing slot subscription this returns `{ url, checkoutId }` — redirect the user to `url` to subscribe. With an existing slot subscription the seats are increased server-side (prorated) and the response is `{ updated: true, seats }` with no redirect. Purchase is available on every plan, including Free; already-granted slots keep working on any tier until they lapse. Slots renew automatically with the subscription; shortly before each renewal, slots no connected channel is using are automatically canceled or reduced so the organization is never billed for unused headroom (an email explains how to keep them). When slots lapse (cancellation, refund, or payment failure) and the organization is left over its limit, the most recently connected excess channels are suspended (paused, tokens kept) after 7-day and 1-day warning emails. Channel-limit `403 QUOTA_EXCEEDED` errors on every plan include `addon: \"channel_slot\"` to signal this purchase as a remedy. Requires the workspace owner; other roles get 403 FORBIDDEN.",
+              "content": "Purchase extra channel slots — a seat-based subscription at $2.99 per slot per month (seats = slot count, one subscription per organization). Each active slot raises the organization's effective total channel limit by one and allows one channel above the per-platform cap (slots are generic and shared across platforms). Body: `{ count?: number }` — slots to add, default 1, clamped to 1..100. With no existing slot subscription this returns `{ url, checkoutId }` — redirect the user to `url` to subscribe. With an existing slot subscription the seats are increased server-side (prorated) and the response is `{ updated: true, seats }` with no redirect. If the subscription is already billed for more seats than the organization has active slots (an earlier increase still being applied), no seat is added: those slots are brought up to date instead and the response is `{ updated: true, seats, synced: true }`, where `seats` is the unchanged count. Call again to add a slot after that. Purchase is available on every plan, including Free; already-granted slots keep working on any tier until they lapse. Slots renew automatically with the subscription; shortly before each renewal, slots no connected channel is using are automatically canceled or reduced so the organization is never billed for unused headroom (an email explains how to keep them). When slots lapse (cancellation, refund, or payment failure) and the organization is left over its limit, the most recently connected excess channels are suspended (paused, tokens kept) after 7-day and 1-day warning emails. Channel-limit `403 QUOTA_EXCEEDED` errors on every plan include `addon: \"channel_slot\"` to signal this purchase as a remedy. Requires the workspace owner; other roles get 403 FORBIDDEN.",
               "type": "text/plain"
             },
             "url": {
@@ -21397,7 +21664,10 @@
           "name": "Activity log",
           "request": {
             "name": "Activity log",
-            "description": {},
+            "description": {
+              "content": "Activity log",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "api",

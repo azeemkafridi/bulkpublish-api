@@ -11,12 +11,13 @@ deleting anything.
 
 ## Labels
 
-`list_labels` (`type`: `post` or `media`; up to 500, alphabetical),
-`create_label` (`name`, `color` as hex, `type`), `update_label`,
-`delete_label`. Deleting a label removes it from every post or file carrying
-it. Posts take labels as `labels` on `create_post` and `labelIds` on
-`update_post`; `list_posts` filters with `labelIds` and `labelMode` (`or` for
-any, `and` for all).
+`list_labels` (`type`: `post`, `media` or `inbox` for Inbox conversations;
+up to 500, alphabetical), `create_label` (`name`, `color` as hex, `type`,
+default `post`), `update_label`, `delete_label`. Deleting a label removes it
+from every post, file or conversation carrying it. Conversations take Inbox
+labels through `set_conversation_labels`. Posts take labels as `labels` on
+`create_post` and `labelIds` on `update_post`; `list_posts` filters with
+`labelIds` and `labelMode` (`or` for any, `and` for all).
 
 ## Saved templates
 

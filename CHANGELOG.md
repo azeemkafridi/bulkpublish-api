@@ -12,6 +12,9 @@ Node SDK **1.52.0** · Python **0.52.0** · MCP **1.64.0**
 - **The User-Agent carries the real SDK version.** Node sent `bulkpublish-node/1.2.0` and Python `bulkpublish-python/0.1.0` whatever was installed. Node reads it from a constant that a test keeps equal to `package.json`; Python from `bulkpublish.__version__`, which a test keeps equal to `pyproject.toml`.
 - **Node errors keep `code` when the server puts it beside the message** (`{ "error": "...", "code": "..." }`) rather than inside it. `CHANNEL_NEEDS_RECONNECT` from `channels.options()` used to arrive with `code: undefined`.
 
+- **The OpenAPI spec and Postman collection match the server again.** `POST /api/posts` quota refusals are 403 `QUOTA_EXCEEDED` (the 422 is gone); `labels` takes post label ids only (names get 400, another workspace's or a non-post label 403); `PUT /api/posts/{id}` documents `timezone`, `deleteMediaAfterPublish`, `repeatSchedule`, `platformThreadParts`, auto-plug and auto-repost plus its 403 and 404; schedules document `postTypeOverrides` and `platformSpecific`; post engagement and comment moderation cover TikTok and Facebook/Instagram Stories; multipart upload documents `expiresIn` (six hours) and its storage 403; `DELETE /api/api-keys/{id}` is app-only; the character-limit list covers all fifteen networks. Postman also gains the `expiresAt` key on API key creation and a 409 `CHANNEL_NEEDS_RECONNECT` example on channel options.
+- **The content-organisation skill lists Inbox labels** (`type: inbox`, applied with `set_conversation_labels`), in the skill source so a regeneration keeps it.
+
 ### Added
 
 - **`channels.mentions()` in both SDKs** for `GET /api/channels/{id}/mentions`: Node `bp.channels.mentions(id, { q })` (`MentionSearchParams`, `MentionSearchResponse`, `MentionUser`), Python `bp.channels.mentions(channel_id, q=...)` (sync and async; `MentionSearchResult`, `MentionUser`).
