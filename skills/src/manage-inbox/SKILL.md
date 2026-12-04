@@ -81,7 +81,11 @@ These stay inside the workspace; nothing reaches the other person.
 
 ### reply_to_conversation
 
-`text` up to 4,000 characters, `mediaIds` up to 4 (ids from `upload_media`).
+`text` up to 4,000 characters, `mediaIds` up to 4 (ids from `upload_media`). A
+platform with a shorter limit of its own refuses a longer reply before sending,
+with a message naming the limit: Facebook Messenger 2,000 characters, Instagram
+messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and
+messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000. Keep a reply inside it.
 
 ### update_conversation
 
