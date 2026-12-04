@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Reply length limits are checked before sending
+
+Node SDK **1.52.1** · Python **0.52.1** · MCP **1.64.1**
+
+- **A reply longer than the platform allows is refused with a 400 that names the limit**, instead of being sent and coming back as the platform's own error. Applies to `POST /api/inbox/conversations/{id}/messages` and `POST /api/posts/{id}/comments/reply`: Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000. The spec, Postman collection, inbox guide, SDK docs and the `reply_to_conversation` / `reply_to_comment` tool descriptions say so.
+- **An Inbox reply to a reply-to-a-comment reaches the right thread** on Instagram, YouTube and TikTok without the caller passing anything: it is addressed to the thread's top-level comment.
+
 ## 2026-12-04 — Telegram file sizes in the platform reference skill
 
 - **Telegram takes images up to 10MB and video up to 50MB.** The skill said 5MB and 20MB, the limits for a file Telegram fetches by link; BulkPublish now uploads larger files itself. A file past 10MB/50MB fails before anything is sent, with its size and the limit in the error.

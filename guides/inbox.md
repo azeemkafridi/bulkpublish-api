@@ -97,7 +97,7 @@ curl -X POST "https://app.bulkpublish.com/api/inbox/conversations/123/messages" 
   -d '{"text": "Thanks for getting in touch! We will ship it Monday."}'
 ```
 
-The reply is sent to the person on the platform immediately and **cannot be unsent**. Send `text` (up to 4,000 characters), `mediaIds` (up to 4 files from your media library), or both. Which attachments a platform takes is in the conversation's `attachments`; reviews, comments and mentions are text only. A reply to a mention answers the post that mentioned you, publicly.
+The reply is sent to the person on the platform immediately and **cannot be unsent**. Send `text` (up to 4,000 characters), `mediaIds` (up to 4 files from your media library), or both. Which attachments a platform takes is in the conversation's `attachments`; reviews, comments and mentions are text only. A reply to a mention answers the post that mentioned you, publicly. A platform with a shorter limit of its own refuses a longer reply before sending, with a message naming the limit (Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000).
 
 | Status | Meaning |
 |---|---|

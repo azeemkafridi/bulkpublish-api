@@ -211,7 +211,9 @@ class InboxResource:
 
         Args:
             conversation_id: The conversation id.
-            text: Up to 4,000 characters.
+            text: Up to 4,000 characters. A platform with a shorter limit of its
+                own (Instagram messages 1,000, Threads 500, TikTok 150, ...)
+                refuses a longer reply with a 400 naming the limit.
             media_ids: Up to 4 media library file ids.
             reply_to_message_id: Comment threads only: the incoming message to answer.
 

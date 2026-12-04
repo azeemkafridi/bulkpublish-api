@@ -5199,7 +5199,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "reply_to_conversation",
     {
-      description: "Send a reply in an Inbox conversation. The message goes to the person on the platform right away, from the channel the conversation belongs to, and it cannot be unsent. In a mention, the reply answers the post that mentioned the account. Send text (up to 4,000 characters), up to 4 media library files, or both; reviews, comment threads and mentions take text only. To leave a note for the team instead, use add_conversation_note. Facebook Messenger and Instagram accept a reply only within 24 hours of the person's last message; after that the call is refused." +
+      description: "Send a reply in an Inbox conversation. The message goes to the person on the platform right away, from the channel the conversation belongs to, and it cannot be unsent. In a mention, the reply answers the post that mentioned the account. Send text (up to 4,000 characters), up to 4 media library files, or both; reviews, comment threads and mentions take text only. A platform with a shorter limit of its own refuses a longer reply before sending, with a message naming the limit (Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000). To leave a note for the team instead, use add_conversation_note. Facebook Messenger and Instagram accept a reply only within 24 hours of the person's last message; after that the call is refused." +
         RECONNECT +
         INBOX_AVAILABILITY,
       inputSchema: {
@@ -5365,7 +5365,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "reply_to_comment",
     {
-      description: "Reply to a comment on one of the workspace's published posts. The reply is posted publicly on the platform right away, as the channel the post was published to, and it cannot be taken back from here. Up to 2,000 characters." +
+      description: "Reply to a comment on one of the workspace's published posts. The reply is posted publicly on the platform right away, as the channel the post was published to, and it cannot be taken back from here. Up to 2,000 characters. A platform with a shorter limit of its own refuses a longer reply before sending, with a message naming the limit (Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000)." +
         RECONNECT +
         COMMENTS_AVAILABILITY,
       inputSchema: {

@@ -121,7 +121,11 @@ export interface ConversationMessagesResponse {
 }
 
 export interface SendConversationMessageParams {
-  /** Up to 4,000 characters. Send `text`, `mediaIds`, or both. */
+  /**
+   * Up to 4,000 characters. Send `text`, `mediaIds`, or both. A platform with a
+   * shorter limit of its own (Instagram messages 1,000, Threads 500, TikTok 150,
+   * ...) refuses a longer reply with a 400 naming the limit.
+   */
   text?: string;
   /** Up to 4 media library file ids. See the conversation's `attachments`. */
   mediaIds?: number[];
