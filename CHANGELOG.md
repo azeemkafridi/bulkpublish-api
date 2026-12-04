@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Threads topic on videos
+
+Node SDK **1.52.2** · Python **0.52.2** · MCP **1.64.2**
+
+- **A Threads video keeps its caption and drops `topicTag` when the two name different topics.** Threads allows one topic per post and the caption's first hashtag already is one; a video sent with a different `topicTag` beside it failed to publish and ended "unconfirmed". The caption is now published as written and its first hashtag is the post's topic. A matching pair (`topicTag: "NASCAR"` with `#NASCAR`), a caption with no hashtag, and non-video posts are unchanged. Documented on `platformSpecific.threads` in the spec, the platforms guide, the SDK docs, the MCP tool and the platform reference skill.
+
 ## 2026-12-04 — Reply length limits are checked before sending
 
 Node SDK **1.52.1** · Python **0.52.1** · MCP **1.64.1**

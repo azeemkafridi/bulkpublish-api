@@ -614,7 +614,7 @@ const PLATFORM_SPECIFIC_SCHEMA = z
         topicTag: z
           .string()
           .optional()
-          .describe("One topic tag for the post, without a leading '#'. Must not contain periods or ampersands."),
+          .describe("One topic tag for the post, without a leading '#'. Must not contain periods or ampersands. On a video it is left out when the caption's first hashtag names a different topic (Threads allows one topic per post)."),
         locationId: z
           .string()
           .optional()

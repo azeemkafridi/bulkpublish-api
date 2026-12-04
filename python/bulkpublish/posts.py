@@ -335,7 +335,9 @@ class PostsResource:
                   ``everyone``; the post itself and first part of a thread), ``pollOptions`` (2-4 strings
                   of 1-25 chars; text-only posts), ``linkAttachment`` (public http(s) URL shown as the
                   preview card on a text post; Threads refuses more than 5 links in total), plus
-                  ``topicTag``, ``locationId``, ``quotePostId``, ``isAiGenerated`` (bool: shows
+                  ``topicTag`` (left out on a video whose caption's first hashtag names a
+                  different topic: one topic per post), ``locationId``, ``quotePostId``,
+                  ``isAiGenerated`` (bool: shows
                   Threads' "AI info" label on a text, image, video or carousel post and on every
                   part of a thread; only ``True`` is sent)
                 - **discord**: Optional: ``silent``, ``buttons`` (up to 5 ``{label, url}``), ``startThread``,

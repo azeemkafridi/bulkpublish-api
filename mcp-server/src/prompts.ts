@@ -117,7 +117,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     label: "Threads",
     guide: (ctx) =>
       "Post types (postTypeOverrides.threads): text, image, video, carousel, repost; it also takes thread posts. Video up to 5 minutes. " +
-      "platformSpecific.threads: `topicTag` (one tag, no #, no periods or ampersands); `replyControl` (everyone, accounts_you_follow, mentioned_only, parent_post_author_only, followers_only); " +
+      "platformSpecific.threads: `topicTag` (one tag, no #, no periods or ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post)); `replyControl` (everyone, accounts_you_follow, mentioned_only, parent_post_author_only, followers_only); " +
       "`pollOptions` (2 to 4, each 1 to 25 characters, text posts only); `linkAttachment` (preview card on a text post; more than 5 links in total is refused); `quotePostId`; `repostId` (numeric ID) with type 'repost'; `isAiGenerated` true for Threads' AI info label on every part, only when the user says it was made with AI; " +
       (ctx.has("get_channel_options")
         ? "`locationId` from get_channel_options with a `q` search (only once the channel has granted location tagging)."

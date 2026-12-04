@@ -751,7 +751,7 @@ and `communityId` apply to the first post only. None of these applies to a `repo
 | Field | Type | Description |
 |-------|------|-------------|
 | `quotePostId` | string | ID of a Threads post to quote |
-| `topicTag` | string | One topic per post, without a leading `#`. A value containing a period or an ampersand is rejected with `400 VALIDATION_ERROR`. |
+| `topicTag` | string | One topic per post, without a leading `#`. A value containing a period or an ampersand is rejected with `400 VALIDATION_ERROR`. On a video, if the caption's first hashtag names a different topic, the caption is published as written and `topicTag` is left out: Threads allows one topic per post, and the caption's first hashtag is then the post's topic. |
 | `locationId` | string | Numeric place ID from `GET /api/channels/{id}/options?q=<place>` on the Threads channel. Location search answers `{ "unavailable": true }` until the connected account has granted location tagging; reconnect the channel after it is enabled. |
 
 Both apply to the root post of a thread, never to its replies.
