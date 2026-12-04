@@ -424,7 +424,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 
 **platformSpecific** — keyed by **channel ID** (a flat object applies to every Telegram channel). The destination chat is fixed when the channel is connected; to publish to a second channel or group, connect it as a separate BulkPublish channel. Options: `silent`, `protectContent`, `pin`, `spoiler`, `disablePreview` (booleans); `threadId` (forum topic, digits); `buttons` (up to 3 `{ label, url }`); `poll` (`{ question, options: 2-12, anonymous?, multipleAnswers?, quiz?, correctOption? }` — `correctOption` is the 0-based answer and required for a quiz; `multipleAnswers` cannot be combined with `quiz`).
 
-**Media specs:** media is handed to Telegram as a **URL** rather than uploaded, and the Bot API caps download-by-URL far below its upload limits: **5MB** images (jpg/png/webp) and **20MB** video (mp4).
+**Media specs:** images up to **10MB** (jpg/png/webp/gif) and video up to **50MB** (mp4), the most Telegram accepts from a bot. A larger file fails before anything is sent, with its size and the limit in the error.
 
 **Gotchas:** content is sent as **plain text with no parse mode**, so `&`, `<` and `>` are safe but Markdown you write is **not rendered** (URLs still auto-link). When a post has media and text longer than 1,024 characters, the media is sent captionless and the full text follows as a **second message** — nothing is truncated, but it arrives as two messages.
 

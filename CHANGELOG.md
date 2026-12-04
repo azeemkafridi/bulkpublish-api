@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — Telegram file sizes in the platform reference skill
+
+- **Telegram takes images up to 10MB and video up to 50MB.** The skill said 5MB and 20MB, the limits for a file Telegram fetches by link; BulkPublish now uploads larger files itself. A file past 10MB/50MB fails before anything is sent, with its size and the limit in the error.
+
 ## 2026-12-03 — SDK and MCP catch up with the posts, schedules and channels contract
 
 Node SDK **1.52.0** · Python **0.52.0** · MCP **1.64.0**
