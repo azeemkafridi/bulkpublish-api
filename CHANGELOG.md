@@ -5,6 +5,9 @@
 MCP **1.64.3**
 
 - **Telegram posts render Markdown**, the same syntax Discord reads: `**bold**`, `*italic*` or `_italic_`, `__underline__`, `~~strikethrough~~`, `||spoiler||`, `` `code` ``, code blocks and `[anchor text](https://…)`. They used to arrive with the marks showing and links without their anchor text. Every other character is still sent as written, so `&`, `<` and `>` stay safe; a backslash keeps a mark literal; content with no Markdown is sent exactly as before. The 1,024-character caption limit counts the visible text, not the marks or a link's address. Documented on `platformSpecific.telegram` in the spec, the platforms guide, the MCP tool and the platform reference skill.
+- **Telegram's 4,096-character limit counts the text a reader sees**, after the Markdown is read: marks and link addresses no longer count against it, as Telegram itself counts. Stated beside Telegram in the spec's and Postman's character-limit list.
+- **`platformSpecific.telegram` documents its options in the spec.** The schema said Telegram accepts no options while the summary listed eight; it now describes `silent`, `protectContent`, `pin`, `threadId`, `buttons` (up to 3, label up to 64 characters, left off an album of two or more photos or videos, which Telegram sends without buttons), `spoiler`, `disablePreview` (posts with no media) and `poll`, with their limits.
+- **The Telegram section of the platforms guide is current**: photos up to 10 MB and videos, GIFs and other files up to 50 MB (it gave the old 5 MB / 20 MB by-link limits); more than 10 media items is refused when a post is scheduled or published (it said they went as extra albums); a `pin` the bot has no right to do leaves the post unpinned.
 
 ## 2026-12-05 — Threads topic on videos
 

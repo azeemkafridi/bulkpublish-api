@@ -1117,11 +1117,11 @@ channel on the post):
 |-------|------|-------------|
 | `silent` | boolean | Send without a notification sound. |
 | `protectContent` | boolean | Recipients cannot forward or save the message. |
-| `pin` | boolean | Pin the message after sending. If the bot lacks the right to pin, the post still publishes and a warning is recorded. |
+| `pin` | boolean | Pin the message after sending. The bot needs the right to pin messages (in a channel, to edit messages); without it the post still publishes, unpinned. |
 | `threadId` | string or number | Forum topic to post into: digits only, up to 12. |
-| `buttons` | array | Link buttons under the message, up to 3: `[{ "label": "...", "url": "https://..." }]`, label up to 64 characters. |
-| `spoiler` | boolean | Hides a photo or video behind a spoiler. |
-| `disablePreview` | boolean | Turns off the link preview. |
+| `buttons` | array | Link buttons under the message, up to 3: `[{ "label": "...", "url": "https://..." }]`, label up to 64 characters. Telegram takes no buttons on an album of two or more photos or videos, so they are left off one. |
+| `spoiler` | boolean | Hides the attached photos, videos and GIFs behind a spoiler. |
+| `disablePreview` | boolean | Turns off the link preview on a post with no media. |
 | `poll` | object | Sent as a poll after the message: `question` (1 to 300 characters, required), `options` (2 to 12 answers, each up to 100 characters), `anonymous` (default `true`), `multipleAnswers` (default `false`), `quiz` (default `false`), `correctOption` (0-based index of the right answer, required when `quiz` is `true`). `multipleAnswers` cannot be combined with `quiz`. |
 
 A blank button or poll answer row is dropped; anything else outside these limits is
@@ -1142,8 +1142,9 @@ channel.
   `[anchor text](https://example.com)`. Everything else is sent as written, so
   characters like `&`, `<` and `>` are safe and never cause a formatting error,
   and Telegram still auto-links bare URLs. A mark must touch the word it wraps
-  (`** x **` stays literal) and does not count inside a word (`snake_case`);
-  put a backslash before a mark to keep it literal (`\*`).
+  (`** x **` stays literal) and does not count inside a word (`snake_case`)
+  or a bare address; a run longer than any mark (`________`, `**********`)
+  stays as typed. Put a backslash before a mark to keep it literal (`\*`).
 - The 1,024 and 4,096 character limits count the text a reader sees, after the
   Markdown is read, not the marks or a link's address.
 - Telegram caps a media **caption** at 1,024 characters while a standalone
@@ -1151,12 +1152,12 @@ channel.
   characters, the media is sent without a caption and the full text follows as a
   **second message** — nothing is truncated, but the post arrives as two
   messages. Keep text at or under 1,024 to get a single captioned message.
-- Media is handed to Telegram as a **URL** rather than uploaded, and the Bot API
-  caps download-by-URL well below its upload limits: **5 MB** for images
-  (jpg, png, webp) and **20 MB** for video (mp4). Oversized files are rejected
-  up front rather than failing at publish time.
-- Up to 10 media items per message; more than 10 are sent as additional media
-  groups.
+- Photos up to **10 MB** and videos, GIFs and other files up to **50 MB**, the
+  most Telegram accepts from a bot. A larger file fails the post before
+  anything is sent, with its size and the limit in the error.
+- Up to **10** media items per post. A scheduled post, or one published now,
+  with more is refused with `400 VALIDATION_ERROR`; a draft may hold more until
+  then.
 - The returned post URL is a `t.me` link for public chats and a `t.me/c/` link
   for private supergroups and channels. Basic groups have no public permalink,
   so the URL is empty for them.

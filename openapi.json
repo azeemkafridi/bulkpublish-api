@@ -1167,8 +1167,102 @@
           },
           "telegram": {
             "type": "object",
-            "description": "Telegram accepts no platform-specific options \u2014 the destination chat is fixed when the channel is connected. Markdown in the content is rendered as Telegram formatting, the same syntax Discord reads: **bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||, `code`, ```code blocks``` and [anchor text](https://example.com). Every other character is sent as written, and a backslash keeps a mark literal (\\*). Content with no Markdown is sent exactly as written. Text whose visible length (after the Markdown is read) is over the 1024-character caption limit is posted as a second message alongside captionless media.",
-            "properties": {}
+            "description": "Keyed by BulkPublish channel id (e.g. \"12\"), or flat to apply to every Telegram channel on the post. The fields below are those of the inner object. The destination chat is fixed when the channel is connected; to post to another chat, connect it as its own channel. Markdown in the content is rendered as Telegram formatting, the same syntax Discord reads: **bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||, `code`, ```code blocks``` and [anchor text](https://example.com). Every other character is sent as written, and a backslash keeps a mark literal (\\*). Content with no Markdown is sent exactly as written. Text whose visible length (after the Markdown is read) is over the 1024-character caption limit is posted as a second message alongside captionless media.",
+            "properties": {
+              "silent": {
+                "type": "boolean",
+                "description": "Send without a notification sound."
+              },
+              "protectContent": {
+                "type": "boolean",
+                "description": "Members cannot forward or save the message."
+              },
+              "pin": {
+                "type": "boolean",
+                "description": "Pin the message after sending. The bot needs the right to pin messages (in a channel, to edit messages); without it the post still publishes, unpinned."
+              },
+              "threadId": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^\\d{1,12}$",
+                "description": "Forum topic to post into: its numeric topic id, digits only, up to 12."
+              },
+              "buttons": {
+                "type": "array",
+                "maxItems": 3,
+                "description": "Link buttons under the message, one per row. A row with neither label nor url is dropped. Telegram takes no buttons on an album of two or more photos or videos, so they are left off one.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "An http(s) address."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ]
+                }
+              },
+              "spoiler": {
+                "type": "boolean",
+                "description": "Hide the attached photos, videos and GIFs behind a spoiler."
+              },
+              "disablePreview": {
+                "type": "boolean",
+                "description": "Turn off the link preview. Applies to a post with no media."
+              },
+              "poll": {
+                "type": "object",
+                "description": "A native poll, sent as its own message after the post, or alone when the post has no text or media. multipleAnswers cannot be combined with quiz.",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "description": "The answers. Blank answers are dropped before counting."
+                  },
+                  "anonymous": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "multipleAnswers": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "quiz": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "correctOption": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "0-based index of the right answer. Required when quiz is true."
+                  }
+                },
+                "required": [
+                  "question",
+                  "options"
+                ]
+              }
+            }
           },
           "tumblr": {
             "type": "object",
@@ -1965,7 +2059,7 @@
           "Posts"
         ],
         "summary": "Create post",
-        "description": "Create a new post as draft or scheduled. Validates character limits per platform, media ownership, channel ownership, and plan quotas.\n\n**Character limits:** X: 280, or 25,000 for an X account with a paid X subscription (Basic, Premium or Premium+), which is read when the account is connected: reconnect the channel after subscribing, and check `metadata.xSubscription` on `GET /api/channels`. A post going to several X accounts is held to the smallest of their limits, and thread parts follow the same rule. Bluesky: 300, Threads: 500, Mastodon: 500, Pinterest: 500, GMB: 1500, Instagram: 2200, TikTok: 2200, LinkedIn: 3000, YouTube: 5000, Facebook: 63206, Discord: 2000, Telegram: 4096, Tumblr: 32768, Snapchat: 160 (the Spotlight description; stories take no caption). On X and Mastodon every URL counts as a flat 23 characters (t.co wrapping / Mastodon link counting), regardless of its real length.\n\n**Link cards:** for a text-only post (no media) containing a URL, the first URL is unfurled at publish time. Facebook receives it as the `link` param, Bluesky as an external embed (with thumbnail), and LinkedIn as a `content.article` card (LinkedIn's API never scrapes URLs itself; if the page yields no title, the post publishes as plain text without a card). Other platforms unfurl the URL themselves or render it as plain text (links in Instagram/TikTok captions are not clickable).\n\nReturns **403** with `code: \"PLATFORM_DISABLED\"` when a target channel's platform has been switched off server-side (`PLATFORM_<NAME>=off`). This is distinct from `FEATURE_DISABLED`, which means the platform is not on the organization's plan. Check `GET /api/platforms` for current availability. A channel's *variant* can be off on its own \u2014 LinkedIn company pages are gated separately from personal profiles \u2014 in which case the error also carries `accountType` (e.g. `\"organization\"`) naming the variant that is unavailable. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "description": "Create a new post as draft or scheduled. Validates character limits per platform, media ownership, channel ownership, and plan quotas.\n\n**Character limits:** X: 280, or 25,000 for an X account with a paid X subscription (Basic, Premium or Premium+), which is read when the account is connected: reconnect the channel after subscribing, and check `metadata.xSubscription` on `GET /api/channels`. A post going to several X accounts is held to the smallest of their limits, and thread parts follow the same rule. Bluesky: 300, Threads: 500, Mastodon: 500, Pinterest: 500, GMB: 1500, Instagram: 2200, TikTok: 2200, LinkedIn: 3000, YouTube: 5000, Facebook: 63206, Discord: 2000, Telegram: 4096, counted after its Markdown is read (marks and link addresses do not count), Tumblr: 32768, Snapchat: 160 (the Spotlight description; stories take no caption). On X and Mastodon every URL counts as a flat 23 characters (t.co wrapping / Mastodon link counting), regardless of its real length.\n\n**Link cards:** for a text-only post (no media) containing a URL, the first URL is unfurled at publish time. Facebook receives it as the `link` param, Bluesky as an external embed (with thumbnail), and LinkedIn as a `content.article` card (LinkedIn's API never scrapes URLs itself; if the page yields no title, the post publishes as plain text without a card). Other platforms unfurl the URL themselves or render it as plain text (links in Instagram/TikTok captions are not clickable).\n\nReturns **403** with `code: \"PLATFORM_DISABLED\"` when a target channel's platform has been switched off server-side (`PLATFORM_<NAME>=off`). This is distinct from `FEATURE_DISABLED`, which means the platform is not on the organization's plan. Check `GET /api/platforms` for current availability. A channel's *variant* can be off on its own \u2014 LinkedIn company pages are gated separately from personal profiles \u2014 in which case the error also carries `accountType` (e.g. `\"organization\"`) naming the variant that is unavailable. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
         "requestBody": {
           "required": true,
           "content": {

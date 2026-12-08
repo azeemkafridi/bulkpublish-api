@@ -426,7 +426,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 
 **Media specs:** images up to **10MB** (jpg/png/webp/gif) and video up to **50MB** (mp4), the most Telegram accepts from a bot. A larger file fails before anything is sent, with its size and the limit in the error.
 
-**Gotchas:** Markdown in the content **is rendered**, the same syntax Discord reads (`**bold**`, `*italic*`/`_italic_`, `__underline__`, `~~strike~~`, `||spoiler||`, `` `code` ``, code blocks, `[anchor text](https://…)`); `&`, `<` and `>` are still safe, a backslash keeps a mark literal, and the caption limit counts the visible text, not the marks or link addresses. When a post has media and text longer than 1,024 characters, the media is sent captionless and the full text follows as a **second message** — nothing is truncated, but it arrives as two messages.
+**Gotchas:** Markdown in the content **is rendered**, the same syntax Discord reads (`**bold**`, `*italic*`/`_italic_`, `__underline__`, `~~strike~~`, `||spoiler||`, `` `code` ``, code blocks, `[anchor text](https://…)`); `&`, `<` and `>` are still safe, a backslash keeps a mark literal, and both limits count the visible text, not the marks or link addresses. When a post has media and text longer than 1,024 characters, the media is sent captionless and the full text follows as a **second message** — nothing is truncated, but it arrives as two messages.
 
 ---
 
