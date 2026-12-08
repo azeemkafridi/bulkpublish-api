@@ -1167,7 +1167,7 @@
           },
           "telegram": {
             "type": "object",
-            "description": "Telegram accepts no platform-specific options \u2014 the destination chat is fixed when the channel is connected. Content is sent as plain text (no parse mode). Text longer than the 1024-character caption limit is posted as a second message alongside captionless media.",
+            "description": "Telegram accepts no platform-specific options \u2014 the destination chat is fixed when the channel is connected. Markdown in the content is rendered as Telegram formatting, the same syntax Discord reads: **bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||, `code`, ```code blocks``` and [anchor text](https://example.com). Every other character is sent as written, and a backslash keeps a mark literal (\\*). Content with no Markdown is sent exactly as written. Text whose visible length (after the Markdown is read) is over the 1024-character caption limit is posted as a second message alongside captionless media.",
             "properties": {}
           },
           "tumblr": {

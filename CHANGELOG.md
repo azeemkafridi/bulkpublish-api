@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 — Telegram renders Markdown
+
+MCP **1.64.3**
+
+- **Telegram posts render Markdown**, the same syntax Discord reads: `**bold**`, `*italic*` or `_italic_`, `__underline__`, `~~strikethrough~~`, `||spoiler||`, `` `code` ``, code blocks and `[anchor text](https://…)`. They used to arrive with the marks showing and links without their anchor text. Every other character is still sent as written, so `&`, `<` and `>` stay safe; a backslash keeps a mark literal; content with no Markdown is sent exactly as before. The 1,024-character caption limit counts the visible text, not the marks or a link's address. Documented on `platformSpecific.telegram` in the spec, the platforms guide, the MCP tool and the platform reference skill.
+
 ## 2026-12-05 — Threads topic on videos
 
 Node SDK **1.52.2** · Python **0.52.2** · MCP **1.64.2**

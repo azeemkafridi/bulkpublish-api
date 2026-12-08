@@ -701,7 +701,7 @@ const PLATFORM_SPECIFIC_SCHEMA = z
     telegram: channelKeyedOrFlat(TELEGRAM_OPTIONS)
       .optional()
       .describe(
-        'Telegram options, nested under the BulkPublish channel id: { "12": { "silent": true } }. A flat object applies to every Telegram channel on the post. The destination chat is fixed when the channel is connected. Content is sent as plain text (no markdown). Text over the 1024-char caption limit is posted as a second message alongside captionless media. Attached GIFs, audio and other files are sent as an animation, an audio file or a document according to their type.'
+        'Telegram options, nested under the BulkPublish channel id: { "12": { "silent": true } }. A flat object applies to every Telegram channel on the post. The destination chat is fixed when the channel is connected. Markdown in the content is rendered as Telegram formatting, the same syntax Discord reads: **bold**, *italic*, __underline__, ~~strike~~, ||spoiler||, `code` and [anchor text](https://…); a backslash keeps a mark literal. Text over the 1024-char caption limit is posted as a second message alongside captionless media. Attached GIFs, audio and other files are sent as an animation, an audio file or a document according to their type.'
       ),
     tumblr: channelKeyedOrFlat(TUMBLR_OPTIONS)
       .optional()

@@ -1136,9 +1136,16 @@ channel.
 
 ### Notes
 
-- Content is sent as **plain text**, without Markdown or HTML parse mode, so
-  characters like `&`, `<`, and `>` are safe and never cause a formatting error.
-  Telegram still auto-links bare URLs. Markdown you write is *not* rendered.
+- **Markdown is rendered**, the same syntax Discord reads: `**bold**`,
+  `*italic*` or `_italic_`, `__underline__`, `~~strikethrough~~`,
+  `||spoiler||`, `` `code` ``, fenced code blocks and
+  `[anchor text](https://example.com)`. Everything else is sent as written, so
+  characters like `&`, `<` and `>` are safe and never cause a formatting error,
+  and Telegram still auto-links bare URLs. A mark must touch the word it wraps
+  (`** x **` stays literal) and does not count inside a word (`snake_case`);
+  put a backslash before a mark to keep it literal (`\*`).
+- The 1,024 and 4,096 character limits count the text a reader sees, after the
+  Markdown is read, not the marks or a link's address.
 - Telegram caps a media **caption** at 1,024 characters while a standalone
   message allows 4,096. When a post has media and text longer than 1,024
   characters, the media is sent without a caption and the full text follows as a

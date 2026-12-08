@@ -174,7 +174,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
   telegram: {
     label: "Telegram",
     guide: () =>
-      "Telegram options go under the BulkPublish channel id: platformSpecific.telegram = { \"<channelId>\": { … } } (or flat for every Telegram channel). Text is sent as plain text; past 1024 characters with media it goes as a second message. " +
+      "Telegram options go under the BulkPublish channel id: platformSpecific.telegram = { \"<channelId>\": { … } } (or flat for every Telegram channel). Markdown in the text is rendered (**bold**, *italic*, [anchor text](https://…), the same syntax as Discord); past 1024 visible characters with media it goes as a second message. " +
       "Options: `silent`, `protectContent`, `pin`, `threadId` (forum topic), `buttons` (up to 3, label up to 64 characters), `spoiler`, `disablePreview`, " +
       "`poll` (question 1 to 300 characters, 2 to 12 options up to 100, `anonymous`, `multipleAnswers`, or `quiz` with `correctOption`).",
   },
