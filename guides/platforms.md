@@ -586,6 +586,7 @@ is rejected with `400 VALIDATION_ERROR`.
 | `coverImageUrl` | string | Cover image for `video_pin` posts. Optional — when omitted, an image attached alongside the video is used, otherwise the video's auto-extracted poster frame |
 | `coverKeyFrameTime` | integer | `video_pin` only: use the frame at this many seconds into the video (whole number, 0 or more) as the cover. A time past the end uses the last frame. `coverImageUrl` wins when both are sent |
 | `boardSectionId` | string | Numeric ID of a section of the chosen board, sent beside its board (`{"<channelId>": {"boardId": "...", "boardSectionId": "..."}}`, or the flat pair). `pin`, `video_pin` and `carousel`. Non-numeric values are rejected with `400 VALIDATION_ERROR`. A flat `boardSectionId` is ignored for a channel that has its own `boardId`, and any section is ignored when no board was chosen and the pin goes to the default board |
+| `isAiGenerated` | boolean | `true` shows Pinterest's "AI modified" label on the pin (`pin`, `video_pin` and `carousel`). Only `true` is sent: `false` or omitting it adds no label, and Pinterest may still label a pin on its own. A non-boolean is rejected with `400 VALIDATION_ERROR` |
 
 List a board's sections with `GET /api/channels/{id}/options?boardId=<boardId>` on a
 Pinterest channel: it answers `{ "type": "sections", "items": [{ "id", "name" }] }`
@@ -694,6 +695,7 @@ If the platform refuses the channel's access (for example it was revoked), `GET 
 | `quoteId` | string | The post to quote: its numeric ID or its `x.com` / `twitter.com` status URL. Cannot be combined with `poll` |
 | `communityId` | string | Posts into an X Community: its numeric ID or its `https://x.com/i/communities/<id>` URL. The account must be a member |
 | `shareWithFollowers` | boolean | With `communityId`, also shows the post to your followers (default `false`). Ignored without `communityId` |
+| `isAiGenerated` | boolean | `true` discloses to X that the post contains AI-generated media. Sent on a single post and on the first post of a thread, and on every later part of a thread that carries media; not sent on a repost. Only `true` is sent; a non-boolean is rejected with `400 VALIDATION_ERROR` |
 
 A poll cannot be combined with media or with `quoteId`; either combination is
 rejected with `400 VALIDATION_ERROR` (a poll with media is checked when the post is
@@ -788,6 +790,17 @@ Both apply to the root post of a thread, never to its replies.
 | `shareToStory` | boolean | Also share the post to your Facebook story |
 | `thumbnailUrl` | string | Cover image for a video or Reel, as a public image URL. Omit to let Facebook choose a frame |
 | `textFormatPresetId` | string | Digits only (a Facebook background ID). Shows a short text post on a coloured background. See below |
+| `isAiGenerated` | boolean | `true` shows Facebook's "AI info" label, disclosing that the post contains AI-generated content. See below |
+
+**`isAiGenerated`.** Applies to text, link and photo posts, Reels and video
+Stories (including a video shared to Story). Facebook offers no label on regular
+video posts or photo Stories, where it is ignored. On text, link and photo posts
+Facebook takes the label only as an edit of the published post, so it is added a
+moment after publishing; if Facebook refuses it, the post stays published without
+the label rather than failing. On a Reel or video Story it is sent with the post,
+and if Facebook refuses the label the post is published without it. Only `true`
+is sent: `false` or omitting it adds no label, and Facebook may still label a post
+on its own. A non-boolean is rejected with `400 VALIDATION_ERROR`.
 
 **`textFormatPresetId`.** Used only on a Page feed post with no photo, video or
 link card and at most 130 characters; anywhere else it is left out and the post

@@ -453,6 +453,12 @@ const PLATFORM_SPECIFIC_SCHEMA = z
           .number()
           .optional()
           .describe("video_pin only: use the frame at this many seconds (whole number, 0 or more) as the cover. A time past the end uses the last frame; coverImageUrl wins when both are sent."),
+        isAiGenerated: z
+          .boolean()
+          .optional()
+          .describe(
+            "true shows Pinterest's \"AI modified\" label on the pin (pin, video_pin and carousel). Only set it when the user says the content was made with AI. false or omitted adds no label, though Pinterest may still label a pin on its own."
+          ),
       })
       .passthrough()
       .optional()
@@ -510,6 +516,12 @@ const PLATFORM_SPECIFIC_SCHEMA = z
         quoteId: z.string().optional().describe("The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post."),
         communityId: z.string().optional().describe("Posts into an X Community: its numeric ID or its https://x.com/i/communities/<id> URL. The account must be a member."),
         shareWithFollowers: z.boolean().optional().describe("With communityId, also shows the post to your followers (default false). Ignored without communityId."),
+        isAiGenerated: z
+          .boolean()
+          .optional()
+          .describe(
+            "true discloses to X that the post contains AI-generated media. Sent on a single post, on the first post of a thread and on every later part that carries media; not sent on a repost. Only set it when the user says the content was made with AI. false or omitted sends nothing."
+          ),
       })
       .passthrough()
       .optional()
@@ -526,6 +538,12 @@ const PLATFORM_SPECIFIC_SCHEMA = z
           .optional()
           .describe(
             "Cover image URL for a video or Reel. Facebook only accepts a cover once the video exists, so it is applied after the video publishes and appears a moment after the post; a cover that cannot be fetched or that Facebook rejects leaves the video published with Facebook's own chosen frame rather than failing the post."
+          ),
+        isAiGenerated: z
+          .boolean()
+          .optional()
+          .describe(
+            "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own."
           ),
       })
       .passthrough()

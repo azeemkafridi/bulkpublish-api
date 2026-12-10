@@ -80,7 +80,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     label: "Facebook",
     guide: (ctx) =>
       "Post types (postTypeOverrides.facebook): post, video, reel, story, carousel. A reel runs 3s to 90s, a story 3s to 60s. " +
-      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`. " +
+      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`; `isAiGenerated` true for Facebook's AI info label (text, link and photo posts, reels and video stories; not regular videos or photo stories), only when the user says it was made with AI. " +
       "Page mentions are written @[Display Name](facebook:page:PAGE_ID)" +
       (ctx.has("search_mentions") ? "; search_mentions on the Facebook channel with a Page's username, ID or URL returns a ready token (check its vanityName is the Page you meant)." : "."),
   },
@@ -97,7 +97,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: () =>
       "Post types (postTypeOverrides.x): tweet, video, thread, repost. A link counts as 23 characters. " +
       "platformSpecific.x: `poll` with 2 to 4 options of 1 to 25 characters and `durationMinutes` from 5 to 10080 (not with media or a quote); `quoteId` (post ID or x.com status link); `repostId` with type 'repost'; " +
-      "`replySettings` (everyone, following, verified, subscribers, mentionedUsers); `communityId` (the account must be a member) with optional `shareWithFollowers`.",
+      "`replySettings` (everyone, following, verified, subscribers, mentionedUsers); `communityId` (the account must be a member) with optional `shareWithFollowers`; `isAiGenerated` true to disclose AI-generated media (first post and every part with media), only when the user says it was made with AI.",
   },
   tiktok: {
     label: "TikTok",
@@ -138,7 +138,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
       (ctx.has("get_channel_options")
         ? "(list boards with get_channel_options; with a boardId it lists that board's sections for `boardSectionId`)"
         : "") +
-      " (without one the pin goes to the account's default board), `title`, `description`, `link`, `dominantColor`, and for a video pin `coverImageUrl` or `coverKeyFrameTime`.",
+      " (without one the pin goes to the account's default board), `title`, `description`, `link`, `dominantColor`, and for a video pin `coverImageUrl` or `coverKeyFrameTime`; `isAiGenerated` true for Pinterest's AI modified label, only when the user says it was made with AI.",
   },
   gmb: {
     label: "Google Business Profile",

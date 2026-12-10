@@ -65,6 +65,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
   publishes and lands a moment after the post; a cover that cannot be fetched or
   that Facebook rejects leaves the video published with Facebook's own chosen
   frame rather than failing the post. Omit to let Facebook choose
+- `isAiGenerated` — boolean, `true` shows Facebook's "AI info" label (text, link and photo posts, Reels and video Stories; Facebook offers none on regular video posts or photo Stories, where it is ignored). On text, link and photo posts it is added a moment after publishing, and a refused label leaves the post published without it. Set it only when the user says the content was made with AI
 
 **Mentions:** write `@[Acme Corp](facebook:page:PAGE_ID)` in `content` to mention a Page; it publishes as a real mention in the post text and in a first comment, and links only if that Page allows tagging. `search_mentions` on a Facebook channel takes the Page's username, numeric ID or URL (exact match) and returns the token to paste; check its `vanityName`. Other channels on the same post get plain `@Acme Corp`.
 
@@ -132,6 +133,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 - `poll` — `{ options: 2-4 strings of 1-25 chars, durationMinutes: 5-10080 }`; not with media or `quoteId`
 - `quoteId` — post to quote (numeric ID or x.com status URL); not with `poll`
 - `communityId` — post into an X Community (numeric ID or `https://x.com/i/communities/<id>`; the account must be a member); `shareWithFollowers` — boolean, also show it to followers
+- `isAiGenerated` — boolean, `true` discloses to X that the post contains AI-generated media (single post, first post of a thread, and every later part that carries media; not on a repost). Set it only when the user says the content was made with AI
 
 **Media specs:** Image max 5MB (jpg/png/gif/webp), max 4. Video max 512MB (mp4/mov), max 1, up to 140s (up to 4 hours with X Premium; X checks this, BulkPublish does not).
 
@@ -274,6 +276,7 @@ The two run on separate LinkedIn apps (company pages use the Community Managemen
 - `coverImageUrl` — video pin cover image. Optional: when omitted the server uses an attached image, then the video's auto-extracted poster frame
 - `boardSectionId` — numeric section of the chosen board (list with `get_channel_options` and `boardId`); ignored when no board was chosen
 - `coverKeyFrameTime` — `video_pin` only: whole seconds into the video to use as the cover (`coverImageUrl` wins when both are set)
+- `isAiGenerated` — boolean, `true` shows Pinterest's "AI modified" label (`pin`, `video_pin` and `carousel`); Pinterest may still label a pin on its own. Set it only when the user says the content was made with AI
 
 ---
 

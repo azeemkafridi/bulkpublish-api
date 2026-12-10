@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — AI-content label for Facebook, X and Pinterest
+
+Node SDK **1.53.0** · Python **0.53.0** · MCP **1.65.0**
+
+- **`platformSpecific.facebook.isAiGenerated`** (boolean). `true` shows Facebook's "AI info" label, a self-disclosure that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts Facebook takes the label only as an edit of the published post, so it is added a moment after publishing, and a refused label leaves the post published without it; on a Reel or video Story it is sent with the post, and a refused label also leaves the post published without it.
+- **`platformSpecific.x.isAiGenerated`** (boolean). `true` discloses to X that the post contains AI-generated media. Sent on a single post, on the first post of a thread and on every later part that carries media; not sent on a repost.
+- **`platformSpecific.pinterest.isAiGenerated`** (boolean). `true` shows Pinterest's "AI modified" label on a `pin`, `video_pin` or `carousel`.
+- For all three, only `true` is sent: `false` or leaving it out adds nothing, and the platform may still label a post on its own. A non-boolean value is rejected with 400 `VALIDATION_ERROR`. Documented in the spec, the platforms guide, the Node and Python SDK docs, the MCP `create_post` / `update_post` schemas and per-platform guidance, and the platform reference skill.
+
 ## 2026-12-08 — Telegram renders Markdown
 
 MCP **1.64.3**

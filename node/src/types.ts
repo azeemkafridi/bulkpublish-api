@@ -811,7 +811,8 @@ export interface CreatePostParams {
    *   `defaultAudioLanguage` (language codes such as `'en'`, `'pt-BR'`), `recordingDate` (`YYYY-MM-DD` or an ISO 8601 date-time)
    * - **pinterest**: `{ title }` (required, 1-100 chars). Optional: `boardId` (or falls back to channel default), `description`, `link`, `dominantColor` (hex e.g. #FF5733), `coverImageUrl` (video pins; when omitted the server falls back to an attached image, then the video's auto-extracted poster frame),
    *   `boardSectionId` (numeric section of the chosen board, for `pin`, `video_pin` and `carousel`; list sections with
-   *   `GET /api/channels/{id}/options?boardId=<boardId>`; ignored when no board was chosen), `coverKeyFrameTime` (`video_pin` only: whole seconds, 0 or more, used as the cover frame; `coverImageUrl` wins when both are sent)
+   *   `GET /api/channels/{id}/options?boardId=<boardId>`; ignored when no board was chosen), `coverKeyFrameTime` (`video_pin` only: whole seconds, 0 or more, used as the cover frame; `coverImageUrl` wins when both are sent),
+   *   `isAiGenerated` (boolean: shows Pinterest's "AI modified" label on a `pin`, `video_pin` or `carousel`; only `true` is sent, and Pinterest may still label a pin on its own)
    * - **instagram**: Optional: `collaborators`, `shareToStory`, `trialReel`, `graduationStrategy`
    *   (`'manual'|'auto'`), `thumbnailTimestamp`, `coverUrl`, `userTags`, `shareToFeed`, `locationId`, `isAiGenerated`, `audio`. `collaborators` is a comma-separated
    *   list of usernames (no leading @) tagged as co-authors; it applies to post types
@@ -834,7 +835,11 @@ export interface CreatePostParams {
    *   through Facebook (`metadata.connectionMethod: 'facebook'`) get music: on an account connected with Instagram sign-in the field is
    *   accepted but dropped and the Reel publishes without music. A video with no sound gets a silent sound track added to a copy (the
    *   picture is unchanged) so the music can be applied; if that is not possible the post fails with a message saying so.
-   * - **facebook**: Optional: `shareToStory`, `thumbnailUrl`, `textFormatPresetId`. `textFormatPresetId` (digits, a Facebook background ID) shows a short
+   * - **facebook**: Optional: `shareToStory`, `thumbnailUrl`, `textFormatPresetId`, `isAiGenerated`. `isAiGenerated` (boolean) shows
+   *   Facebook's "AI info" label on a text, link or photo post, a Reel or a video Story (including a video shared to Story); Facebook offers
+   *   no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after
+   *   publishing (Facebook takes it only as an edit of the published post); if Facebook refuses it the post stays published without the
+   *   label. Only `true` is sent, and Facebook may still label a post on its own. `textFormatPresetId` (digits, a Facebook background ID) shows a short
    *   text post on a coloured background; used only on a Page feed post with no photo, video or link card and at most 130 characters,
    *   otherwise left out, and dropped (published as plain text) if Facebook refuses it. `thumbnailUrl` is the cover for a video
    *   or Reel; Facebook only accepts one once the video exists, so it is applied after the video
@@ -851,7 +856,9 @@ export interface CreatePostParams {
    * - **x**: Optional: `replySettings` (single post and first post of a thread), `repostId` (with post type `repost`: status URL or ID to repost),
    *   `poll` (`{ options: 2-4 strings of 1-25 chars, durationMinutes: 5-10080 }`; not with media or `quoteId`), `quoteId` (numeric ID or x.com
    *   status URL; not with `poll`), `communityId` (numeric ID or `https://x.com/i/communities/<id>`; the account must be a member),
-   *   `shareWithFollowers` (boolean, default `false`; with `communityId`). On a thread, `poll`, `quoteId` and `communityId` apply to the first post only; none applies to a repost
+   *   `shareWithFollowers` (boolean, default `false`; with `communityId`), `isAiGenerated` (boolean: discloses to X that the post contains AI-generated
+   *   media; sent on a single post, the first post of a thread and every later part that carries media, never on a repost; only `true` is sent).
+   *   On a thread, `poll`, `quoteId` and `communityId` apply to the first post only; none applies to a repost
    * - **bluesky**: Optional: `repostId` (with post type `repost`: bsky.app post URL or at:// URI), `replyAllow` (array: omitted or `[]` = everyone,
    *   else `['nobody']` or any mix of `'mention'`, `'following'`, `'follower'`), `allowQuotes` (default `true`), `quoteId` (bsky.app link or at:// URI),
    *   `langs` (up to 3 language codes), `contentLabel` (`'sexual'|'nudity'|'porn'|'graphic-media'`). `replyAllow`, `allowQuotes` and `quoteId` apply to the

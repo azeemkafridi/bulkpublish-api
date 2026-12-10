@@ -245,7 +245,9 @@ class PostsResource:
                   ``video_pin`` and ``carousel``; list sections with
                   ``GET /api/channels/{id}/options?boardId=<boardId>``; ignored when no board was
                   chosen), ``coverKeyFrameTime`` (``video_pin`` only: whole seconds, 0 or more, used
-                  as the cover frame; ``coverImageUrl`` wins when both are sent)
+                  as the cover frame; ``coverImageUrl`` wins when both are sent), ``isAiGenerated``
+                  (bool: shows Pinterest's "AI modified" label on a ``pin``, ``video_pin`` or
+                  ``carousel``; only ``True`` is sent, and Pinterest may still label a pin on its own)
                 - **instagram**: Optional: ``collaborators``, ``shareToStory``, ``trialReel``,
                   ``graduationStrategy`` (``"manual"``/``"auto"``), ``thumbnailTimestamp``,
                   ``coverUrl``, ``userTags``, ``shareToFeed``, ``locationId``, ``isAiGenerated``, ``audio``.
@@ -282,7 +284,13 @@ class PostsResource:
                   the Reel publishes without music. A video with no sound gets a silent sound track
                   added to a copy (the picture is unchanged) so the music can be applied; if that is not
                   possible the post fails with a message saying so.
-                - **facebook**: Optional: ``shareToStory``, ``thumbnailUrl``, ``textFormatPresetId``.
+                - **facebook**: Optional: ``shareToStory``, ``thumbnailUrl``, ``textFormatPresetId``,
+                  ``isAiGenerated``. ``isAiGenerated`` (bool) shows Facebook's "AI info" label on a text,
+                  link or photo post, a Reel or a video Story (including a video shared to Story);
+                  Facebook offers no label on regular video posts or photo Stories, where it is ignored.
+                  On text, link and photo posts it is added a moment after publishing (Facebook takes it
+                  only as an edit of the published post); if Facebook refuses it the post stays published
+                  without the label. Only ``True`` is sent, and Facebook may still label a post on its own.
                   ``textFormatPresetId`` (digits, a Facebook background ID) shows a short text post on a
                   coloured background; used only on a Page feed post with no photo, video or link card
                   and at most 130 characters, otherwise left out, and dropped (published as plain text)
@@ -305,7 +313,10 @@ class PostsResource:
                   (``{"options": 2-4 strings of 1-25 chars, "durationMinutes": 5-10080}``; not with media
                   or ``quoteId``), ``quoteId`` (numeric ID or x.com status URL; not with ``poll``),
                   ``communityId`` (numeric ID or ``https://x.com/i/communities/<id>``; the account must be
-                  a member), ``shareWithFollowers`` (default ``False``; with ``communityId``). On a thread,
+                  a member), ``shareWithFollowers`` (default ``False``; with ``communityId``),
+                  ``isAiGenerated`` (bool: discloses to X that the post contains AI-generated media; sent
+                  on a single post, the first post of a thread and every later part that carries media,
+                  never on a repost; only ``True`` is sent). On a thread,
                   ``poll``, ``quoteId`` and ``communityId`` apply to the first post only; none applies to a repost
                 - **bluesky**: Optional: ``replyAllow`` (list: omitted or empty = everyone, else
                   ``["nobody"]`` or any mix of ``"mention"``, ``"following"``, ``"follower"``),
