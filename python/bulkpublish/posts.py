@@ -397,9 +397,9 @@ class PostsResource:
                 **First comment:** ``"_firstComment"`` at the top level is posted as a
                 comment right after the post publishes, on every network it goes to. A
                 ``"_firstComment"`` inside a platform's key gives that network its own
-                (it wins over the top-level text; an empty string means no first
-                comment on that network). Set per platform, never inside a channel-id
-                key::
+                (it wins over the top-level text; an empty or blank string means no
+                first comment on that network). Set per platform; one inside a
+                channel-id key is refused::
 
                     {"_firstComment": "Link in bio",
                      "linkedin": {"_firstComment": "Read the article: https://example.com/a"}}

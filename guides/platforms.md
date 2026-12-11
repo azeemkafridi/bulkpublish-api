@@ -316,11 +316,11 @@ that platform's key. The network's own text wins over the top-level one:
 }
 ```
 
-Here LinkedIn gets the article link, X gets no first comment (an empty string
-turns it off for that network), and every other network gets the top-level
+Here LinkedIn gets the article link, X gets no first comment (an empty or blank
+string turns it off for that network), and every other network gets the top-level
 text. `null`, or no `_firstComment` in a platform's key, falls back to the
-top-level text. It is set per platform, never inside a channel-id key, and a
-network-level `_firstComment` that is not a string or `null` is refused with
+top-level text. It is set per platform: a `_firstComment` inside a channel-id
+key, or a network-level one that is not a string or `null`, is refused with
 `400 VALIDATION_ERROR`.
 
 ---

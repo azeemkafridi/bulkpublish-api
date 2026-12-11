@@ -420,7 +420,7 @@ const FIRST_COMMENT_SCHEMA = z
   .string()
   .optional()
   .describe(
-    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty string there means no first comment on that network. Set per platform, never inside a channel-id key. Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram; elsewhere the post still publishes and the comment is recorded as failed."
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram; elsewhere the post still publishes and the comment is recorded as failed."
   );
 
 export const PLATFORM_SPECIFIC_SCHEMA = z

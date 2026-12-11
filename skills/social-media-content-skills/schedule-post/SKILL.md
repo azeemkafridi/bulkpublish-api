@@ -36,7 +36,8 @@ platformSpecific (object)         — per-platform options; see the
                                     One network's own: inside its key,
                                     {"linkedin": {"_firstComment": "..."}}
                                     (wins over the top-level text; "" there
-                                    means none on that network)
+                                    means none on that network; never inside
+                                    a channel-id key)
                                     Unsupported on discord, pinterest, tiktok,
                                     gmb, tumblr and snapchat (recorded as failed; the main
                                     post still publishes)

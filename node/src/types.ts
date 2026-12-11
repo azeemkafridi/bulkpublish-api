@@ -604,15 +604,19 @@ export interface PostRecurringSchedule {
  * `_firstComment` at the top level is posted as a comment right after the post
  * publishes, on every network it goes to. A `_firstComment` inside a platform's
  * key gives that network its own: it wins over the top-level text, and an empty
- * string means no first comment there. Set per platform, never inside a
- * channel-id key.
+ * or blank string means no first comment there. Set per platform; one inside a
+ * channel-id key is refused.
  *
  * @example { _firstComment: 'Link in bio', linkedin: { _firstComment: 'Read the article: https://example.com/a' } }
  */
 export type PlatformSpecificInput = {
   _firstComment?: string;
-} & {
+  /** Each platform's options: an object, as before. */
   [platform: string]: Record<string, unknown> | string | undefined;
+} & {
+  // Named so reading a platform's options back stays an object, not
+  // `string | object`: params.platformSpecific.youtube?.title compiles.
+  [P in Platform]?: Record<string, unknown>;
 };
 
 /** A post as returned by the API. */
