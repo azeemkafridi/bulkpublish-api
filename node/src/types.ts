@@ -597,6 +597,24 @@ export interface PostRecurringSchedule {
   platformSpecific?: Record<string, Record<string, unknown>>;
 }
 
+/**
+ * `platformSpecific` as sent on create and update: options keyed by platform,
+ * plus the post's first comment.
+ *
+ * `_firstComment` at the top level is posted as a comment right after the post
+ * publishes, on every network it goes to. A `_firstComment` inside a platform's
+ * key gives that network its own: it wins over the top-level text, and an empty
+ * string means no first comment there. Set per platform, never inside a
+ * channel-id key.
+ *
+ * @example { _firstComment: 'Link in bio', linkedin: { _firstComment: 'Read the article: https://example.com/a' } }
+ */
+export type PlatformSpecificInput = {
+  _firstComment?: string;
+} & {
+  [platform: string]: Record<string, unknown> | string | undefined;
+};
+
 /** A post as returned by the API. */
 export interface Post {
   id: number;
@@ -905,7 +923,7 @@ export interface CreatePostParams {
    * @example { youtube: { title: 'My Video' }, pinterest: { title: 'My Pin', boardId: '123' } }
    * @example { discord: { 13: { channelId: '1090123456789012345' } } }
    */
-  platformSpecific?: Record<string, Record<string, unknown>>;
+  platformSpecific?: PlatformSpecificInput;
   /**
    * Per-platform content overrides for different character limits.
    * Use for platforms with lower limits (x: 280, or 25,000 for an account with a paid
@@ -1080,7 +1098,7 @@ export interface UpdatePostParams {
   labels?: number[];
   postFormat?: PostFormat;
   postTypeOverrides?: Record<string, string>;
-  platformSpecific?: Record<string, Record<string, unknown>>;
+  platformSpecific?: PlatformSpecificInput;
   platformContent?: Record<string, string>;
   /**
    * Which of the post's media each platform publishes (see
@@ -1769,7 +1787,7 @@ export interface CreateScheduleParams {
   /** Per-platform post type overrides. */
   postTypeOverrides?: Record<string, string>;
   /** Per-platform specific settings. */
-  platformSpecific?: Record<string, Record<string, unknown>>;
+  platformSpecific?: PlatformSpecificInput;
   /**
    * `'post'` (the default) or `'thread'`. A thread needs `threadParts`.
    */
@@ -1815,7 +1833,7 @@ export interface UpdateScheduleParams {
   platformMediaFileIds?: Record<string, number[]>;
   contentTemplate?: string;
   postTypeOverrides?: Record<string, string>;
-  platformSpecific?: Record<string, Record<string, unknown>>;
+  platformSpecific?: PlatformSpecificInput;
   /**
    * `'post'` or `'thread'`. Switching to a thread needs `threadParts` (in this call or already stored).
    */

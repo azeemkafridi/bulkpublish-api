@@ -33,6 +33,10 @@ platformSpecific (object)         — per-platform options; see the
                                     publishing goes here as the top-level key
                                     "_firstComment", NOT a firstComment param:
                                     {"_firstComment": "Link in bio!"}
+                                    One network's own: inside its key,
+                                    {"linkedin": {"_firstComment": "..."}}
+                                    (wins over the top-level text; "" there
+                                    means none on that network)
                                     Unsupported on discord, pinterest, tiktok,
                                     gmb, tumblr and snapchat (recorded as failed; the main
                                     post still publishes)

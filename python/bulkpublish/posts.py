@@ -394,6 +394,16 @@ class PostsResource:
 
                     {"discord": {"12": {"channelId": "1090123456789012345"}}}
 
+                **First comment:** ``"_firstComment"`` at the top level is posted as a
+                comment right after the post publishes, on every network it goes to. A
+                ``"_firstComment"`` inside a platform's key gives that network its own
+                (it wins over the top-level text; an empty string means no first
+                comment on that network). Set per platform, never inside a channel-id
+                key::
+
+                    {"_firstComment": "Link in bio",
+                     "linkedin": {"_firstComment": "Read the article: https://example.com/a"}}
+
             platform_content: Per-platform content overrides for different char limits
                 (x: 280, or 25,000 for an account with a paid X subscription, and a
                 post to several X accounts uses the smallest of their limits;

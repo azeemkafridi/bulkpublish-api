@@ -300,8 +300,28 @@ missing first comment on those platforms is expected behaviour, not an incident
 — check the post's first-comment result rather than assuming an error dropped
 it.
 
-Note that `_firstComment` sits at the **top level** of `platformSpecific`, not
-inside a platform key, so it applies to every channel on the post.
+### A different first comment per network
+
+`_firstComment` at the **top level** of `platformSpecific` applies to every
+network on the post. To give one network its own, put `_firstComment` inside
+that platform's key. The network's own text wins over the top-level one:
+
+```json
+{
+  "platformSpecific": {
+    "_firstComment": "Link in bio for more details!",
+    "linkedin": { "_firstComment": "Read the full article: https://example.com/a" },
+    "x": { "_firstComment": "" }
+  }
+}
+```
+
+Here LinkedIn gets the article link, X gets no first comment (an empty string
+turns it off for that network), and every other network gets the top-level
+text. `null`, or no `_firstComment` in a platform's key, falls back to the
+top-level text. It is set per platform, never inside a channel-id key, and a
+network-level `_firstComment` that is not a string or `null` is refused with
+`400 VALIDATION_ERROR`.
 
 ---
 

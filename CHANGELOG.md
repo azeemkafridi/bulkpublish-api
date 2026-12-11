@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11 — A first comment per network
+
+Node SDK **1.54.0** · Python **0.54.0** · MCP **1.66.0**
+
+- **`platformSpecific.<platform>._firstComment`** gives one network its own first comment. It wins over the top-level `platformSpecific._firstComment` (which still applies to every network), an empty string means no first comment on that network, and `null` or leaving it out falls back to the top-level text. Set per platform, never inside a channel-id key; a network-level value that is not a string or `null` is rejected with 400 `VALIDATION_ERROR`. Posts that already carry a first comment only inside a platform's key now get it on that network: it used to be ignored, with no attempt recorded. Documented in the spec, the platforms guide, the Node and Python SDK docs, the MCP `create_post` / `update_post` / schedule schemas, and the schedule-post skill.
+- **MCP: a top-level `_firstComment` reaches the API again.** The `create_post` and `update_post` schemas listed only platform keys, so the top-level first comment was dropped before the request was sent (since the typed schemas of 2026-06-04); the schedule tools refused it outright. All four now accept it.
+- **Node SDK: `platformSpecific` on create and update params is typed as `PlatformSpecificInput`**, which allows the top-level `_firstComment` string beside the platform objects. It used to need a cast.
+- **LinkedIn first comments wait for the post.** LinkedIn can take a moment to make a new post commentable; a first comment it refused for that reason is now tried again after a short wait instead of being recorded as failed.
+
 ## 2026-12-10 — AI-content label for Facebook, X and Pinterest
 
 Node SDK **1.53.0** · Python **0.53.0** · MCP **1.65.0**

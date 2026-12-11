@@ -411,8 +411,21 @@ const SNAPCHAT_OPTIONS = z
 const channelKeyedOrFlat = <T extends z.ZodTypeAny>(inner: T) =>
   z.union([z.record(z.string(), inner), inner]);
 
-const PLATFORM_SPECIFIC_SCHEMA = z
+// The post's first comment sits at the top level beside the platform keys, so
+// it has to be declared here: z.object drops keys it does not list, and from
+// 2026-06-04 to 2026-12-11 a top-level _firstComment sent through this tool
+// never reached the API. A network's own first comment, inside its platform
+// key, already passed (every platform object is passthrough).
+const FIRST_COMMENT_SCHEMA = z
+  .string()
+  .optional()
+  .describe(
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty string there means no first comment on that network. Set per platform, never inside a channel-id key. Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram; elsewhere the post still publishes and the comment is recorded as failed."
+  );
+
+export const PLATFORM_SPECIFIC_SCHEMA = z
   .object({
+    _firstComment: FIRST_COMMENT_SCHEMA,
     youtube: z
       .object({
         title: z.string().optional().describe("Video title, up to 100 characters. When omitted, the first line of the post text is used."),
@@ -734,8 +747,15 @@ const PLATFORM_SPECIFIC_SCHEMA = z
   })
   .optional()
   .describe(
-    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr and Snapchat nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR.'
+    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr and Snapchat nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
   );
+
+// Schedules take the same platformSpecific with looser checking. Values are
+// platform objects, except _firstComment at the top level, which is text: a
+// record of records refused it outright.
+export const SCHEDULE_PLATFORM_SPECIFIC_SCHEMA = z
+  .record(z.string(), z.union([z.string(), z.record(z.string(), z.unknown())]))
+  .optional();
 
 const PLATFORM_CONTENT_SCHEMA = z
   .object({
@@ -3999,11 +4019,9 @@ server.registerTool(
           "Thread parts, required when postFormat is 'thread' (at least 2), replayed on every run. Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit."
         ),
       postTypeOverrides: POST_TYPE_OVERRIDES_SCHEMA,
-      platformSpecific: z
-        .record(z.string(), z.record(z.string(), z.unknown()))
-        .optional()
+      platformSpecific: SCHEDULE_PLATFORM_SPECIFIC_SCHEMA
         .describe(
-          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
+          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }), including the first comment: _firstComment (text) at the top level for every network, or inside a platform key for that network only. Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
         ),
       isActive: z
         .boolean()
@@ -4094,11 +4112,9 @@ server.registerTool(
           "Optional. Replace the thread parts (at least 2 for a thread). Every part is measured against the character limit of every platform the schedule posts to; an over-long part is refused naming the part, platform and limit."
         ),
       postTypeOverrides: POST_TYPE_OVERRIDES_SCHEMA,
-      platformSpecific: z
-        .record(z.string(), z.record(z.string(), z.unknown()))
-        .optional()
+      platformSpecific: SCHEDULE_PLATFORM_SPECIFIC_SCHEMA
         .describe(
-          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }). Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
+          "Optional per-platform options for every generated post, keyed by platform, in the same shape as create_post's platformSpecific (e.g. { \"pinterest\": { \"title\": \"...\", \"boardId\": \"...\" } }), including the first comment: _firstComment (text) at the top level for every network, or inside a platform key for that network only. Replayed on every run, so an invalid value is refused here rather than failing each occurrence."
         ),
       isActive: z
         .boolean()
