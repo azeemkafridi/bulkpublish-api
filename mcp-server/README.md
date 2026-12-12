@@ -227,7 +227,7 @@ Tools marked ★ are in the `core` profile (see [Tool profiles](#tool-profiles))
 | `update_schedule` ✉ | Update a schedule |
 | `delete_schedule` ✉ | Delete a schedule |
 | **Inbox and comments** | |
-| `list_conversations` ✉ | List direct messages, reviews, comment threads and mentions, filterable by Inbox label, newest activity first, with filters and paging (Pro and Business plans) |
+| `list_conversations` ✉ | List direct messages, reviews, comment threads and mentions, filterable by Inbox label, newest activity first, with filters and paging (Pro, Business and Agency plans) |
 | `get_conversation` ✉ | Read one conversation's messages, oldest first; does not mark it read |
 | `reply_to_conversation` ✉ | Send a reply to the person on the platform right away; it cannot be unsent |
 | `update_conversation` ✉ | Mark read or unread, archive or reopen, snooze, or assign a conversation; nothing is sent |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — One channel allowance per owner, Business without a per-platform limit, the Agency plan
+
+Node SDK **1.55.0** · Python **0.55.0**
+
+- **A plan's channel limits are one allowance for every workspace its owner has on that plan**, not one per workspace. `GET /api/quotas/usage` gains `sharedChannels: { workspaces, used, slots }`: the active channels and extra slots across the workspaces sharing the allowance. `channelSlots.effectiveChannelLimit` now adds the slots of every sharing workspace, and a 403 from a channel connect reports the shared count in `current`. `usage.channels` is still the workspace's own count. With one workspace nothing changes.
+- **Business connects 50 channels with no per-platform limit** (it was 75, at most 5 on a platform). `limits.channelsPerPlatform` is `-1` on Business.
+- **New plan value `agency`**: 200 channels with no per-platform limit, up to 25 organizations with 25 team members each. It appears wherever a plan is returned (`plan` on quota usage and on the organization).
+- Node: `QuotaUsage.sharedChannels` and `'agency'` in the plan unions. Python: `sharedChannels` documented on the quota type, and the usage example prints the shared count.
+
 ## 2026-12-11 — A first comment per network
 
 Node SDK **1.54.0** · Python **0.54.0** · MCP **1.66.0**

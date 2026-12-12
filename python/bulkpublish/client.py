@@ -420,7 +420,7 @@ class BulkPublish(_BaseClient):
             quotas = bp.quota_usage()
             print(f"Plan: {quotas['plan']}")
             print(f"Posts today: {quotas['usage']['postsToday']}/{quotas['limits']['postsPerDay']}")
-            print(f"Channels: {quotas['usage']['channels']}/{quotas['channelSlots']['effectiveChannelLimit']}")
+            print(f"Channels: {quotas['sharedChannels']['used']}/{quotas['channelSlots']['effectiveChannelLimit']}")
         """
         return self._request("GET", "/api/quotas/usage")
 

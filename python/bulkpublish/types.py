@@ -728,7 +728,9 @@ class QuotaUsage(TypedDict, total=False):
     """
 
     organizationId: int
-    #: ``"free"`` | ``"ltd"`` | ``"pro"`` | ``"business"`` (``"ltd"`` is the Lifetime plan, granted by an AppSumo license)
+    #: ``"free"`` | ``"ltd"`` | ``"pro"`` | ``"business"`` | ``"agency"`` (``"ltd"`` is the Lifetime plan, granted by an AppSumo license;
+    #: ``"agency"`` is the plan above Business). On Business and Agency there is no
+    #: per-platform limit: ``limits["channelsPerPlatform"]`` is ``-1``.
     plan: str
     #: The plan's configured limits (``-1`` = unlimited, ``0`` = disabled):
     #: ``channels``, ``channelsPerPlatform``, ``postsPerDay``, ``postsPerMonth``,
@@ -760,6 +762,12 @@ class QuotaUsage(TypedDict, total=False):
     #: carries ``autoRenews`` — whether it renews with the subscription or lapses
     #: at ``expiresAt``.
     channelSlots: Dict[str, Any]
+    #: ``{"workspaces": int, "used": int, "slots": int}``. A plan's channel limits
+    #: are one allowance for every workspace its owner has on that plan: ``used``
+    #: is the active channels across all of them and ``slots`` their active extra
+    #: slots. Compare ``used`` with ``channelSlots["effectiveChannelLimit"]``;
+    #: ``usage["channels"]`` is this workspace's own count.
+    sharedChannels: Dict[str, Any]
 
 
 # ---------------------------------------------------------------------------

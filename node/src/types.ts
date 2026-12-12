@@ -1930,7 +1930,7 @@ export interface ApiKeyPerKeyUsage {
 export interface ApiKeyUsage {
   today: number;
   limit: number;
-  plan: 'free' | 'ltd' | 'pro' | 'business';
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
   perKey: ApiKeyPerKeyUsage[];
 }
 
@@ -1988,7 +1988,7 @@ export interface Organization {
   id: number;
   name: string;
   slug: string;
-  plan: 'free' | 'ltd' | 'pro' | 'business';
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
   ownerId: string;
   role: 'owner' | 'admin' | 'member' | 'approver' | 'contributor' | 'viewer';
   createdAt: string;
@@ -2045,7 +2045,7 @@ export interface QuotasPlanLimits {
  */
 export interface QuotasUsageResponse {
   organizationId: number;
-  plan: 'free' | 'ltd' | 'pro' | 'business';
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
   limits: QuotasPlanLimits;
   subscription: {
     status: string | null;
@@ -2100,6 +2100,20 @@ export interface QuotasUsageResponse {
     slots: Array<{ id: number; expiresAt: string; autoRenews: boolean }>;
     baseChannelLimit: number;
     effectiveChannelLimit: number;
+  };
+  /**
+   * A plan's channel limits are one allowance for every workspace its owner
+   * has on that plan, not one per workspace. `used` is the active channels
+   * across all `workspaces` of them and `slots` their active extra slots.
+   * Compare `used` with `channelSlots.effectiveChannelLimit` (which adds the
+   * slots of every sharing workspace) to know whether another channel can be
+   * connected; `usage.channels` is this workspace's own count. With a single
+   * workspace the two counts are equal.
+   */
+  sharedChannels?: {
+    workspaces: number;
+    used: number;
+    slots: number;
   };
   [key: string]: unknown;
 }

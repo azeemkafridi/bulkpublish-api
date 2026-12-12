@@ -275,7 +275,7 @@ More examples in [`examples/`](examples/) — including [Python automation scrip
 - **Per-platform media** — Attach several files and choose which ones each platform publishes with `platformMediaFileIds` — see [Per-Platform Media](guides/platforms.md#per-platform-media)
 - **Review links** — Share a read-only page of a post with someone who has no account
 - **Calendar notes** — Pin campaigns, holidays and reminders to calendar days
-- **Inbox and comments** — Read and answer direct messages, reviews, comment threads and mentions, with team notes, labels and saved replies (Pro and Business plans) — see the [Inbox guide](guides/inbox.md)
+- **Inbox and comments** — Read and answer direct messages, reviews, comment threads and mentions, with team notes, labels and saved replies (Pro, Business and Agency plans) — see the [Inbox guide](guides/inbox.md)
 - **Approvals** — Hold a post for review before it publishes; a pending or rejected post never goes out
 - **Best times** — The weekdays and hours that get your account the most engagement, from your own posts
 - **Client connect links** — A one-time link a client opens to connect their own account, no BulkPublish account needed
@@ -338,7 +338,7 @@ Authorization: Bearer bp_your_key_here
 | `GET` | `/api/analytics/links` | Tracked bulkpubli.sh links with click counts |
 | `POST` | `/api/schedules` | Create a recurring schedule |
 | `GET` | `/api/quotas/usage` | Check current plan limits and usage |
-| `GET` | `/api/inbox/conversations` | Inbox: direct messages, reviews, comment threads and mentions, with filters (including Inbox labels) and cursor paging (Pro and Business) |
+| `GET` | `/api/inbox/conversations` | Inbox: direct messages, reviews, comment threads and mentions, with filters (including Inbox labels) and cursor paging (Pro, Business and Agency) |
 | `GET`/`POST` | `/api/inbox/conversations/:id/messages` | Read a conversation, or send a reply to the person on the platform |
 | `PATCH` | `/api/inbox/conversations/:id` | Mark read, archive, snooze or assign a conversation |
 | `POST` | `/api/inbox/conversations/:id/notes` | Leave an internal note for the team (never sent) |
