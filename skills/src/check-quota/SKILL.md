@@ -13,7 +13,7 @@ Takes no parameters. Returns current plan, limits, and usage.
 ## Response shape
 
 ```
-plan          — "free", "ltd" (Lifetime, from an AppSumo license), "pro", or "business"
+plan          — "free", "ltd" (Lifetime, from an AppSumo license), "pro", "business", or "agency"
 limits        — max values for each resource (-1 means unlimited)
 usage         — current consumption for each resource
 subscription  — status, currentPeriodEnd, cancelAtPeriodEnd
@@ -26,7 +26,7 @@ change with the plan and from time to time, and the response always holds the
 ones that apply to this workspace right now. `-1` means unlimited and `0` means
 the resource is not available on that plan.
 
-The plans are Free, Lifetime (`ltd`), Pro and Business. What the limits cover:
+The plans are Free, Lifetime (`ltd`), Pro, Business and Agency. What the limits cover:
 connected channels and accounts per network, posts per day and per month,
 scheduled posts waiting and scheduled per day, media storage, API requests per
 day and API keys, repeating schedules, labels, team members, and RSS feeds
