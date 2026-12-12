@@ -682,10 +682,12 @@ app.get(["/favicon.ico", "/favicon.png"], (_req: Request, res: Response) => {
   res.set("Cache-Control", "public, max-age=86400").type("image/png").send(FAVICON_PNG);
 });
 
-// A published link carried a stray backtick ("/mcp`", sent as /mcp%60).
-// Send that one address to the real endpoint; 308 keeps a POST a POST.
+// Links get pasted with junk stuck to the end ("/mcp`" arrived as /mcp%60,
+// also "/mcp)", "/mcp."). Anything glued straight onto /mcp, with no slash,
+// goes to the real endpoint. /mcp/... is left alone: /mcp/full and
+// /mcp/server-card are real routes. 308 keeps a POST a POST.
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (req.path.toLowerCase() !== "/mcp%60") return next();
+  if (!/^\/mcp[^/]+$/i.test(req.path)) return next();
   const qs = req.originalUrl.indexOf("?");
   const query = qs === -1 ? "" : req.originalUrl.slice(qs);
   res.redirect(req.method === "GET" || req.method === "HEAD" ? 301 : 308, MCP_PATH + query);
