@@ -846,9 +846,10 @@
               "ltd",
               "pro",
               "business",
-              "agency"
+              "agency",
+              "partner"
             ],
-            "description": "The organization's plan. `agency` is the plan above Business: 200 channels across up to 25 organizations. On `business` and `agency` there is no per-platform limit, so `limits.channelsPerPlatform` is `-1` and only the channel total applies. `ltd` is the Lifetime plan, granted by an AppSumo license rather than a subscription: one channel per platform (15 in all), 20 posts per day (600 per month), no included X budget (X posts use prepaid credits, as on Free)."
+            "description": "The organization's plan. `agency` is the plan above Business: 200 channels across up to 25 organizations. On `business` and `agency` there is no per-platform limit, so `limits.channelsPerPlatform` is `-1` and only the channel total applies. `ltd` is the Lifetime plan, granted by an AppSumo license rather than a subscription: one channel per platform (15 in all), 20 posts per day (600 per month), no included X budget (X posts use prepaid credits, as on Free). `partner` is a partner's customer workspace (see Partners): its limits come with the partner plan, and it cannot buy a plan of its own."
           },
           "ownerId": {
             "type": "string"
@@ -1751,6 +1752,219 @@
             "format": "date-time"
           }
         }
+      },
+      "PartnerError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CustomerWorkspace": {
+        "type": "object",
+        "description": "A workspace you created for one of your customers.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your own id for this customer, unique among your customer workspaces."
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "partner"
+            ],
+            "description": "Always `partner`: the customer's limits come with your partner plan."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PartnerSettings": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Your partner workspace."
+          },
+          "workspaceLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "How many customer workspaces you may hold; null is no cap. Ask us to raise it."
+          },
+          "workspaceCount": {
+            "type": "integer"
+          },
+          "connectReturnOrigins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Origins a client connect link may send your customer back to (`returnUrl`)."
+          }
+        }
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventType"
+            },
+            "description": "Event types sent to this endpoint; empty means all of them."
+          },
+          "includeChildWorkspaces": {
+            "type": "boolean",
+            "description": "Partners only: also send the events of every customer workspace."
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "disabledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Set when we stopped sending after 20 deliveries in a row failed. PATCH `isActive: true` to turn it back on."
+          },
+          "consecutiveFailures": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WebhookEventType": {
+        "type": "string",
+        "enum": [
+          "post.published",
+          "post.partial",
+          "post.failed",
+          "channel.connected",
+          "channel.disconnected"
+        ]
+      },
+      "WebhookEvent": {
+        "type": "object",
+        "description": "The JSON body of every webhook delivery.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "evt_123",
+            "description": "The event's id. The same event delivered twice (a retry or a redelivery) keeps its id, so use it to ignore duplicates."
+          },
+          "type": {
+            "type": "string",
+            "description": "One of the event types, or `webhook.test` from the test endpoint."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "workspace": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "externalId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Your id for the customer, when the event happened in a customer workspace."
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "description": "`post` for post events: `{id, status, platforms: [{channelId, platform, status, url, error}]}`. `channel` for channel events: `{id, platform, accountName, accountType}`."
+          }
+        }
+      },
+      "AppCredential": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "meta",
+              "google"
+            ]
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "setup": {
+            "type": "object",
+            "description": "What to enter in your app's settings with that network: the redirect addresses and, for Meta, the event callback address and its verify token."
+          }
+        }
+      }
+    },
+    "parameters": {
+      "Workspace": {
+        "name": "BulkPublish-Workspace",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "ext:salon-42"
+        },
+        "description": "Partners only: act in one of your customer workspaces instead of your own. Either the workspace id (`456`) or `ext:` followed by your own id for the customer (`ext:salon-42`). Your key's owner must be a member of that workspace (the member who created it, and your workspace's owner, are). A workspace that is not one of your customers, or a partnership that is not active, answers 403 `WORKSPACE_NOT_ACCESSIBLE`. Ignored for OAuth tokens."
       }
     }
   },
@@ -1830,6 +2044,14 @@
     {
       "name": "Utilities",
       "description": "Link previews, quotas, activity log"
+    },
+    {
+      "name": "Partners",
+      "description": "For products that publish for their own customers. A partner workspace creates one customer workspace per customer, lets each customer connect their accounts through a client connect link (with `returnUrl` to come back to your app), and acts in it by sending the `BulkPublish-Workspace` header with its own API key on any other endpoint. Join from the app: API page, Partner program. Partners are charged per customer workspace that has a connected account during the billing period. Every endpoint in this group acts on your partner workspace itself, so it refuses the `BulkPublish-Workspace` header (400 `PARTNER_ROUTE_IN_CHILD`), and answers 403 `NOT_A_PARTNER` for a workspace that is not a partner. API keys only."
+    },
+    {
+      "name": "Webhooks",
+      "description": "Signed calls to your own URL when a post finishes or an account connects or loses access. Available to partner workspaces and their customer workspaces; other workspaces get 403 `FEATURE_DISABLED` for now. Each delivery is a POST with a JSON `WebhookEvent` body and the headers `BulkPublish-Event` (the type), `BulkPublish-Delivery` (the delivery id) and `BulkPublish-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of `<t>.<raw body>` keyed with the endpoint's secret. Reject a signature that does not match or a `t` more than five minutes old. Answer with any 2xx within 10 seconds; anything else is retried 8 times over about four hours, and after 20 failed deliveries in a row we stop sending until you turn the endpoint back on. Events and deliveries are kept for 30 days. API keys only."
     }
   ],
   "paths": {
@@ -2009,6 +2231,9 @@
             "required": false,
             "schema": { "type": "string", "enum": ["asc", "desc"], "default": "desc" },
             "description": "Direction of the timeline sort. Posts are ordered by the timestamp that matters for each one \u2014 when it published, else when it is due, else when it was created. `desc` (the default) returns the most recent first. `asc` returns the earliest first, which is what you want when reading the next few scheduled posts rather than the furthest-out ones. Any other value answers 400 rather than quietly falling back to `desc`."
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -2440,6 +2665,11 @@
               "posts:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -2458,6 +2688,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -2501,6 +2734,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -2794,6 +3030,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -2898,6 +3137,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -2943,6 +3185,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -3008,6 +3253,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -3064,6 +3312,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -3290,6 +3541,9 @@
               "maximum": 100,
               "default": 50
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -3575,6 +3829,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -3740,6 +3997,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -3948,6 +4208,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -4148,6 +4411,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -4328,6 +4594,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -4595,6 +4864,11 @@
               "inbox:read"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       },
       "post": {
@@ -4745,6 +5019,11 @@
               "inbox:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -4765,6 +5044,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -4941,6 +5223,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -5060,6 +5345,9 @@
               "type": "integer"
             },
             "description": "The post id"
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -5258,6 +5546,9 @@
               "type": "integer"
             },
             "description": "The post id"
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -5468,6 +5759,9 @@
               "type": "integer",
               "default": 25
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -5675,6 +5969,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -5842,7 +6139,12 @@
             ]
           }
         ],
-        "description": "`retry` re-sends only platforms in status 'failed' that still have retry budget (retryCount < maxRetries), skips posts already mid-publish, and never touches 'unconfirmed' platforms (use the single retry endpoint with republish: true). `delete` skips posts that are 'publishing' or 'processing' and reports them in `skippedInProgress`. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. `reschedule` applies the same scheduling limits as creating a scheduled post: drafts it moves into the queue count against the pending-scheduled limit, and posts it moves onto a day count against that day's limit (counted in the posts' own timezone; posts already on that day are not counted twice). Over a limit, nothing is changed and it returns 403 QUOTA_EXCEEDED. An unparseable `scheduledAt` returns 400. `postIds` takes at most 100 posts per request; send more in batches."
+        "description": "`retry` re-sends only platforms in status 'failed' that still have retry budget (retryCount < maxRetries), skips posts already mid-publish, and never touches 'unconfirmed' platforms (use the single retry endpoint with republish: true). `delete` skips posts that are 'publishing' or 'processing' and reports them in `skippedInProgress`. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. `reschedule` applies the same scheduling limits as creating a scheduled post: drafts it moves into the queue count against the pending-scheduled limit, and posts it moves onto a day count against that day's limit (counted in the posts' own timezone; posts already on that day are not counted twice). Over a limit, nothing is changed and it returns 403 QUOTA_EXCEEDED. An unparseable `scheduledAt` returns 400. `postIds` takes at most 100 posts per request; send more in batches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/posts/queue-slot": {
@@ -5884,6 +6186,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -5952,6 +6257,9 @@
               "type": "boolean",
               "default": true
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6016,6 +6324,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6049,6 +6360,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6077,6 +6391,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -6145,6 +6462,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6224,6 +6544,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6339,6 +6662,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6456,6 +6782,9 @@
               "document"
               ]
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6510,6 +6839,11 @@
             "oauth2": [
               "media:write"
             ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       }
@@ -6583,6 +6917,11 @@
             "oauth2": [
               "media:write"
             ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       }
@@ -6658,6 +6997,11 @@
               "media:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -6675,6 +7019,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6708,6 +7055,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6741,6 +7091,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -6802,6 +7155,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6839,6 +7195,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -6872,6 +7231,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -7027,6 +7389,9 @@
                 "1"
               ]
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7285,6 +7650,9 @@
                 "1"
               ]
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7324,6 +7692,11 @@
         "security": [
           {
             "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       }
@@ -7384,6 +7757,9 @@
               "type": "string",
               "example": "x,linkedin"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7484,6 +7860,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7616,6 +7995,9 @@
                 "1"
               ]
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7659,6 +8041,9 @@
                 "inbox"
               ]
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7735,7 +8120,12 @@
             ]
           }
         ],
-        "description": "Counts against the org's label quota (every type together). Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN."
+        "description": "Counts against the org's label quota (every type together). Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/labels/{id}": {
@@ -7752,6 +8142,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -7806,6 +8199,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -7849,7 +8245,12 @@
             ]
           }
         ],
-        "description": "Returns the organization's recurring schedules, newest first, capped at 500 (the 500 most recently created when a workspace has more; read any one by id with GET /api/schedules/{id}). Schedules created here are fully visible in the web app: they are listed and manageable (pause/resume/delete) on the Repeat Posts page, and each active schedule's upcoming runs are projected onto the Calendar. An occurrence materialises as a real post (carrying recurringScheduleId) only at its run time - GET /api/posts?recurring=true returns those generated posts, not the schedules themselves."
+        "description": "Returns the organization's recurring schedules, newest first, capped at 500 (the 500 most recently created when a workspace has more; read any one by id with GET /api/schedules/{id}). Schedules created here are fully visible in the web app: they are listed and manageable (pause/resume/delete) on the Repeat Posts page, and each active schedule's upcoming runs are projected onto the Calendar. An occurrence materialises as a real post (carrying recurringScheduleId) only at its run time - GET /api/posts?recurring=true returns those generated posts, not the schedules themselves.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -7999,7 +8400,12 @@
             ]
           }
         ],
-        "description": "Creates a recurring schedule that generates and publishes a post from contentTemplate at each run time. No post exists until the first run: the schedule itself appears on the web app's Repeat Posts page (with pause/resume/delete) and its upcoming runs are projected onto the Calendar, while each fired occurrence becomes a post carrying recurringScheduleId. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN."
+        "description": "Creates a recurring schedule that generates and publishes a post from contentTemplate at each run time. No post exists until the first run: the schedule itself appears on the web app's Repeat Posts page (with pause/resume/delete) and its upcoming runs are projected onto the Calendar, while each fired occurrence becomes a post carrying recurringScheduleId. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/schedules/{id}": {
@@ -8017,6 +8423,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8063,6 +8472,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8217,6 +8629,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8253,6 +8668,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       },
       "post": {
@@ -8288,6 +8708,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8305,6 +8730,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8333,6 +8761,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -8379,6 +8810,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -8449,6 +8883,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8489,6 +8928,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8525,6 +8969,9 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8574,6 +9021,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       },
       "delete": {
@@ -8611,6 +9063,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8629,6 +9086,11 @@
         "security": [
           {
             "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       },
@@ -8679,6 +9141,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8699,6 +9166,9 @@
               "type": "string",
               "format": "uri"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8736,6 +9206,9 @@
               "type": "string",
               "default": "UTC"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "operationId": "getQuotaUsage",
@@ -8767,6 +9240,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -8851,6 +9327,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8890,6 +9371,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -8918,6 +9404,11 @@
         "security": [
           {
             "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       }
@@ -9009,6 +9500,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9083,6 +9579,9 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -9119,6 +9618,11 @@
             "oauth2": [
               "channels:read"
             ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       },
@@ -9171,6 +9675,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9189,6 +9698,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -9246,6 +9758,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -9280,6 +9795,11 @@
         "security": [
           {
             "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       },
@@ -9432,6 +9952,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9450,6 +9975,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -9609,6 +10137,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -9710,6 +10241,11 @@
               "media:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9802,6 +10338,11 @@
               "media:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9848,6 +10389,11 @@
               "media:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -9864,11 +10410,14 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "summary": "Approve a pending post",
         "description": "Requires a role with post:approve (owner, admin, approver). Releases a post with approvalStatus 'pending': it publishes at its scheduled time, or immediately if that time passed less than 15 minutes ago. If the scheduled time passed more than 15 minutes ago, the optional body field whenLate decides: 'publish' publishes it immediately (the response has status 'publishing'); 'hold' approves it but does not publish it: it comes back with status 'draft' (approvalStatus 'approved', scheduledAt unchanged) and the author is notified to choose a new time. When whenLate is omitted it follows the post's publishWhenApproved: true means 'publish', false means 'hold'. whenLate has no effect on a post whose time is still ahead or passed less than 15 minutes ago. The author is notified in-app either way. The body is optional; an empty body behaves like {}. Approving sets publishWhenApproved to false. Send ifUnmodifiedSince to make sure you approve the version you reviewed.",
-          "requestBody": {
+        "requestBody": {
             "required": false,
             "content": {
               "application/json": {
@@ -9943,6 +10492,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "summary": "Reject a pending post",
@@ -10046,6 +10598,11 @@
               "channels:read"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10148,7 +10705,12 @@
             "description": "Too many token requests from this IP"
           }
         },
-        "operationId": "exchangeOauthToken"
+        "operationId": "exchangeOauthToken",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/oauth/revoke": {
@@ -10195,7 +10757,12 @@
             "description": "invalid_client \u2014 client authentication failed"
           }
         },
-        "operationId": "revokeOauthToken"
+        "operationId": "revokeOauthToken",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/api-keys": {
@@ -10234,6 +10801,11 @@
         "security": [
           {
             "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       },
@@ -10306,6 +10878,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10326,6 +10903,11 @@
           {
             "apiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10345,6 +10927,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10375,6 +10960,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10420,6 +11008,11 @@
             "oauth2": [
               "posts:read"
             ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ]
       },
@@ -10480,6 +11073,11 @@
               "posts:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10497,6 +11095,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10534,6 +11135,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -10602,6 +11206,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10640,6 +11247,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -10695,6 +11305,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10748,6 +11361,9 @@
               "minimum": 1,
               "maximum": 100
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10823,6 +11439,11 @@
               "posts:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10841,6 +11462,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10894,6 +11518,9 @@
               "minimum": 1,
               "maximum": 100
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -10918,7 +11545,7 @@
           "Client Connect Links"
         ],
         "summary": "Create a client connect link",
-        "description": "Mints a one-time link (https://app.bulkpublish.com/connect/<token>) a client can open, with no BulkPublish account of their own, to connect one of their platform accounts into this organization. Expires after 7 days and stops working the moment an account is connected through it — creating again always makes a new link, it does not extend or reuse an existing one. Only these platforms are supported (telegram asks for a bot token instead of a plain sign-in, and is connected by your own team instead): bluesky, facebook, instagram, x, tiktok, youtube, threads, pinterest, gmb, linkedin, mastodon, discord, tumblr, snapchat. For bluesky, the client enters their handle and then approves access on Bluesky; they are never asked for a password. For facebook, the client signs in to Facebook and then chooses which one of their Pages to connect. For mastodon, the client first enters the address of the server their account is on. Returns 201 { clientConnectLink, url }. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. Not available on the Free and Lifetime plans (single-seat, no client collaboration): those answer 403 FEATURE_DISABLED with `plan` and `upgrade: true`.",
+        "description": "Mints a one-time link (https://app.bulkpublish.com/connect/<token>) a client can open, with no BulkPublish account of their own, to connect one of their platform accounts into this organization. Expires after 7 days and stops working the moment an account is connected through it — creating again always makes a new link, it does not extend or reuse an existing one. Only these platforms are supported (telegram asks for a bot token instead of a plain sign-in, and is connected by your own team instead): bluesky, facebook, instagram, x, tiktok, youtube, threads, pinterest, gmb, linkedin, mastodon, discord, tumblr, snapchat. For bluesky, the client enters their handle and then approves access on Bluesky; they are never asked for a password. For facebook, the client signs in to Facebook and then chooses which one of their Pages to connect. For mastodon, the client first enters the address of the server their account is on. Returns 201 { clientConnectLink, url }. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. Not available on the Free and Lifetime plans (single-seat, no client collaboration): those answer 403 FEATURE_DISABLED with `plan` and `upgrade: true`. With `returnUrl`, the client is sent back to your app when they finish (see `returnUrl`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -10933,6 +11560,11 @@
                     "type": "string",
                     "maxLength": 150,
                     "description": "Your own label for this client (e.g. \"Acme Corp\"). Never shown to the client — only applied to the resulting channel's metadata (`clientConnectLabel`) so you can tell whose account it is."
+                  },
+                  "returnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Partners and their customer workspaces: where to send the client when they finish. Must be https on one of your `connectReturnOrigins` (PATCH /api/partner). We add `bp_link_id`, `bp_status` (`connected` or `failed`), `bp_platform`, `bp_channel_id` and, on failure, `bp_error` (`cancelled` or `failed`) to it. These are for your page to show the right message; confirm the connection with the link's `connectedChannelId` or the `channel.connected` webhook."
                   }
                 }
               }
@@ -10957,6 +11589,11 @@
               "posts:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -10975,6 +11612,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11019,6 +11659,9 @@
               "default": "caption"
             },
             "description": "Which kind of saved text to list: a post caption, or a first-comment reply. Defaults to caption."
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11161,6 +11804,11 @@
               "posts:write"
             ]
           }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
         ]
       }
     },
@@ -11178,6 +11826,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11215,6 +11866,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -11340,6 +11994,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11389,6 +12046,9 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11465,7 +12125,12 @@
             ]
           }
         ],
-        "description": "A workspace may keep up to 5000 calendar notes (400 LIMIT_REACHED beyond that; delete old notes to add more). Returns 201 with { note }. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN."
+        "description": "A workspace may keep up to 5000 calendar notes (400 LIMIT_REACHED beyond that; delete old notes to add more). Returns 201 with { note }. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
       }
     },
     "/api/calendar-notes/{id}": {
@@ -11483,6 +12148,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "requestBody": {
@@ -11547,6 +12215,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
           }
         ],
         "responses": {
@@ -11569,6 +12240,1269 @@
           }
         ],
         "description": "Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN."
+      }
+    },
+    "/api/partner": {
+      "get": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Get partner settings",
+        "operationId": "getPartner",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Your partnership: how many customer workspaces you hold and may hold, and the return origins for connect links.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "partner": {
+                      "$ref": "#/components/schemas/PartnerSettings"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Update partner settings",
+        "operationId": "updatePartner",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Set the origins a client connect link may send your customer back to when they finish (`returnUrl`). Exact https origins with no path, up to 10. Removing an origin also stops links already handed out from returning there.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "connectReturnOrigins"
+                ],
+                "properties": {
+                  "connectReturnOrigins": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "example": "https://app.example.com"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partner/workspaces": {
+      "get": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "List customer workspaces",
+        "operationId": "listCustomerWorkspaces",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Newest first. Page with `before` = the `nextBefore` of the previous page.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only the workspace with this id of yours."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspaces": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomerWorkspace"
+                      }
+                    },
+                    "nextBefore": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Create a customer workspace",
+        "operationId": "createCustomerWorkspace",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Creates a workspace for one customer, on the `partner` plan, with its own usage limits. Your workspace's owner owns it and the key's owner is added as an admin. Refused with 403 `LIMIT_REACHED` once you hold as many as your partnership allows, and 409 `CONFLICT` for an `externalId` you already use.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "externalId": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^[A-Za-z0-9._:@/-]+$",
+                    "description": "Your own id for this customer."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "$ref": "#/components/schemas/CustomerWorkspace"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace, or the cap is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "externalId already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partner/workspaces/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Get a customer workspace",
+        "operationId": "getCustomerWorkspace",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "$ref": "#/components/schemas/CustomerWorkspace"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not one of your customer workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Update a customer workspace",
+        "operationId": "updateCustomerWorkspace",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Rename it or change your id for it. `externalId: null` clears it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "externalId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "$ref": "#/components/schemas/CustomerWorkspace"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not one of your customer workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "externalId already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Delete a customer workspace",
+        "operationId": "deleteCustomerWorkspace",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Deletes the workspace and everything in it: its connected accounts, posts, media and schedules. Cannot be undone.",
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not one of your customer workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partner/app-credentials": {
+      "get": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "List your own network apps",
+        "operationId": "listAppCredentials",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "The Meta and Google apps you registered so that your customers see your product's name, not ours, on the network's permission screen. Secrets are never returned.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appCredentials": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AppCredential"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partner/app-credentials/{provider}": {
+      "parameters": [
+        {
+          "name": "provider",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "meta",
+              "google"
+            ]
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Register your own network app",
+        "operationId": "putAppCredential",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "`meta` covers Facebook Pages and Instagram; `google` covers Google Business Profile and YouTube. Every other network keeps using ours. New connections in your customer workspaces go through this app from then on; accounts already connected keep the app they connected with until reconnected. You keep the app approved with the network. Sending a different `clientId` replaces the app; the previous one keeps refreshing the accounts it connected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientId",
+                  "clientSecret"
+                ],
+                "properties": {
+                  "clientId": {
+                    "type": "string"
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "instagramAppId": {
+                    "type": "string",
+                    "description": "Meta only, with instagramAppSecret: an Instagram app for Instagram sign-in."
+                  },
+                  "instagramAppSecret": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "configId": {
+                    "type": "string",
+                    "description": "Meta only: a Facebook Login for Business configuration."
+                  },
+                  "messagingConfigId": {
+                    "type": "string"
+                  },
+                  "instagramConfigId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appCredential": {
+                      "$ref": "#/components/schemas/AppCredential"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a partner workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown provider",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Partners"
+        ],
+        "summary": "Stop using your own network app",
+        "operationId": "deleteAppCredential",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "New connections go through our app again. Accounts connected through yours keep working until reconnected.",
+        "responses": {
+          "200": {
+            "description": "Removed"
+          },
+          "404": {
+            "description": "No app registered for that provider",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhook-endpoints": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "List webhook endpoints",
+        "operationId": "listWebhookEndpoints",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhookEndpoints": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not available for this workspace yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Create a webhook endpoint",
+        "operationId": "createWebhookEndpoint",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Returns the endpoint and its signing `secret` (`whsec_…`). The secret is shown only here and when rotated; store it. Up to 10 endpoints per workspace.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public https address. Private and local addresses are refused."
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/WebhookEventType"
+                    },
+                    "description": "Omit or send [] for every type."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "includeChildWorkspaces": {
+                    "type": "boolean",
+                    "description": "Partners only: also receive every customer workspace's events, while the partnership is active."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhookEndpoint": {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    },
+                    "secret": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not available, not a partner (includeChildWorkspaces), or 10 endpoints already",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      }
+    },
+    "/api/webhook-endpoints/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Get a webhook endpoint",
+        "operationId": "getWebhookEndpoint",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhookEndpoint": {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Update a webhook endpoint",
+        "operationId": "updateWebhookEndpoint",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public https address. Private and local addresses are refused."
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/WebhookEventType"
+                    },
+                    "description": "Omit or send [] for every type."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "includeChildWorkspaces": {
+                    "type": "boolean",
+                    "description": "Partners only: also receive every customer workspace's events, while the partnership is active."
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "description": "`true` also turns back on an endpoint we stopped after repeated failures."
+                  },
+                  "rotateSecret": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Issue a new secret (returned as `secret`); the old one stops signing at once."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhookEndpoint": {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    },
+                    "secret": {
+                      "type": "string",
+                      "description": "Only when rotateSecret was sent."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Delete a webhook endpoint",
+        "operationId": "deleteWebhookEndpoint",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      }
+    },
+    "/api/webhook-endpoints/{id}/deliveries": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "List deliveries",
+        "operationId": "listWebhookDeliveries",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Newest first, from the last 30 days. Page with `before` = `nextBefore`.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deliveries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "delivered",
+                              "failed"
+                            ]
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
+                          "responseStatus": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "lastError": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "deliveredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "eventId": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "workspaceId": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "nextBefore": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhook-endpoints/{id}/test": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Send a test event",
+        "operationId": "testWebhookEndpoint",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Queues a `webhook.test` event to this endpoint, signed like any other.",
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deliveryId": {
+                      "type": "integer"
+                    },
+                    "eventId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The endpoint is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      }
+    },
+    "/api/webhook-endpoints/{id}/deliveries/{deliveryId}/redeliver": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "deliveryId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Redeliver a failed delivery",
+        "operationId": "redeliverWebhook",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Sends a failed delivery again, with the same event id.",
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Only a failed delivery can be sent again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ]
+      }
+    }
+  },
+  "webhooks": {
+    "event": {
+      "post": {
+        "summary": "A webhook delivery",
+        "description": "What we send to each of your webhook endpoints. See the Webhooks group for the headers and how to check the signature.",
+        "parameters": [
+          {
+            "name": "BulkPublish-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "BulkPublish-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "BulkPublish-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "t=1797143456,v1=5f2b…"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx within 10 seconds marks it delivered."
+          }
+        }
       }
     }
   }
