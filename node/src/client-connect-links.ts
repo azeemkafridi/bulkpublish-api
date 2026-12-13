@@ -57,8 +57,21 @@ export class ClientConnectLinksResource {
     return this.http.get('/api/client-connect-links', params);
   }
 
-  /** Create a link. Expires in 7 days or on first use, whichever comes first. */
-  async create(params: { name: string }): Promise<{ clientConnectLink: ClientConnectLink; url: string }> {
+  /**
+   * Create a link. Expires in 7 days or on first use, whichever comes first.
+   *
+   * `name` (up to 150 characters) is your own label for the client, never
+   * shown to them.
+   *
+   * `returnUrl` is for partners and their customer workspaces: where to send
+   * the client when they finish. It must be https on one of your
+   * `connectReturnOrigins` (`bp.partner.update()`). We add `bp_link_id`,
+   * `bp_status` (`connected` or `failed`), `bp_platform`, `bp_channel_id` and,
+   * on failure, `bp_error` (`cancelled` or `failed`) to it. These are for your
+   * page to show the right message; confirm the connection with the link's
+   * `connectedChannelId` or the `channel.connected` webhook.
+   */
+  async create(params: { name: string; returnUrl?: string }): Promise<{ clientConnectLink: ClientConnectLink; url: string }> {
     return this.http.post('/api/client-connect-links', params);
   }
 

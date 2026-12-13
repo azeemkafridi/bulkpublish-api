@@ -172,6 +172,16 @@ export interface BulkPublishOptions {
   baseUrl?: string;
   /** Request timeout in milliseconds (default: 30000). */
   timeout?: number;
+  /**
+   * Partners only: act in one of your customer workspaces instead of your own.
+   * Either the workspace id (`456`) or `ext:` followed by your own id for the
+   * customer (`'ext:salon-42'`). Sent as the `BulkPublish-Workspace` header on
+   * every request except the partner routes (`bp.partner.*`), which always act
+   * on your partner workspace. A workspace that is not one of your customers,
+   * or a partnership that is not active, answers 403 `WORKSPACE_NOT_ACCESSIBLE`.
+   * See also `BulkPublish.forWorkspace()`.
+   */
+  workspace?: string | number;
 }
 
 // ---------- Pagination ----------
@@ -1988,7 +1998,8 @@ export interface Organization {
   id: number;
   name: string;
   slug: string;
-  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
+  /** `partner` is a partner's customer workspace: its limits come with the partner plan, and it cannot buy a plan of its own. */
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency' | 'partner';
   ownerId: string;
   role: 'owner' | 'admin' | 'member' | 'approver' | 'contributor' | 'viewer';
   createdAt: string;
@@ -2472,4 +2483,214 @@ export interface ModerateCommentParams {
   commentId: string;
   /** `delete` is permanent on the platform and needs a role that can publish. */
   action: CommentModerationAction;
+}
+
+// ---------- Partners ----------
+
+/** Your partnership, from `GET /api/partner`. */
+export interface PartnerSettings {
+  /** Your partner workspace. */
+  workspaceId: number;
+  /** How many customer workspaces you may hold; `null` is no cap. Ask us to raise it. */
+  workspaceLimit: number | null;
+  workspaceCount: number;
+  /** Origins a client connect link may send your customer back to (`returnUrl`). */
+  connectReturnOrigins: string[];
+}
+
+/** Body of `PATCH /api/partner`. */
+export interface UpdatePartnerParams {
+  /**
+   * Exact https origins with no path (e.g. `https://app.example.com`), up to 10.
+   * Removing an origin also stops links already handed out from returning there.
+   */
+  connectReturnOrigins: string[];
+}
+
+/** A workspace you created for one of your customers. */
+export interface CustomerWorkspace {
+  id: number;
+  name: string;
+  /** Your own id for this customer, unique among your customer workspaces. */
+  externalId: string | null;
+  /** Always `partner`: the customer's limits come with your partner plan. */
+  plan: 'partner';
+  createdAt: string;
+}
+
+/** Query for `GET /api/partner/workspaces`. Newest first. */
+export interface ListCustomerWorkspacesParams {
+  /** Only the workspace with this id of yours. */
+  externalId?: string;
+  /** 1 to 100 (default 50). */
+  limit?: number;
+  /** The `nextBefore` of the previous page. */
+  before?: number;
+}
+
+export interface ListCustomerWorkspacesResponse {
+  workspaces: CustomerWorkspace[];
+  /** Pass as `before` for the next page; `null` on the last page. */
+  nextBefore: number | null;
+}
+
+/** Body of `POST /api/partner/workspaces`. */
+export interface CreateCustomerWorkspaceParams {
+  /** Up to 100 characters. */
+  name: string;
+  /** Your own id for this customer: up to 255 of `A-Z a-z 0-9 . _ : @ / -`. */
+  externalId?: string;
+}
+
+/** Body of `PATCH /api/partner/workspaces/{id}`. `externalId: null` clears it. */
+export interface UpdateCustomerWorkspaceParams {
+  name?: string;
+  externalId?: string | null;
+}
+
+/** `meta` covers Facebook Pages and Instagram; `google` covers Google Business Profile and YouTube. */
+export type AppCredentialProvider = 'meta' | 'google';
+
+/** One of your own network apps. Secrets are never returned. */
+export interface AppCredential {
+  provider: AppCredentialProvider;
+  clientId: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * What to enter in your app's settings with that network: the redirect
+   * addresses and, for Meta, the event callback address and its verify token.
+   */
+  setup: Record<string, unknown>;
+}
+
+/** Body of `PUT /api/partner/app-credentials/{provider}`. */
+export interface PutAppCredentialParams {
+  clientId: string;
+  clientSecret: string;
+  /** Meta only, with `instagramAppSecret`: an Instagram app for Instagram sign-in. */
+  instagramAppId?: string;
+  instagramAppSecret?: string;
+  /** Meta only: a Facebook Login for Business configuration. */
+  configId?: string;
+  messagingConfigId?: string;
+  instagramConfigId?: string;
+}
+
+// ---------- Webhooks ----------
+
+/** Event types a webhook endpoint can subscribe to. */
+export type WebhookEventType =
+  | 'post.published'
+  | 'post.partial'
+  | 'post.failed'
+  | 'channel.connected'
+  | 'channel.disconnected';
+
+export interface WebhookEndpoint {
+  id: number;
+  url: string;
+  description: string | null;
+  /** Event types sent to this endpoint; empty means all of them. */
+  events: WebhookEventType[];
+  /** Partners only: also send the events of every customer workspace. */
+  includeChildWorkspaces: boolean;
+  isActive: boolean;
+  /**
+   * Set when we stopped sending after 20 deliveries in a row failed. Update
+   * with `isActive: true` to turn it back on.
+   */
+  disabledAt: string | null;
+  consecutiveFailures: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Body of `POST /api/webhook-endpoints`. */
+export interface CreateWebhookEndpointParams {
+  /** Public https address. Private and local addresses are refused. */
+  url: string;
+  /** Omit or send `[]` for every type. */
+  events?: WebhookEventType[];
+  /** Up to 200 characters. */
+  description?: string;
+  /** Partners only: also receive every customer workspace's events, while the partnership is active. */
+  includeChildWorkspaces?: boolean;
+}
+
+/** Body of `PATCH /api/webhook-endpoints/{id}`. */
+export interface UpdateWebhookEndpointParams {
+  /** Public https address. Private and local addresses are refused. */
+  url?: string;
+  /** Omit or send `[]` for every type. */
+  events?: WebhookEventType[];
+  description?: string;
+  includeChildWorkspaces?: boolean;
+  /** `true` also turns back on an endpoint we stopped after repeated failures. */
+  isActive?: boolean;
+  /** Issue a new secret (returned as `secret`); the old one stops signing at once. */
+  rotateSecret?: true;
+}
+
+export interface CreateWebhookEndpointResponse {
+  webhookEndpoint: WebhookEndpoint;
+  /** The signing secret (`whsec_…`). Shown only here and when rotated: store it. */
+  secret: string;
+}
+
+export interface UpdateWebhookEndpointResponse {
+  webhookEndpoint: WebhookEndpoint;
+  /** Only when `rotateSecret` was sent. */
+  secret?: string;
+}
+
+export type WebhookDeliveryStatus = 'pending' | 'delivered' | 'failed';
+
+export interface WebhookDelivery {
+  id: number;
+  status: WebhookDeliveryStatus;
+  attempts: number;
+  responseStatus: number | null;
+  lastError: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
+  eventId: string;
+  eventType: string;
+  workspaceId: number;
+}
+
+/** Query for `GET /api/webhook-endpoints/{id}/deliveries`. Newest first, last 30 days. */
+export interface ListWebhookDeliveriesParams {
+  /** 1 to 100 (default 50). */
+  limit?: number;
+  /** The `nextBefore` of the previous page. */
+  before?: number;
+}
+
+export interface ListWebhookDeliveriesResponse {
+  deliveries: WebhookDelivery[];
+  nextBefore: number | null;
+}
+
+/** The JSON body of every webhook delivery. */
+export interface WebhookEvent<TData = Record<string, unknown>> {
+  /**
+   * The event's id. The same event delivered twice (a retry or a redelivery)
+   * keeps its id, so use it to ignore duplicates.
+   */
+  id: string;
+  /** One of the event types, or `webhook.test` from the test endpoint. */
+  type: WebhookEventType | 'webhook.test';
+  createdAt: string;
+  workspace: {
+    id: number;
+    /** Your id for the customer, when the event happened in a customer workspace. */
+    externalId: string | null;
+  };
+  /**
+   * `post` for post events: `{ id, status, platforms: [{ channelId, platform, status, url, error }] }`.
+   * `channel` for channel events: `{ id, platform, accountName, accountType }`.
+   */
+  data: TData;
 }

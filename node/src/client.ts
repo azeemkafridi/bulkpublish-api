@@ -12,6 +12,30 @@ import { SDK_VERSION } from './version.js';
 const DEFAULT_BASE_URL = 'https://app.bulkpublish.com';
 const DEFAULT_TIMEOUT = 30_000;
 
+/** Header that makes a partner's API key act in one of its customer workspaces. */
+export const WORKSPACE_HEADER = 'BulkPublish-Workspace';
+
+/**
+ * The partner routes act on the partner workspace itself and refuse the
+ * workspace header (400 PARTNER_ROUTE_IN_CHILD), so it is never sent to them.
+ */
+export function isPartnerRoute(path: string): boolean {
+  const pathname = path.split('?')[0];
+  return pathname === '/api/partner' || pathname.startsWith('/api/partner/');
+}
+
+/**
+ * Normalise a workspace option: a positive integer id (`456` or `'456'`) or
+ * `ext:` followed by your own id for the customer (`'ext:salon-42'`).
+ */
+export function normalizeWorkspace(workspace: string | number): string {
+  const value = String(workspace).trim();
+  if (/^[1-9][0-9]*$/.test(value) || /^ext:.+$/.test(value)) return value;
+  throw new Error(
+    `Invalid workspace ${JSON.stringify(workspace)}: use a workspace id (456) or "ext:" followed by your own id for the customer ("ext:salon-42").`,
+  );
+}
+
 /**
  * Low-level HTTP client used by all resource classes.
  * Wraps native `fetch` with authentication, error handling, and timeout support.
@@ -20,6 +44,8 @@ export class HttpClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly timeout: number;
+  /** Customer workspace this client acts in (partners only), or undefined for the key's own. */
+  readonly workspace: string | undefined;
 
   constructor(options: BulkPublishOptions) {
     if (!options.apiKey) {
@@ -28,6 +54,10 @@ export class HttpClient {
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT;
+    this.workspace =
+      options.workspace === undefined || options.workspace === null || options.workspace === ''
+        ? undefined
+        : normalizeWorkspace(options.workspace);
   }
 
   /**
@@ -75,6 +105,7 @@ export class HttpClient {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.apiKey}`,
       'User-Agent': `bulkpublish-node/${SDK_VERSION}`,
+      ...(this.workspace && !isPartnerRoute(path) ? { [WORKSPACE_HEADER]: this.workspace } : {}),
       ...options?.headers,
     };
 

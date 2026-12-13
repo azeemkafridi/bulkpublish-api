@@ -16,6 +16,8 @@ import { PlatformsResource } from './platforms.js';
 import { OrganizationsResource } from './organizations.js';
 import { NotificationsResource } from './notifications.js';
 import { InboxResource } from './inbox.js';
+import { PartnerResource } from './partner.js';
+import { WebhooksResource } from './webhooks.js';
 import type {
   ActivityLog,
   ApiKeyInfo,
@@ -78,12 +80,18 @@ export class BulkPublish {
   readonly notifications: NotificationsResource;
   /** Direct messages, reviews and comment threads (Pro and Business plans). */
   readonly inbox: InboxResource;
+  /** The partner API: customer workspaces and your own network apps. Always acts on your partner workspace. */
+  readonly partner: PartnerResource;
+  /** Webhook endpoints and their deliveries. Check each delivery with `verifyWebhookSignature()`. */
+  readonly webhooks: WebhooksResource;
 
   private readonly http: HttpClient;
+  private readonly options: BulkPublishOptions;
 
   constructor(options: BulkPublishOptions) {
     const http = new HttpClient(options);
     this.http = http;
+    this.options = { ...options };
     this.posts = new PostsResource(http);
     this.channels = new ChannelsResource(http);
     this.media = new MediaResource(http);
@@ -101,6 +109,33 @@ export class BulkPublish {
     this.organizations = new OrganizationsResource(http);
     this.notifications = new NotificationsResource(http);
     this.inbox = new InboxResource(http);
+    this.partner = new PartnerResource(http);
+    this.webhooks = new WebhooksResource(http);
+  }
+
+  /**
+   * The customer workspace this client acts in (partners only), as sent in the
+   * `BulkPublish-Workspace` header, or `undefined` for the API key's own workspace.
+   */
+  get workspace(): string | undefined {
+    return this.http.workspace;
+  }
+
+  /**
+   * Partners only: a client with the same key and settings that acts in one of
+   * your customer workspaces. Pass the workspace id (`456`) or `ext:` followed
+   * by your own id for the customer (`'ext:salon-42'`). This client is left
+   * unchanged. `bp.partner.*` calls on the returned client still act on your
+   * partner workspace.
+   *
+   * @example
+   * ```ts
+   * const customer = bp.forWorkspace('ext:salon-42');
+   * const { channels } = await customer.channels.list();
+   * ```
+   */
+  forWorkspace(workspace: string | number): BulkPublish {
+    return new BulkPublish({ ...this.options, workspace });
   }
 
   // ---------------------------------------------------------------------
@@ -246,6 +281,15 @@ export { PlatformsResource } from './platforms.js';
 export { OrganizationsResource } from './organizations.js';
 export { NotificationsResource } from './notifications.js';
 export { InboxResource } from './inbox.js';
+export { PartnerResource, PartnerWorkspacesResource, PartnerAppCredentialsResource } from './partner.js';
+export {
+  WebhooksResource,
+  verifyWebhookSignature,
+  WEBHOOK_SIGNATURE_HEADER,
+  WEBHOOK_EVENT_HEADER,
+  WEBHOOK_DELIVERY_HEADER,
+} from './webhooks.js';
+export { WORKSPACE_HEADER } from './client.js';
 export type {
   Conversation,
   ConversationKind,
