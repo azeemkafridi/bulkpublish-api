@@ -97,8 +97,31 @@ asyncio.run(main())
 | `bp.organizations` | `list`, `create` — the organizations this key's user belongs to, and the role held in each. API key only: not reachable with an OAuth token |
 | `bp.notifications` | `list`, `mark_read`, `delete`, `preferences`, `update_preferences` — publish failures, expiring connections. API key only |
 | `bp.inbox` | `list_conversations`, `update_conversation`, `list_messages`, `send_message`, `add_note`, `set_labels`, `list_saved_replies`, `create_saved_reply`, `update_saved_reply`, `delete_saved_reply` — direct messages, reviews, comment threads and mentions, with team notes, labels and saved replies (Pro and Business plans). See the [Inbox guide](../guides/inbox.md) |
+| `bp.partner` | `get`, `update`; `workspaces.list`, `workspaces.create`, `workspaces.get`, `workspaces.update`, `workspaces.delete`; `app_credentials.list`, `app_credentials.put`, `app_credentials.delete` — partners only. See the [Partners guide](../guides/partners.md) |
+| `bp.webhooks` | `list`, `create`, `get`, `update`, `delete`, `deliveries`, `test`, `redeliver` — signed calls to your URL when a post finishes or an account connects or loses access (partner and customer workspaces) |
 
 Every method has docstrings with usage examples — works great with IDE autocomplete and LLM code generation.
+
+## Partners
+
+A partner's key acts in one of its customer workspaces when the client is scoped to it. The `BulkPublish-Workspace` header is sent on every call except `bp.partner.*`, which always acts on your partner workspace.
+
+```python
+with bp.for_workspace("ext:salon-42") as salon:   # or a workspace id: bp.for_workspace(456)
+    channels = salon.channels.list()
+
+# or: BulkPublish("bp_...", workspace="ext:salon-42")
+```
+
+Check webhook deliveries against the raw body:
+
+```python
+from bulkpublish import verify_webhook_signature
+
+ok = verify_webhook_signature(raw_body, headers.get("BulkPublish-Signature"), secret)  # 5-minute tolerance by default
+```
+
+See the [Partners guide](../guides/partners.md) for the whole flow.
 
 ## Supported Platforms
 

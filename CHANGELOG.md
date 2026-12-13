@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-13 — Partner API and webhooks
+
+Node SDK **1.56.0** · Python **0.56.0** · spec + Postman
+
+- **Partner API** (new **Partners** group) for products that publish for their own customers. `GET`/`PATCH /api/partner` reads the partnership and sets `connectReturnOrigins` (exact https origins, up to 10). `GET`/`POST /api/partner/workspaces` lists (`externalId`, `limit` 1 to 100, `before` = `nextBefore`) and creates (`{name, externalId?}`) customer workspaces; `GET`/`PATCH`/`DELETE /api/partner/workspaces/{id}` reads, renames or re-ids (`externalId: null` clears it) and deletes one. `GET /api/partner/app-credentials` and `PUT`/`DELETE /api/partner/app-credentials/{provider}` (`meta` or `google`) register your own network apps. A workspace that is not a partner gets 403 `NOT_A_PARTNER`. Join from the app: API page, Partner program.
+- **`BulkPublish-Workspace` header** on every other operation: a partner's API key acts in one of its customer workspaces, given by id (`456`) or by your own id (`ext:salon-42`). A workspace that is not one of your customers, or a partnership that is not active, answers 403 `WORKSPACE_NOT_ACCESSIBLE`; the `/api/partner` routes refuse the header with 400 `PARTNER_ROUTE_IN_CHILD`. Ignored for OAuth tokens.
+- **Webhooks** (new **Webhooks** group): `GET`/`POST /api/webhook-endpoints`, `GET`/`PATCH`/`DELETE /api/webhook-endpoints/{id}` (`isActive`, `rotateSecret: true`), `GET .../deliveries` (`limit`, `before`), `POST .../test` and `POST .../deliveries/{deliveryId}/redeliver`. Events `post.published`, `post.partial`, `post.failed`, `channel.connected`, `channel.disconnected` (and `webhook.test`), delivered as a `WebhookEvent` body with `BulkPublish-Event`, `BulkPublish-Delivery` and `BulkPublish-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`. Available to partner workspaces and their customer workspaces; others get 403 `FEATURE_DISABLED` for now.
+- **`returnUrl`** on `POST /api/client-connect-links` (partners and their customer workspaces): where to send the client when they finish, with `bp_link_id`, `bp_status`, `bp_platform`, `bp_channel_id` and `bp_error` added.
+- **New plan value `partner`** on `Organization.plan`: a partner's customer workspace.
+- Postman: **Partners** and **Webhooks** folders, and a `workspace` collection variable that adds the `BulkPublish-Workspace` header to every request outside the Partners folder when set.
+- Node: `workspace` client option and `bp.forWorkspace()`, `bp.partner` (with `workspaces` and `appCredentials`), `bp.webhooks`, `verifyWebhookSignature(rawBody, header, secret, toleranceSeconds = 300)`, `returnUrl` on `clientConnectLinks.create()`, the new types, and `'partner'` in `Organization.plan`.
+- Python: `workspace=` client option and `for_workspace()` on both clients, `bp.partner` (with `workspaces` and `app_credentials`), `bp.webhooks`, `verify_webhook_signature(raw_body, header, secret, tolerance_seconds=300)`, `return_url` on `client_connect_links.create()`, and the new types.
+- New guide: [Partners](guides/partners.md).
+
 ## 2026-12-12 — One channel allowance per owner, Business without a per-platform limit, the Agency plan
 
 Node SDK **1.55.0** · Python **0.55.0**

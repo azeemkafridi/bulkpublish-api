@@ -279,6 +279,8 @@ More examples in [`examples/`](examples/) — including [Python automation scrip
 - **Approvals** — Hold a post for review before it publishes; a pending or rejected post never goes out
 - **Best times** — The weekdays and hours that get your account the most engagement, from your own posts
 - **Client connect links** — A one-time link a client opens to connect their own account, no BulkPublish account needed
+- **Partner API** — Products that publish for their own customers create one workspace per customer, act in it with the `BulkPublish-Workspace` header, and can use their own Meta and Google apps — see the [Partners guide](guides/partners.md)
+- **Webhooks** — Signed calls to your own URL when a post finishes or an account connects or loses access (partner and customer workspaces) — see [Webhooks](guides/partners.md#5-webhooks)
 - **Read-only API keys** — Keys for reports, dashboards and agents that should only look — see [Authentication](guides/authentication.md#access-levels)
 - **OAuth 2.1** — Sign-in for apps and MCP clients, so a user authorizes access without pasting a key into every tool
 - **Bulk operations** — Delete or retry multiple posts in a single request
@@ -348,6 +350,10 @@ Authorization: Bearer bp_your_key_here
 | `GET` | `/api/posts/:id/engagement` | Comments and reactions on a published post, per channel |
 | `POST` | `/api/posts/:id/comments/reply` | Reply to a comment on a published post |
 | `POST` | `/api/posts/:id/comments/moderate` | Like, unlike, hide, unhide or delete a comment |
+| `GET`/`PATCH` | `/api/partner` | Partners: your partnership and the return origins for client connect links |
+| `GET`/`POST` | `/api/partner/workspaces` | Partners: list or create customer workspaces (get/update/delete via `/api/partner/workspaces/:id`) |
+| `GET`/`PUT`/`DELETE` | `/api/partner/app-credentials[/:provider]` | Partners: your own Meta and Google apps |
+| `GET`/`POST` | `/api/webhook-endpoints` | Webhook endpoints (get/update/delete via `/api/webhook-endpoints/:id`; `/deliveries`, `/test`, `/deliveries/:deliveryId/redeliver`) |
 
 See the [OpenAPI spec](openapi.json) for the complete endpoint list.
 
@@ -428,6 +434,7 @@ See the [rate limits guide](guides/rate-limits.md) for headers, backoff strategi
 - [Platform Options](guides/platforms.md) — Per-platform configuration and quirks
 - [Rate Limits](guides/rate-limits.md) — Burst limits, daily quotas, best practices
 - [Inbox and Comments](guides/inbox.md) — Read and answer direct messages, reviews and comments
+- [Partners](guides/partners.md) — Customer workspaces, client connect links with `returnUrl`, the `BulkPublish-Workspace` header, signed webhooks, your own Meta and Google apps
 
 ## Integrations
 
