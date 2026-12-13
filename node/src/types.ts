@@ -1940,7 +1940,7 @@ export interface ApiKeyPerKeyUsage {
 export interface ApiKeyUsage {
   today: number;
   limit: number;
-  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency' | 'partner';
   perKey: ApiKeyPerKeyUsage[];
 }
 
@@ -2056,7 +2056,7 @@ export interface QuotasPlanLimits {
  */
 export interface QuotasUsageResponse {
   organizationId: number;
-  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency';
+  plan: 'free' | 'ltd' | 'pro' | 'business' | 'agency' | 'partner';
   limits: QuotasPlanLimits;
   subscription: {
     status: string | null;

@@ -728,7 +728,7 @@ class QuotaUsage(TypedDict, total=False):
     """
 
     organizationId: int
-    #: ``"free"`` | ``"ltd"`` | ``"pro"`` | ``"business"`` | ``"agency"`` (``"ltd"`` is the Lifetime plan, granted by an AppSumo license;
+    #: ``"free"`` | ``"ltd"`` | ``"pro"`` | ``"business"`` | ``"agency"`` | ``"partner"`` (``"partner"`` is a partner's customer workspace; ``"ltd"`` is the Lifetime plan, granted by an AppSumo license;
     #: ``"agency"`` is the plan above Business). On Business and Agency there is no
     #: per-platform limit: ``limits["channelsPerPlatform"]`` is ``-1``.
     plan: str
