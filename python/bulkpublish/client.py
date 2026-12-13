@@ -22,6 +22,7 @@ Example (async)::
 from __future__ import annotations
 
 import os
+import re
 import warnings
 from typing import Any, Dict, List, Optional, Union
 
@@ -56,6 +57,8 @@ from .organizations import AsyncOrganizationsResource, OrganizationsResource
 from .platforms import AsyncPlatformsResource, PlatformsResource
 from .rss_feeds import AsyncRssFeedsResource, RssFeedsResource
 from .schedules import AsyncSchedulesResource, SchedulesResource
+from .partner import AsyncPartnerResource, PartnerResource
+from .webhooks import AsyncWebhooksResource, WebhooksResource
 from .types import (
     ActivityEntry,
     ApiKey,
@@ -76,6 +79,30 @@ _DEFAULT_TIMEOUT = 30.0
 
 def _user_agent() -> str:
     return f"bulkpublish-python/{__version__}"
+
+
+#: Header that makes a partner's API key act in one of its customer workspaces.
+WORKSPACE_HEADER = "BulkPublish-Workspace"
+
+
+def _normalize_workspace(workspace: Union[int, str]) -> str:
+    """A positive integer id (``456`` / ``"456"``) or ``"ext:"`` + your own id."""
+    if isinstance(workspace, bool):
+        raise ValueError("workspace must be a workspace id or 'ext:<your id>', not a boolean")
+    value = str(workspace).strip()
+    if re.fullmatch(r"[1-9][0-9]*", value) or re.fullmatch(r"ext:.+", value, flags=re.DOTALL):
+        return value
+    raise ValueError(
+        f"Invalid workspace {workspace!r}: use a workspace id (456) or 'ext:' followed by "
+        "your own id for the customer ('ext:salon-42')."
+    )
+
+
+def _is_partner_route(path: str) -> bool:
+    """The partner routes act on the partner workspace itself and refuse the
+    workspace header (400 ``PARTNER_ROUTE_IN_CHILD``), so it is never sent to them."""
+    pathname = path.split("?", 1)[0]
+    return pathname == "/api/partner" or pathname.startswith("/api/partner/")
 
 
 # ---------------------------------------------------------------------------
@@ -104,6 +131,7 @@ class _BaseClient:
         base_url: Optional[str] = None,
         timeout: float = _DEFAULT_TIMEOUT,
         max_retries: int = 2,
+        workspace: Optional[Union[int, str]] = None,
     ) -> None:
         self.api_key = api_key or os.environ.get("BULKPUBLISH_API_KEY", "")
         if not self.api_key:
@@ -114,6 +142,24 @@ class _BaseClient:
         self.base_url = (base_url or os.environ.get("BULKPUBLISH_BASE_URL", _DEFAULT_BASE_URL)).rstrip("/")
         self.timeout = timeout
         self.max_retries = max_retries
+        #: The customer workspace this client acts in (partners only), as sent
+        #: in the ``BulkPublish-Workspace`` header, or ``None`` for the key's own.
+        self.workspace: Optional[str] = (
+            None if workspace is None or workspace == "" else _normalize_workspace(workspace)
+        )
+
+    def _workspace_headers(self, path: str) -> Dict[str, str]:
+        if self.workspace and not _is_partner_route(path):
+            return {WORKSPACE_HEADER: self.workspace}
+        return {}
+
+    def _client_kwargs(self, workspace: Union[int, str]) -> Dict[str, Any]:
+        return dict(
+            base_url=self.base_url,
+            timeout=self.timeout,
+            max_retries=self.max_retries,
+            workspace=workspace,
+        )
 
     @property
     def _headers(self) -> Dict[str, str]:
@@ -188,6 +234,14 @@ class BulkPublish(_BaseClient):
             ``https://app.bulkpublish.com``.
         timeout: Request timeout in seconds (default 30).
         max_retries: Number of retries on transient failures (default 2).
+        workspace: Partners only: act in one of your customer workspaces
+            instead of your own. The workspace id (``456``) or ``"ext:"``
+            followed by your own id for the customer (``"ext:salon-42"``).
+            Sent as the ``BulkPublish-Workspace`` header on every request
+            except the partner routes (``partner.*``), which always act on your
+            partner workspace. A workspace that is not one of your customers,
+            or a partnership that is not active, answers 403
+            ``WORKSPACE_NOT_ACCESSIBLE``. See also :meth:`for_workspace`.
 
     Attributes:
         posts: :class:`~bulkpublish.posts.PostsResource`
@@ -207,6 +261,8 @@ class BulkPublish(_BaseClient):
         notifications: :class:`~bulkpublish.notifications.NotificationsResource`
         rss_feeds: :class:`~bulkpublish.rss_feeds.RssFeedsResource`
         inbox: :class:`~bulkpublish.inbox.InboxResource`
+        partner: :class:`~bulkpublish.partner.PartnerResource`
+        webhooks: :class:`~bulkpublish.webhooks.WebhooksResource`
     Example::
 
         from bulkpublish import BulkPublish
@@ -241,8 +297,11 @@ class BulkPublish(_BaseClient):
         base_url: Optional[str] = None,
         timeout: float = _DEFAULT_TIMEOUT,
         max_retries: int = 2,
+        workspace: Optional[Union[int, str]] = None,
     ) -> None:
-        super().__init__(api_key, base_url=base_url, timeout=timeout, max_retries=max_retries)
+        super().__init__(
+            api_key, base_url=base_url, timeout=timeout, max_retries=max_retries, workspace=workspace
+        )
         transport = httpx.HTTPTransport(retries=self.max_retries)
         self._http = httpx.Client(
             base_url=self.base_url,
@@ -269,6 +328,8 @@ class BulkPublish(_BaseClient):
         self.organizations = OrganizationsResource(self)
         self.notifications = NotificationsResource(self)
         self.inbox = InboxResource(self)
+        self.partner = PartnerResource(self)
+        self.webhooks = WebhooksResource(self)
 
     def close(self) -> None:
         """Close the underlying HTTP connection pool.
@@ -285,6 +346,25 @@ class BulkPublish(_BaseClient):
 
     def __enter__(self) -> "BulkPublish":
         return self
+
+    def for_workspace(self, workspace: Union[int, str]) -> "BulkPublish":
+        """Partners only: a new client, with the same key and settings, that
+        acts in one of your customer workspaces.
+
+        Args:
+            workspace: The workspace id (``456``) or ``"ext:"`` followed by your
+                own id for the customer (``"ext:salon-42"``).
+
+        This client is left unchanged. ``partner.*`` calls on the returned
+        client still act on your partner workspace. The new client has its own
+        connection pool; close it (or use it as a context manager) when done.
+
+        Example::
+
+            with bp.for_workspace("ext:salon-42") as customer:
+                channels = customer.channels.list()
+        """
+        return BulkPublish(self.api_key, **self._client_kwargs(workspace))
 
     def __exit__(self, *args: Any) -> None:
         self.close()
@@ -313,11 +393,12 @@ class BulkPublish(_BaseClient):
             Parsed JSON (dict/list) or raw bytes if ``raw_response``.
         """
         try:
+            headers = self._workspace_headers(path)
             if files:
                 # Multipart upload — don't send Content-Type (httpx sets boundary)
-                response = self._http.request(method, path, params=params, files=files)
+                response = self._http.request(method, path, params=params, files=files, headers=headers)
             else:
-                response = self._http.request(method, path, params=params, json=json)
+                response = self._http.request(method, path, params=params, json=json, headers=headers)
         except httpx.TimeoutException as exc:
             raise TimeoutError(f"Request timed out: {exc}") from exc
         except httpx.HTTPError as exc:
@@ -529,6 +610,7 @@ class AsyncBulkPublish(_BaseClient):
         base_url: Override the API base URL.
         timeout: Request timeout in seconds (default 30).
         max_retries: Number of retries on transient failures (default 2).
+        workspace: Partners only: see :class:`BulkPublish`.
 
     Example::
 
@@ -555,8 +637,11 @@ class AsyncBulkPublish(_BaseClient):
         base_url: Optional[str] = None,
         timeout: float = _DEFAULT_TIMEOUT,
         max_retries: int = 2,
+        workspace: Optional[Union[int, str]] = None,
     ) -> None:
-        super().__init__(api_key, base_url=base_url, timeout=timeout, max_retries=max_retries)
+        super().__init__(
+            api_key, base_url=base_url, timeout=timeout, max_retries=max_retries, workspace=workspace
+        )
         transport = httpx.AsyncHTTPTransport(retries=self.max_retries)
         self._http = httpx.AsyncClient(
             base_url=self.base_url,
@@ -583,6 +668,8 @@ class AsyncBulkPublish(_BaseClient):
         self.organizations = AsyncOrganizationsResource(self)
         self.notifications = AsyncNotificationsResource(self)
         self.inbox = AsyncInboxResource(self)
+        self.partner = AsyncPartnerResource(self)
+        self.webhooks = AsyncWebhooksResource(self)
 
     async def close(self) -> None:
         """Close the underlying async HTTP connection pool.
@@ -600,6 +687,11 @@ class AsyncBulkPublish(_BaseClient):
     async def __aenter__(self) -> "AsyncBulkPublish":
         return self
 
+    def for_workspace(self, workspace: Union[int, str]) -> "AsyncBulkPublish":
+        """Partners only: a new client acting in one of your customer workspaces.
+        See :meth:`BulkPublish.for_workspace`."""
+        return AsyncBulkPublish(self.api_key, **self._client_kwargs(workspace))
+
     async def __aexit__(self, *args: Any) -> None:
         await self.close()
 
@@ -615,10 +707,11 @@ class AsyncBulkPublish(_BaseClient):
     ) -> Any:
         """Execute an async HTTP request (internal)."""
         try:
+            headers = self._workspace_headers(path)
             if files:
-                response = await self._http.request(method, path, params=params, files=files)
+                response = await self._http.request(method, path, params=params, files=files, headers=headers)
             else:
-                response = await self._http.request(method, path, params=params, json=json)
+                response = await self._http.request(method, path, params=params, json=json, headers=headers)
         except httpx.TimeoutException as exc:
             raise TimeoutError(f"Request timed out: {exc}") from exc
         except httpx.HTTPError as exc:

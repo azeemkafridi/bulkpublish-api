@@ -849,7 +849,9 @@ class Organization(TypedDict, total=False):
     id: int
     name: str
     slug: str
-    #: Plan tier: ``free``, ``pro`` or ``business``.
+    #: Plan: ``free``, ``ltd``, ``pro``, ``business``, ``agency`` or
+    #: ``partner`` (a partner's customer workspace: its limits come with the
+    #: partner plan, and it cannot buy a plan of its own).
     plan: str
     ownerId: str
     role: str
@@ -1016,3 +1018,127 @@ class MultipartPart(TypedDict):
 
     partNumber: int
     etag: str
+
+
+# ---------------------------------------------------------------------------
+# Partners
+# ---------------------------------------------------------------------------
+
+
+class PartnerSettings(TypedDict, total=False):
+    """Your partnership, from ``GET /api/partner``."""
+
+    #: Your partner workspace.
+    workspaceId: int
+    #: How many customer workspaces you may hold; ``None`` is no cap. Ask us to raise it.
+    workspaceLimit: Optional[int]
+    workspaceCount: int
+    #: Origins a client connect link may send your customer back to (``returnUrl``).
+    connectReturnOrigins: List[str]
+
+
+class CustomerWorkspace(TypedDict, total=False):
+    """A workspace you created for one of your customers."""
+
+    id: int
+    name: str
+    #: Your own id for this customer, unique among your customer workspaces.
+    externalId: Optional[str]
+    #: Always ``partner``: the customer's limits come with your partner plan.
+    plan: str
+    createdAt: str
+
+
+class ListCustomerWorkspacesResponse(TypedDict):
+    workspaces: List[CustomerWorkspace]
+    #: Pass as ``before`` for the next page; ``None`` on the last page.
+    nextBefore: Optional[int]
+
+
+class AppCredential(TypedDict, total=False):
+    """One of your own network apps. Secrets are never returned.
+
+    ``provider`` is ``meta`` (Facebook Pages and Instagram) or ``google``
+    (Google Business Profile and YouTube).
+    """
+
+    provider: str
+    clientId: str
+    isActive: bool
+    createdAt: str
+    updatedAt: str
+    #: What to enter in your app's settings with that network: the redirect
+    #: addresses and, for Meta, the event callback address and its verify token.
+    setup: Dict[str, Any]
+
+
+# ---------------------------------------------------------------------------
+# Webhooks
+# ---------------------------------------------------------------------------
+
+#: Event types a webhook endpoint can subscribe to.
+WEBHOOK_EVENT_TYPES = (
+    "post.published",
+    "post.partial",
+    "post.failed",
+    "channel.connected",
+    "channel.disconnected",
+)
+
+
+class WebhookEndpoint(TypedDict, total=False):
+    id: int
+    url: str
+    description: Optional[str]
+    #: Event types sent to this endpoint; empty means all of them.
+    events: List[str]
+    #: Partners only: also send the events of every customer workspace.
+    includeChildWorkspaces: bool
+    isActive: bool
+    #: Set when we stopped sending after 20 deliveries in a row failed.
+    #: Update with ``is_active=True`` to turn it back on.
+    disabledAt: Optional[str]
+    consecutiveFailures: int
+    createdAt: str
+    updatedAt: str
+
+
+class WebhookDelivery(TypedDict, total=False):
+    id: int
+    #: ``pending``, ``delivered`` or ``failed``.
+    status: str
+    attempts: int
+    responseStatus: Optional[int]
+    lastError: Optional[str]
+    deliveredAt: Optional[str]
+    createdAt: str
+    eventId: str
+    eventType: str
+    workspaceId: int
+
+
+class ListWebhookDeliveriesResponse(TypedDict):
+    deliveries: List[WebhookDelivery]
+    nextBefore: Optional[int]
+
+
+class WebhookEventWorkspace(TypedDict, total=False):
+    id: int
+    #: Your id for the customer, when the event happened in a customer workspace.
+    externalId: Optional[str]
+
+
+class WebhookEvent(TypedDict, total=False):
+    """The JSON body of every webhook delivery."""
+
+    #: The event's id. The same event delivered twice (a retry or a
+    #: redelivery) keeps its id, so use it to ignore duplicates.
+    id: str
+    #: One of the event types, or ``webhook.test`` from the test endpoint.
+    type: str
+    createdAt: str
+    workspace: WebhookEventWorkspace
+    #: ``post`` for post events: ``{id, status, platforms: [{channelId,
+    #: platform, status, url, error}]}``. ``channel`` for channel events:
+    #: ``{id, platform, accountName, accountType}``.
+    data: Dict[str, Any]

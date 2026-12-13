@@ -22,6 +22,13 @@ def _page_params(page: Optional[int], limit: Optional[int]) -> Dict[str, Any]:
     return params
 
 
+def _create_body(name: str, return_url: Optional[str]) -> Dict[str, Any]:
+    body: Dict[str, Any] = {"name": name}
+    if return_url is not None:
+        body["returnUrl"] = return_url
+    return body
+
+
 # For "bluesky", the client enters their handle and approves access on Bluesky
 # (never a password). For "facebook", they sign in to Facebook and then pick
 # which one of their Pages to connect. For "mastodon", they first enter the
@@ -67,13 +74,25 @@ class ClientConnectLinksResource:
                 return out
             current += 1
 
-    def create(self, *, name: str) -> Dict[str, Any]:
+    def create(self, *, name: str, return_url: Optional[str] = None) -> Dict[str, Any]:
         """Create a link. Expires in 7 days or on first use, whichever comes first.
+
+        Args:
+            name: Your own label for the client (up to 150 characters), never
+                shown to them.
+            return_url: Partners and their customer workspaces: where to send
+                the client when they finish. Must be https on one of your
+                ``connectReturnOrigins`` (``partner.update``). We add
+                ``bp_link_id``, ``bp_status`` (``connected`` or ``failed``),
+                ``bp_platform``, ``bp_channel_id`` and, on failure, ``bp_error``
+                (``cancelled`` or ``failed``) to it. These are for your page to
+                show the right message; confirm the connection with the link's
+                ``connectedChannelId`` or the ``channel.connected`` webhook.
 
         Returns:
             ``{"clientConnectLink", "url"}``.
         """
-        return self._client._request("POST", "/api/client-connect-links", json={"name": name})
+        return self._client._request("POST", "/api/client-connect-links", json=_create_body(name, return_url))
 
     def delete(self, client_connect_link_id: int) -> Dict[str, Any]:
         """Revoke a link. Idempotent; a channel it already connected is untouched."""
@@ -99,8 +118,8 @@ class AsyncClientConnectLinksResource:
                 return out
             current += 1
 
-    async def create(self, *, name: str) -> Dict[str, Any]:
-        return await self._client._request("POST", "/api/client-connect-links", json={"name": name})
+    async def create(self, *, name: str, return_url: Optional[str] = None) -> Dict[str, Any]:
+        return await self._client._request("POST", "/api/client-connect-links", json=_create_body(name, return_url))
 
     async def delete(self, client_connect_link_id: int) -> Dict[str, Any]:
         return await self._client._request("DELETE", f"/api/client-connect-links/{client_connect_link_id}")
