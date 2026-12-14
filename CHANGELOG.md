@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-14 — First comments on TikTok and Discord
+
+MCP **1.67.0** · spec
+
+- **`_firstComment` now posts on TikTok and Discord.** The supported list is X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; Pinterest, Google Business, Tumblr and Snapchat still have no way to comment, and a post there publishes with no comment (it is no longer recorded as failed).
+- **TikTok:** only on accounts with comments and insights turned on; on other accounts the first comment is recorded as skipped, not failed. It is posted once TikTok makes the video public, which can be a few minutes after the post publishes, never on a draft (`sendToDrafts`) or a `SELF_ONLY` video, and it may be at most 1,200 characters.
+- **Discord:** a message in the post's thread (a forum post, or a message sent with `startThread`), otherwise a reply to the post in the same channel, at most 2,000 characters. It does not ping anyone.
+- Documented in the spec, the platforms guide, the README, the MCP `_firstComment` description and the platform-reference skill. No SDK changes: the field is unchanged.
+
 ## 2026-12-13 — Partner API and webhooks
 
 Node SDK **1.56.0** · Python **0.56.0** · spec + Postman

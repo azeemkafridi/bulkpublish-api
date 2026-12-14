@@ -189,6 +189,8 @@ Every value `postTypeOverrides` accepts; the first is the default.
 
 **IMPORTANT:** TikTok takes a video, or images only with `postTypeOverrides.tiktok: "photo_slideshow"`. Omitted privacy publishes as `PUBLIC_TO_EVERYONE` — ask the user and set `privacyLevel` explicitly.
 
+**First comment:** `_firstComment` works only on accounts with comments and insights turned on (otherwise skipped), goes out once the video is public (never on drafts or `SELF_ONLY`), max 1,200 characters.
+
 ---
 
 ## LinkedIn
@@ -395,7 +397,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 | `channelId` | **REQUIRED.** The target Discord *text channel* snowflake — **not** the BulkPublish channel id used as the outer key. List postable channels with `get_channel_options`. |
 | `silent`, `pin`, `startThread`, `threadName`, `buttons`, `embed`, `poll`, `tags` | Optional: notification suppression, pinning, a thread from the message, up to 5 link buttons, a rich embed, a native poll (2-10 answers), up to 5 forum tag IDs. Pins and polls need the bot's Pin Messages and Send Polls permissions. |
 
-**Gotchas:** publishing uses a **global bot token**, not the per-user OAuth token. A failure is therefore never a re-authentication problem — reconnecting will not fix it and the channel is never flagged `needs_reconnect`. The real causes are permissions: the bot lacks access to the channel, cannot send messages there, or the channel was deleted.
+**Gotchas:** publishing uses a **global bot token**, not the per-user OAuth token. A failure is therefore never a re-authentication problem — reconnecting will not fix it and the channel is never flagged `needs_reconnect`. The real causes are permissions: the bot lacks access to the channel, cannot send messages there, or the channel was deleted. `_firstComment` is posted as a message in the post's thread, or as a reply to the post when it has none (max 2,000 characters).
 
 ---
 

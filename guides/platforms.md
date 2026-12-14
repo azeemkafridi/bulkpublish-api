@@ -290,15 +290,24 @@ Most platforms support `_firstComment` in `platformSpecific`. After the post is 
 This is commonly used on Instagram to keep the caption clean while adding hashtags or CTAs in the first comment.
 
 **Not every platform can post one.** Supported on X, Instagram, Facebook,
-LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram. **Not
-supported on Discord, Pinterest, TikTok, Google Business, Tumblr or Snapchat.**
+LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord.
+**Not supported on Pinterest, Google Business, Tumblr or Snapchat**, which
+offer no way to comment.
 
 Sending `_firstComment` to an unsupported platform does **not** fail the post.
-The main post publishes normally and the comment is recorded against it as
-`failed` with the reason `<Platform> does not support first comments`. So a
-missing first comment on those platforms is expected behaviour, not an incident
-— check the post's first-comment result rather than assuming an error dropped
-it.
+The main post publishes normally and no comment is posted there, so a missing
+first comment on those platforms is expected behaviour, not an incident.
+
+Two supported networks have conditions of their own:
+
+- **TikTok** posts the comment only on accounts with comments and insights
+  turned on (the account's menu on the Channels page); on other accounts it is
+  skipped, not failed. It goes out once TikTok makes the video public, which can
+  be a few minutes after the post publishes, never on a draft
+  (`sendToDrafts`) or a `SELF_ONLY` video, and it may be at most 1,200 characters.
+- **Discord** has no comments, so the first comment is a message in the post's
+  thread (a forum post, or a message with `startThread`), or otherwise a reply
+  to the post in the same channel. At most 2,000 characters.
 
 ### A different first comment per network
 
@@ -504,6 +513,9 @@ whole number from 0 to 34.
 
 - Photo slideshows require images at most 1080px on the longest side.
 - Videos must be MP4 or MOV format.
+- `_firstComment` needs comments and insights turned on for the account, and is
+  posted once the video is public (not on drafts or `SELF_ONLY` videos), up to
+  1,200 characters. See [Auto First Comment](#auto-first-comment).
 
 ---
 
@@ -1129,9 +1141,9 @@ limits are rejected with `400 VALIDATION_ERROR` naming the path.
   returned as plain-language errors.
 - Up to **10 attachments** per message, 25 MB each — Discord's limit for a
   standard (non-boosted) server.
-- **`_firstComment` is not supported.** Discord exposes no comment API to the
-  bot, so a first comment is recorded as failed while the main message publishes
-  normally. See [Auto First Comment](#auto-first-comment).
+- **`_firstComment` is posted as a message**: in the post's thread when it has
+  one (a forum post, or `startThread`), otherwise as a reply to the post in the
+  same channel. It does not ping anyone. See [Auto First Comment](#auto-first-comment).
 - Character limit: 2,000 — tighter than every platform except X (280 on a standard account),
   Bluesky (300), Threads / Pinterest / Mastodon (500) and Google Business
   (1,500). Use `platformContent` to supply a shorter variant rather than letting
