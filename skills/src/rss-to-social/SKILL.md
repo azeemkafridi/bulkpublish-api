@@ -22,7 +22,7 @@ Changing a feed URL re-baselines it and does not flood the old backlog. Explain 
 
 ## Feed reference
 
-Auto-create posts from an RSS/Atom feed — BulkPublish checks each feed on a plan-dependent interval (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business) and turns new items into posts. Tools: `list_rss_feeds`, `create_rss_feed`, `update_rss_feed`, `delete_rss_feed`. The REST API (`Authorization: Bearer bp_your_key`, base `https://app.bulkpublish.com`) has the same operations:
+Auto-create posts from an RSS/Atom feed — BulkPublish checks each feed on a plan-dependent interval (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business) and turns new items into posts. Tools: `list_rss_feeds`, `create_rss_feed`, `update_rss_feed`, `delete_rss_feed`. The same operations as REST endpoints, for reference:
 
 | Endpoint | Use for |
 |---|---|

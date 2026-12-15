@@ -52,9 +52,9 @@ Returns: `id` (use this in `mediaFileIds` when creating posts), `fileName`, `mim
 | Pinterest | JPEG/PNG, 2:3 | MP4 | 1000x1500 recommended; video pins at least 4 seconds |
 | Facebook/X/LinkedIn | JPEG/PNG | MP4 | Most formats accepted |
 
-## Large files — multipart upload (REST API)
+## Large files — multipart upload
 
-For videos over 100MB (up to **1GB**), use the chunked multipart flow: MCP tools `create_multipart_upload`, `complete_multipart_upload`, `abort_multipart_upload`, or the REST API (`Authorization: Bearer bp_your_key`, base `https://app.bulkpublish.com`):
+For videos over 100MB (up to **1GB**), use the chunked multipart flow through the MCP tools `create_multipart_upload`, `complete_multipart_upload` and `abort_multipart_upload`. The steps, with the matching REST endpoints:
 
 1. `POST /api/media/multipart/create` — body `{contentType, sizeBytes}` (exact size) → `{r2Key, uploadId, partSize, partUrls, expiresIn}`. `partSize` is fixed at 10MB (10485760); `partUrls` is one presigned PUT URL per part, in order; URLs expire in 3600s.
 2. `PUT` each 10MB slice of the file to its `partUrl` and save the `ETag` response header per part. A failed part can be retried alone — a network drop never restarts the whole file.
