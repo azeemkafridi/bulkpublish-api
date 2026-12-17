@@ -25,7 +25,7 @@ labels through `set_conversation_labels`. Posts take labels as `labels` on
 (`name`, `content`, `kind`), `update_template`, `delete_template`. Up to 200
 per kind, names unique per kind. A caption template can also keep a post
 setup: `channelIds`, `postFormat` (not `thread`: a template cannot keep thread
-parts), `postTypeOverrides`, `mediaFileIds`, `platformMediaFileIds` and
+parts), `postTypeOverrides`, `mediaFileIds`, `platformMediaFileIds`,
 `platformContent`, and each network's publish options as `platformSpecific`
 (the same object `create_post` takes, e.g. `{ "tiktok": { "disableComment": false } }`
 to keep TikTok comments on). Its text may then be empty, as long as the setup
