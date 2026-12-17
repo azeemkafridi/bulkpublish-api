@@ -26,9 +26,10 @@ labels through `set_conversation_labels`. Posts take labels as `labels` on
 per kind, names unique per kind. A caption template can also keep a post
 setup: `channelIds`, `postFormat` (not `thread`: a template cannot keep thread
 parts), `postTypeOverrides`, `mediaFileIds`, `platformMediaFileIds` and
-`platformContent`. Its text may then be empty, as long as the setup holds
-something; `null` clears one on update. Per-platform options (`platformSpecific`) belong
-to the post. To start a post from a caption template, use its text as the
+`platformContent`, and each network's publish options as `platformSpecific`
+(the same object `create_post` takes, e.g. `{ "tiktok": { "disableComment": false } }`
+to keep TikTok comments on). Its text may then be empty, as long as the setup
+holds something; `null` clears one on update. To start a post from a caption template, use its text as the
 content of `create_post`, and pass on any setup it keeps: `channelIds` become
 `channels` (look up each platform with `list_channels`), and `media` lists the
 files still in the library. A first-comment snippet is saved here but attached to a post as

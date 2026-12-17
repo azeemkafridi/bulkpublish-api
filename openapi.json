@@ -1593,6 +1593,16 @@
             },
             "description": "Per-platform text, as in a post's platformContent. Caption templates only."
           },
+          "platformSpecific": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Each network's publish options, the same object a post carries as platformSpecific (for example TikTok's privacy and its comment, duet and stitch switches, YouTube privacy, a Pinterest board), validated as a post's would be. A post started from the template in the app gets these options for its networks. At most 64 KB. Caption templates only."
+          },
           "media": {
             "type": "array",
             "description": "The template's files that are still in the media library, in its order, ready to attach.",
@@ -11644,7 +11654,7 @@
           "Templates"
         ],
         "summary": "List post templates",
-        "description": "Every saved template in the organization, sorted by name. Returns { templates: PostTemplate[] }. A caption template may also keep a post setup (channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds, platformContent); each template carries `media`, its files that are still in the media library. Per-platform publish options (platformSpecific) belong to the post.",
+        "description": "Every saved template in the organization, sorted by name. Returns { templates: PostTemplate[] }. A caption template may also keep a post setup (channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds, platformContent, platformSpecific); each template carries `media`, its files that are still in the media library.",
         "parameters": [
           {
             "name": "kind",
@@ -11705,7 +11715,7 @@
                   "content": {
                     "type": "string",
                     "maxLength": 10000,
-                    "description": "Template text. CRLF is normalised to LF and surrounding whitespace trimmed. Required, except that a caption template that sets any of channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds or platformContent may have no text. Setup fields that hold nothing (an empty list or object) do not count, so empty text with only those is rejected with 400 VALIDATION_ERROR (content is required)."
+                    "description": "Template text. CRLF is normalised to LF and surrounding whitespace trimmed. Required, except that a caption template that sets any of channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds, platformContent or platformSpecific may have no text. Setup fields that hold nothing (an empty list or object) do not count, so empty text with only those is rejected with 400 VALIDATION_ERROR (content is required)."
                   },
                   "kind": {
                     "type": "string",
@@ -11777,6 +11787,16 @@
                       "type": "string"
                     },
                     "description": "Optional. Per-platform text, as in a post's platformContent. Caption templates only."
+                  },
+                  "platformSpecific": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": {
+                      "type": "object"
+                    },
+                    "description": "Optional. Each network's publish options, the same object a post carries as platformSpecific (for example TikTok's privacy and its comment, duet and stitch switches, YouTube privacy, a Pinterest board), validated as a post's would be. A post started from the template in the app gets these options for its networks. At most 64 KB. Caption templates only."
                   }
                 }
               }
@@ -11949,6 +11969,16 @@
                       "type": "string"
                     },
                     "description": "Optional. Per-platform text, as in a post's platformContent. Caption templates only. Send null to clear it."
+                  },
+                  "platformSpecific": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": {
+                      "type": "object"
+                    },
+                    "description": "Optional. Each network's publish options, the same object a post carries as platformSpecific (for example TikTok's privacy and its comment, duet and stitch switches, YouTube privacy, a Pinterest board), validated as a post's would be. A post started from the template in the app gets these options for its networks. At most 64 KB. Caption templates only. Send null to clear it."
                   }
                 }
               }

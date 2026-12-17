@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 — Templates keep each network's publish options
+
+Node SDK **1.57.0** · Python **0.57.0** · MCP **1.68.0** · spec + Postman
+
+- **`platformSpecific` on caption templates.** `POST /api/templates` and `PUT /api/templates/{id}` accept it, and every template response returns it: the same object a post takes as `platformSpecific` (TikTok's privacy and its comment, duet and stitch switches, YouTube privacy, a Pinterest board, and so on), checked the way a post's is. A post started from the template in the app gets those options, so a template can, for example, keep TikTok comments on. At most 64 KB; `null` or `{}` clears it on update. A template that sets only `platformSpecific` may have no text. `first_comment` templates still refuse every setup field (400).
+- Node: `platformSpecific` on `TemplateSetup` (so on `templates.create()`, `templates.update()` and `PostTemplate`).
+- Python: `platform_specific=` on `templates.create()` and `templates.update()` (sync and async), and `platformSpecific` on `PostTemplate`.
+- MCP: `platformSpecific` on `create_template` and `update_template`.
+
 ## 2026-12-14 — First comments on TikTok and Discord
 
 MCP **1.67.0** · spec

@@ -38,6 +38,13 @@ export interface TemplateSetup {
   platformMediaFileIds?: Record<string, number[]> | null;
   /** Per-platform text, as in a post's `platformContent`. */
   platformContent?: Record<string, string> | null;
+  /**
+   * Each network's publish options, the same object a post takes as
+   * `platformSpecific` (TikTok privacy and comment/duet/stitch switches,
+   * YouTube privacy, a Pinterest board...), checked as a post's would be.
+   * A post started from the template in the app gets these options. At most 64 KB.
+   */
+  platformSpecific?: Record<string, Record<string, unknown>> | null;
 }
 
 export interface PostTemplate extends TemplateSetup {
@@ -54,9 +61,8 @@ export interface PostTemplate extends TemplateSetup {
 /**
  * Saved post templates — text to start a new post from. A caption template
  * may also keep a post setup (channels, format, per-platform post types,
- * media, and per-platform media and text); `content` may then be empty, as
- * long as the setup sent holds something.
- * Per-platform publish options (`platformSpecific`) belong to the post.
+ * media, per-platform media and text, and per-platform publish options);
+ * `content` may then be empty, as long as the setup sent holds something.
  * `kind` picks between a post caption and a saved first-comment reply; names
  * are unique per kind.
  *
@@ -72,6 +78,13 @@ export interface PostTemplate extends TemplateSetup {
  *   channelIds: [3, 7],
  *   mediaFileIds: [12, 14],
  *   platformMediaFileIds: { instagram: [12, 14], x: [12] },
+ * });
+ *
+ * // One that keeps TikTok comments on:
+ * await bp.templates.create({
+ *   name: 'TikTok, comments on',
+ *   content: '',
+ *   platformSpecific: { tiktok: { disableComment: false } },
  * });
  * ```
  */

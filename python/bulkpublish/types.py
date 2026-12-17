@@ -516,8 +516,9 @@ class PostTemplate(TypedDict, total=False):
     ``postFormat`` (``post``, ``video``, ``reel``, ``story`` or ``carousel``;
     not ``thread``, since a template cannot keep thread parts),
     ``postTypeOverrides``, ``mediaFileIds``,
-    ``platformMediaFileIds`` (ids among ``mediaFileIds``) and
-    ``platformContent``. Each is None when the template does not set it.
+    ``platformMediaFileIds`` (ids among ``mediaFileIds``),
+    ``platformContent`` and ``platformSpecific`` (each network's publish
+    options, as on a post). Each is None when the template does not set it.
     ``media`` lists the template's files that are still in the media library,
     in its order.
     """
@@ -532,6 +533,7 @@ class PostTemplate(TypedDict, total=False):
     mediaFileIds: Optional[List[int]]
     platformMediaFileIds: Optional[Dict[str, List[int]]]
     platformContent: Optional[Dict[str, str]]
+    platformSpecific: Optional[Dict[str, Dict[str, Any]]]
     media: List[TemplateMediaFile]
     createdAt: str
     updatedAt: str

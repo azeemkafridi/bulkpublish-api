@@ -27,6 +27,7 @@ _SETUP_FIELDS = {
     "media_file_ids": "mediaFileIds",
     "platform_media_file_ids": "platformMediaFileIds",
     "platform_content": "platformContent",
+    "platform_specific": "platformSpecific",
 }
 
 
@@ -62,8 +63,10 @@ _SETUP_DOC = """
           platform gets, as a post's ``platform_media_file_ids``; every id
           must be in ``media_file_ids``.
         - ``platform_content``: per-platform text, as on a post.
-
-        Per-platform publish options (``platform_specific``) belong to the post.
+        - ``platform_specific``: each network's publish options, as a post's
+          ``platform_specific`` (TikTok privacy and comment/duet/stitch
+          switches, YouTube privacy, a Pinterest board...), checked as a
+          post's would be. At most 64 KB.
 """
 
 
@@ -97,6 +100,7 @@ class TemplatesResource:
         media_file_ids: Optional[List[int]] = None,
         platform_media_file_ids: Optional[Dict[str, List[int]]] = None,
         platform_content: Optional[Dict[str, str]] = None,
+        platform_specific: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> PostTemplate:
         body = _create_body(locals())
         return self._client._request("POST", "/api/templates", json=body)["template"]
@@ -113,6 +117,7 @@ class TemplatesResource:
         media_file_ids: Any = UNSET,
         platform_media_file_ids: Any = UNSET,
         platform_content: Any = UNSET,
+        platform_specific: Any = UNSET,
     ) -> PostTemplate:
         body = _update_body(locals())
         return self._client._request("PUT", f"/api/templates/{template_id}", json=body)["template"]
@@ -185,6 +190,7 @@ class AsyncTemplatesResource:
         media_file_ids: Optional[List[int]] = None,
         platform_media_file_ids: Optional[Dict[str, List[int]]] = None,
         platform_content: Optional[Dict[str, str]] = None,
+        platform_specific: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> PostTemplate:
         """Create a template — see :meth:`TemplatesResource.create`."""
         body = _create_body(locals())
@@ -202,6 +208,7 @@ class AsyncTemplatesResource:
         media_file_ids: Any = UNSET,
         platform_media_file_ids: Any = UNSET,
         platform_content: Any = UNSET,
+        platform_specific: Any = UNSET,
     ) -> PostTemplate:
         """Update a template — see :meth:`TemplatesResource.update`."""
         body = _update_body(locals())

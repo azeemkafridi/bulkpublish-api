@@ -11648,7 +11648,7 @@
           "request": {
             "name": "List post templates",
             "description": {
-              "content": "Every saved template in the organization, sorted by name. Returns { templates: PostTemplate[] }. A caption template may also keep a post setup (channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds, platformContent); each template carries `media`, its files that are still in the media library. Per-platform publish options (platformSpecific) belong to the post.",
+              "content": "Every saved template in the organization, sorted by name. Returns { templates: PostTemplate[] }. A caption template may also keep a post setup (channelIds, postFormat, postTypeOverrides, mediaFileIds, platformMediaFileIds, platformContent, platformSpecific); each template carries `media`, its files that are still in the media library.",
               "type": "text/plain"
             },
             "url": {
@@ -11772,7 +11772,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"content\": \"<string>\",\n  \"kind\": \"caption\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {\n    \"<string>\": \"<string>\"\n  },\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"platformContent\": {\n    \"<string>\": \"<string>\"\n  }\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"content\": \"<string>\",\n  \"kind\": \"caption\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {\n    \"<string>\": \"<string>\"\n  },\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"platformContent\": {\n    \"<string>\": \"<string>\"\n  },\n  \"platformSpecific\": {\n    \"<string>\": {}\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -12116,7 +12116,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"<string>\",\n  \"content\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {\n    \"<string>\": \"<string>\"\n  },\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"platformContent\": {\n    \"<string>\": \"<string>\"\n  }\n}",
+              "raw": "{\n  \"name\": \"<string>\",\n  \"content\": \"<string>\",\n  \"channelIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"postFormat\": \"post\",\n  \"postTypeOverrides\": {\n    \"<string>\": \"<string>\"\n  },\n  \"mediaFileIds\": [\n    \"<integer>\",\n    \"<integer>\"\n  ],\n  \"platformMediaFileIds\": {\n    \"<string>\": [\n      \"<integer>\",\n      \"<integer>\"\n    ]\n  },\n  \"platformContent\": {\n    \"<string>\": \"<string>\"\n  },\n  \"platformSpecific\": {\n    \"<string>\": {}\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",

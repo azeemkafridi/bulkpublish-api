@@ -3123,14 +3123,17 @@ const templateSetupShape = (clearable: boolean) => {
     platformContent: n(z.record(z.string(), z.string())).describe(
       'Per-platform text, as in create_post\'s platformContent.' + clear
     ),
+    platformSpecific: n(z.record(z.string(), z.record(z.string(), z.unknown()))).describe(
+      'Each network\'s publish options, as in create_post\'s platformSpecific, e.g. { "tiktok": { "disableComment": false } } to keep TikTok comments on. Checked as a post\'s would be; at most 64 KB. A post started from the template in the app gets these options.' + clear
+    ),
   };
 };
-const TEMPLATE_SETUP_KEYS = ["channelIds", "postFormat", "postTypeOverrides", "mediaFileIds", "platformMediaFileIds", "platformContent"] as const;
+const TEMPLATE_SETUP_KEYS = ["channelIds", "postFormat", "postTypeOverrides", "mediaFileIds", "platformMediaFileIds", "platformContent", "platformSpecific"] as const;
 
 server.registerTool(
   "create_template",
   {
-    description: "Save post text as a named template for reuse. A caption template can also keep a post setup: channels, post format, per-platform post types, media, and per-platform media and text (caption templates only; sending them with kind first_comment is refused). Text may be left out when the template sets any of these to something (an empty text with only channelIds: [] is refused). Channels and media must belong to the workspace. Per-platform publish options (platformSpecific) belong to the post. Up to 200 per organization per kind (captions and first-comment snippets each have their own 200); names are unique per kind, so a caption and a first-comment snippet can share a name.",
+    description: "Save post text as a named template for reuse. A caption template can also keep a post setup: channels, post format, per-platform post types, media, per-platform media and text, and per-platform publish options (platformSpecific) (caption templates only; sending them with kind first_comment is refused). Text may be left out when the template sets any of these to something (an empty text with only channelIds: [] is refused). Channels and media must belong to the workspace. Up to 200 per organization per kind (captions and first-comment snippets each have their own 200); names are unique per kind, so a caption and a first-comment snippet can share a name.",
     inputSchema: {
       name: z.string().max(100).describe("Template name."),
       content: z.string().max(10000).optional().describe("Template text. Required unless a caption template sets one of the setup fields."),

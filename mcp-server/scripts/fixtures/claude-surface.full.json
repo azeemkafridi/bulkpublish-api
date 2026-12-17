@@ -310,7 +310,7 @@
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram; elsewhere the post still publishes and the comment is recorded as failed.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -9852,7 +9852,7 @@
     {
       "name": "create_template",
       "title": "Create post template",
-      "description": "Save post text as a named template for reuse. A caption template can also keep a post setup: channels, post format, per-platform post types, media, and per-platform media and text (caption templates only; sending them with kind first_comment is refused). Text may be left out when the template sets any of these to something (an empty text with only channelIds: [] is refused). Channels and media must belong to the workspace. Per-platform publish options (platformSpecific) belong to the post. Up to 200 per organization per kind (captions and first-comment snippets each have their own 200); names are unique per kind, so a caption and a first-comment snippet can share a name. Use this when the user wants to save post text, or a post setup (channels, format, media), for reuse.",
+      "description": "Save post text as a named template for reuse. A caption template can also keep a post setup: channels, post format, per-platform post types, media, per-platform media and text, and per-platform publish options (platformSpecific) (caption templates only; sending them with kind first_comment is refused). Text may be left out when the template sets any of these to something (an empty text with only channelIds: [] is refused). Channels and media must belong to the workspace. Up to 200 per organization per kind (captions and first-comment snippets each have their own 200); names are unique per kind, so a caption and a first-comment snippet can share a name. Use this when the user wants to save post text, or a post setup (channels, format, media), for reuse.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9938,6 +9938,20 @@
             },
             "additionalProperties": {
               "type": "string"
+            }
+          },
+          "platformSpecific": {
+            "description": "Each network's publish options, as in create_post's platformSpecific, e.g. { \"tiktok\": { \"disableComment\": false } } to keep TikTok comments on. Checked as a post's would be; at most 64 KB. A post started from the template in the app gets these options.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
             }
           }
         },
@@ -10076,6 +10090,27 @@
                 },
                 "additionalProperties": {
                   "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platformSpecific": {
+            "description": "Each network's publish options, as in create_post's platformSpecific, e.g. { \"tiktok\": { \"disableComment\": false } } to keep TikTok comments on. Checked as a post's would be; at most 64 KB. A post started from the template in the app gets these options. Send null to clear it.",
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
                 }
               },
               {
@@ -11271,7 +11306,7 @@
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon and Telegram; elsewhere the post still publishes and the comment is recorded as failed.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
