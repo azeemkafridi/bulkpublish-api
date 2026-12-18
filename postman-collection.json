@@ -24140,7 +24140,7 @@
             },
             {
               "id": "478fd242-4a23-46ae-b354-9d9b84858bcb",
-              "name": "Already at the maximum of 100 extra slots (`code: SLOT_MAX_REACHED`).",
+              "name": "Already at the maximum of 100 extra slots (`code: SLOT_MAX_REACHED`), or the existing slot subscription is set to end, so no slots can be added to it until it has ended (`code: SLOT_SUBSCRIPTION_ENDING`).",
               "originalRequest": {
                 "url": {
                   "path": [

@@ -9407,7 +9407,7 @@
             "description": "Payments are disabled (`code: PAYMENTS_DISABLED`) or the product is not configured."
           },
           "400": {
-            "description": "Already at the maximum of 100 extra slots (`code: SLOT_MAX_REACHED`)."
+            "description": "Already at the maximum of 100 extra slots (`code: SLOT_MAX_REACHED`), or the existing slot subscription is set to end, so no slots can be added to it until it has ended (`code: SLOT_SUBSCRIPTION_ENDING`)."
           }
         },
         "operationId": "createChannelSlotsCheckout",
