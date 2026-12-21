@@ -2489,7 +2489,8 @@ server.registerTool(
   {
     description: "Retry publishing a failed or partially failed post. Only retries the platforms that failed, not the ones that already succeeded. " +
       "Platforms in status 'unconfirmed' (the publish request may have reached the platform but its response was lost — the post may already be live) are NOT retried unless republish is true; " +
-      "if the post has unconfirmed platforms and no failed ones, the call fails with a 400 and code UNCONFIRMED_REQUIRES_REPUBLISH — ask the user to check the account on the platform, and only pass republish: true after they confirm the post is not live.",
+      "if the post has unconfirmed platforms and no failed ones, the call fails with a 400 and code UNCONFIRMED_REQUIRES_REPUBLISH — ask the user to check the account on the platform, and only pass republish: true after they confirm the post is not live. " +
+      "A post that failed on every channel, with nothing live, gave back the posts-per-day allowance it used, so retrying it uses one again: if today's (or this month's) allowance is already used, the call fails with a 403 and code QUOTA_EXCEEDED; tell the user it can be retried tomorrow or after upgrading.",
     inputSchema: {
       postId: z.number().describe("The post ID to retry."),
       republish: z

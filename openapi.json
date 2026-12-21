@@ -2998,7 +2998,7 @@
             "description": "Validation error, including `CHANNEL_ALREADY_PUBLISHED` when `channels` leaves out a channel the post has already gone out on"
           },
           "403": {
-            "description": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FEATURE_DISABLED` when a channel's platform is not on the plan; `QUOTA_EXCEEDED` when moving the post into `scheduled` would pass a plan limit (scheduled posts waiting to publish, scheduled posts on one day). A quota refusal also carries `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`.",
+            "description": "Refused. `code` says why: `FORBIDDEN` when the role is read-only, or when a channel, media file or label in the request is not this workspace's (for `labels`, also an id that is not a post label); `FEATURE_DISABLED` when a channel's platform is not on the plan; `QUOTA_EXCEEDED` when moving the post into `scheduled` would pass a plan limit (scheduled posts waiting to publish, scheduled posts on one day, or, for a post that failed with nothing live and so gave back its allowance, posts per day or month). A quota refusal also carries `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3205,7 +3205,7 @@
             "description": "Publishing started"
           },
           "403": {
-            "description": "Role cannot publish, or a target platform is switched off server-side (`PLATFORM_DISABLED`)",
+            "description": "Role cannot publish, a target platform is switched off server-side (`PLATFORM_DISABLED`), or the post failed earlier, gave back its posts-per-day allowance, and that allowance is used up (`QUOTA_EXCEEDED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3274,9 +3274,19 @@
           },
           "400": {
             "description": "No failed platforms, or unconfirmed platforms present without republish: true (code UNCONFIRMED_REQUIRES_REPUBLISH)"
+          },
+          "403": {
+            "description": "Role cannot publish (`APPROVAL_REQUIRED`), or the post gave back its posts-per-day allowance when it failed and that allowance is used up (`QUOTA_EXCEEDED`, with `resource`, `current`, `limit`, `plan`, `upgrade` and a `hint`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
-        "description": "Re-queues this post's failed platforms. Platforms in status 'unconfirmed' (the publish request may have reached the platform but its response was lost \u2014 the post may already be live) are NOT retried unless the body passes republish: true; without it the request fails with code UNCONFIRMED_REQUIRES_REPUBLISH. Check the account before passing republish: true \u2014 retrying an unconfirmed platform can duplicate the post. Requires a role that can publish (owner, admin, approver); contributors and viewers get 403 FORBIDDEN.",
+        "description": "Re-queues this post's failed platforms. Platforms in status 'unconfirmed' (the publish request may have reached the platform but its response was lost \u2014 the post may already be live) are NOT retried unless the body passes republish: true; without it the request fails with code UNCONFIRMED_REQUIRES_REPUBLISH. Check the account before passing republish: true \u2014 retrying an unconfirmed platform can duplicate the post. Requires a role that can publish (owner, admin, approver); contributors and viewers get 403 FORBIDDEN. A post that failed on every channel, with nothing live, gives back the posts-per-day and posts-per-month allowance it used, so sending it again (retry, publish, or scheduling it) uses one again: on a plan whose limit is already reached that day or month the request is refused with 403 `QUOTA_EXCEEDED` and `resource` `posts_per_day` or `posts_per_month`.",
         "requestBody": {
           "required": false,
           "content": {
@@ -6128,7 +6138,7 @@
             }
           },
           "403": {
-            "description": "Role cannot edit posts (`FORBIDDEN`), or `reschedule` would exceed a scheduling limit (`QUOTA_EXCEEDED`)",
+            "description": "Role cannot edit posts (`FORBIDDEN`), `reschedule` would exceed a scheduling limit (`QUOTA_EXCEEDED`), or `retry`/`reschedule` would send again posts that failed with nothing live, which gave back their posts-per-day allowance, past the posts-per-day or posts-per-month limit (`QUOTA_EXCEEDED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9203,7 +9213,7 @@
         "description": "Current usage vs limits for all resource types on your plan.",
         "responses": {
           "200": {
-            "description": "Current usage vs limits for all resource types on your plan.\n\n`usage.scheduledToday` counts posts scheduled FOR the current day (excluding `draft` and `failed`) and pairs with `limits.scheduledPerDay` \u2014 distinct from `usage.pendingScheduled`, which is every pending scheduled post regardless of date and pairs with `limits.maxPendingScheduled`. `usage.postsToday` counts posts *created* today (UTC) and pairs with `limits.postsPerDay`; like `usage.postsThisMonth`, it counts creations, so deleting a post does not lower it. `usage.mediaStorageMB` counts only files whose original is still stored: a file deleted after publishing keeps its library entry and its reported size, but no longer counts here.\n\nThe response also carries `channelSlots` \u2014 the org's purchased extra-channel add-on state: `{ active, slots: [{id, expiresAt, autoRenews}], baseChannelLimit, effectiveChannelLimit }`. Slots are granted by a seat-based subscription at $2.99 per slot per month (seats = slot count, one subscription per organization). Each active slot raises the effective total channel limit by one and allows one channel above the per-platform cap (shared across platforms). A slot's `autoRenews` says whether it rolls forward with the subscription (`expiresAt` moves each cycle) or lapses at `expiresAt`; slots no connected channel is using are auto-canceled shortly before renewal, so the org is never billed for unused headroom. `effectiveChannelLimit` (base plan limit + active slots; `-1` stays `-1`) is what channel-connect quota checks actually enforce.\n\nA plan's channel limits are one allowance for every workspace its owner has on that plan, not one per workspace. `sharedChannels` reports that shared count: `{ workspaces, used, slots }`, where `workspaces` is how many workspaces share the allowance, `used` is the active channels across all of them and `slots` the active extra slots across all of them. Compare `sharedChannels.used` with `channelSlots.effectiveChannelLimit` (which adds the slots of every sharing workspace) to know whether another channel can be connected; `usage.channels` remains this workspace's own count, and `channelSlots.active` this workspace's own slots. With a single workspace the two counts are equal. A 403 from a channel connect reports the shared count in `current`."
+            "description": "Current usage vs limits for all resource types on your plan.\n\n`usage.scheduledToday` counts posts scheduled FOR the current day (excluding `draft` and `failed`) and pairs with `limits.scheduledPerDay` \u2014 distinct from `usage.pendingScheduled`, which is every pending scheduled post regardless of date and pairs with `limits.maxPendingScheduled`. `usage.postsToday` counts posts *created* today (UTC) and pairs with `limits.postsPerDay`; like `usage.postsThisMonth`, it counts creations, so deleting a post does not lower it. A post that fails on every channel, with nothing live, is taken back off the day it was counted on, and is counted again (on the day it happens) when it is retried, published or scheduled. `usage.mediaStorageMB` counts only files whose original is still stored: a file deleted after publishing keeps its library entry and its reported size, but no longer counts here.\n\nThe response also carries `channelSlots` \u2014 the org's purchased extra-channel add-on state: `{ active, slots: [{id, expiresAt, autoRenews}], baseChannelLimit, effectiveChannelLimit }`. Slots are granted by a seat-based subscription at $2.99 per slot per month (seats = slot count, one subscription per organization). Each active slot raises the effective total channel limit by one and allows one channel above the per-platform cap (shared across platforms). A slot's `autoRenews` says whether it rolls forward with the subscription (`expiresAt` moves each cycle) or lapses at `expiresAt`; slots no connected channel is using are auto-canceled shortly before renewal, so the org is never billed for unused headroom. `effectiveChannelLimit` (base plan limit + active slots; `-1` stays `-1`) is what channel-connect quota checks actually enforce.\n\nA plan's channel limits are one allowance for every workspace its owner has on that plan, not one per workspace. `sharedChannels` reports that shared count: `{ workspaces, used, slots }`, where `workspaces` is how many workspaces share the allowance, `used` is the active channels across all of them and `slots` the active extra slots across all of them. Compare `sharedChannels.used` with `channelSlots.effectiveChannelLimit` (which adds the slots of every sharing workspace) to know whether another channel can be connected; `usage.channels` remains this workspace's own count, and `channelSlots.active` this workspace's own slots. With a single workspace the two counts are equal. A 403 from a channel connect reports the shared count in `current`."
           }
         },
         "parameters": [

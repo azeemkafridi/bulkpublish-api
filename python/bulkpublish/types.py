@@ -746,7 +746,8 @@ class QuotaUsage(TypedDict, total=False):
     #: "cancelAtPeriodEnd": bool}``
     subscription: Dict[str, Any]
     #: Current usage counters: ``channels``, ``postsToday`` (posts *created*
-    #: today), ``postsThisMonth``, ``pendingScheduled``, ``scheduledToday``
+    #: today; a post that failed on every channel with nothing live is taken
+    #: back off, and counted again when it is sent again), ``postsThisMonth``, ``pendingScheduled``, ``scheduledToday``
     #: (posts scheduled FOR today, excluding drafts/failed), ``apiKeys``,
     #: ``recurringSchedules``, ``mediaStorageMB``, ``labels``,
     #: ``orgMembers``, ``xApiSpendDcents``, ``xCreditDcents``, ``aiRunsUsed``,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 — A post that fails gives its day back
+
+Node SDK **1.57.1** · Python **0.57.1** · MCP **1.68.1** · spec + Postman
+
+- **Failed posts no longer use up the posts-per-day allowance.** A post that fails on every channel, with nothing live, is taken back off `usage.postsToday` (and `usage.postsThisMonth`) for the day it was counted on. Sending it again counts it again, on the day that happens: retry, publish, and scheduling it (through `PUT /api/posts/{id}` or the bulk `retry` and `reschedule` actions). If that day's or month's allowance is already used, the request is refused with 403 `QUOTA_EXCEEDED` and `resource` `posts_per_day` or `posts_per_month`. A post that went live on any channel, or may have (`unconfirmed`), still counts.
+- Spec: `POST /api/posts/{id}/retry` now documents its 403; the publish, update and bulk 403s and the `GET /api/quotas/usage` description say the above.
+- Node and Python: the `postsToday` doc comments say it. MCP: the `retry_post` description says it, so an assistant can tell the user why a retry was refused.
+
 ## 2026-12-17 — Templates keep each network's publish options
 
 Node SDK **1.57.0** · Python **0.57.0** · MCP **1.68.0** · spec + Postman

@@ -2066,7 +2066,11 @@ export interface QuotasUsageResponse {
   };
   usage: {
     channels: number;
-    /** Posts *created* today (pairs with `limits.postsPerDay`). */
+    /**
+     * Posts *created* today (pairs with `limits.postsPerDay`). A post that
+     * failed on every channel, with nothing live, is taken back off; sending
+     * it again counts it again, on the day that happens.
+     */
     postsToday: number;
     postsThisMonth: number;
     /** All pending scheduled posts regardless of date (pairs with `limits.maxPendingScheduled`). */
