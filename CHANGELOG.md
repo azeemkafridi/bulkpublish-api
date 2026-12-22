@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 — Figures are read by a post's age, on every network
+
+Node SDK **1.57.2** · Python **0.57.2** · MCP **1.68.2** · spec + Postman
+
+- **LinkedIn Page figures update like every other network's**: hourly in a post's first day, then every 6 hours to day 3, every 12 hours to day 7 and daily to day 30, where they used to update once a week. LinkedIn limits how many Page figures can be read in a day, so new posts are read first and on a busy day older posts are read less often.
+- **X figures are read 1, 3, 7 and 14 days after a post is published** (for channels with `metricsSyncEnabled`), where they were read once a week at whatever age the post had reached. The number of reads per post, and so the charge against the workspace's X allowance, is unchanged.
+- `POST /api/analytics/refresh` is documented as it behaves: it reads the posts that are due, at most once every 5 minutes per workspace, and does not read X early.
+- Spec: the descriptions of `PATCH /api/channels/{id}`, `GET /api/analytics/engagement`, `GET /api/analytics/post-history` and `POST /api/analytics/refresh`. Node, Python, MCP and the platforms guide: the same schedule in their doc comments. No request or response shape changed.
+
 ## 2026-12-21 — A post that fails gives its day back
 
 Node SDK **1.57.1** · Python **0.57.1** · MCP **1.68.1** · spec + Postman

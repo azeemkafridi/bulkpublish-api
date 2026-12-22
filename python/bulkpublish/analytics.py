@@ -232,8 +232,10 @@ class AnalyticsResource:
                 Defaults to ``"desc"``.
 
         Note:
-            Figures come from the stored metrics snapshot, synced every 6 hours
-            (or on demand via :meth:`refresh`) — not a live platform read. The
+            Figures come from the stored metrics snapshot — not a live platform
+            read. A post is read every hour in its first day, then every 6 hours
+            to day 3, every 12 hours to day 7 and daily to day 30 (or on demand
+            via :meth:`refresh`, for the posts that are due). The
             response's ``unmeasuredPlatforms`` lists platforms that cannot
             report per-post metrics (Google Business and Telegram have no
             readable metrics API; Tumblr reports only an unsplittable note
@@ -257,7 +259,8 @@ class AnalyticsResource:
 
             ``metricsDisabledChannels`` lists channels whose metrics sync is off,
             so their posts contribute zeroes. X is the only one today: its reads
-            are billed, so sync is opt-in per channel and runs at most weekly —
+            are billed, so sync is opt-in per channel and each post is read 1, 3,
+            7 and 14 days after it is published —
             ``refresh()`` will not produce X figures for a channel that has not
             opted in.
 
@@ -378,8 +381,9 @@ class AnalyticsResource:
         """The stored metrics snapshots for one post, per platform, oldest first.
 
         A snapshot is taken each time metrics sync, so this is the trend since
-        publish — about one point per 6-hour sync, weekly for opted-in X
-        channels, plus one whenever someone refreshes the Analytics page. At
+        publish — hourly in a post's first day, every 6 hours to day 3, every
+        12 hours to day 7, then daily; at 1, 3, 7 and 14 days for opted-in X
+        channels; plus one whenever someone refreshes the Analytics page. At
         most one snapshot per destination per hour is returned (the latest in
         that hour), so a series holds at most about 770 points. Snapshots
         older than the 30-day retention floor are excluded.

@@ -55,7 +55,8 @@ Channels. Accounts are connected and reconnected only there, never from here.
 ## X sync switches
 
 On X every read is billed, so both switches are off until turned on.
-`metricsSyncEnabled` turns on analytics (at most once every 7 days);
+`metricsSyncEnabled` turns on analytics (each post read 1, 3, 7 and 14 days
+after it is published);
 `inboxSyncEnabled` turns on direct messages and replies. On any other platform
 `update_channel` succeeds and changes nothing. It needs the owner, admin or
 approver role.

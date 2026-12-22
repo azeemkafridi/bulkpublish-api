@@ -2921,7 +2921,7 @@ server.registerTool(
 server.registerTool(
   "get_post_metrics_history",
   {
-    description: "How one published post's figures changed over time: the stored readings per destination, oldest first (at most one per hour, from the last 30 days). Figures are read about every 6 hours, at most weekly on X channels that turned metrics on. Each series carries metricsSupported and supportedMetrics; a figure not in supportedMetrics is a stored zero, not a measurement. Use get_post_metrics for the latest figures only.",
+    description: "How one published post's figures changed over time: the stored readings per destination, oldest first (at most one per hour, from the last 30 days). A post's figures are read every hour in its first day, then every 6 hours to day 3, every 12 hours to day 7 and daily to day 30; on X channels that turned metrics on, at 1, 3, 7 and 14 days. Each series carries metricsSupported and supportedMetrics; a figure not in supportedMetrics is a stored zero, not a measurement. Use get_post_metrics for the latest figures only.",
     inputSchema: {
       postId: z.number().describe("The post ID."),
     },

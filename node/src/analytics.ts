@@ -165,8 +165,10 @@ export class AnalyticsResource {
   /**
    * Get engagement data grouped by time period.
    *
-   * All figures come from the stored metrics snapshot, synced every 6 hours (or
-   * on demand via {@link refresh}) — not a live read of the platform.
+   * All figures come from the stored metrics snapshot — not a live read of the
+   * platform. A post is read every hour in its first day, then every 6 hours
+   * to day 3, every 12 hours to day 7 and daily to day 30 (or on demand via
+   * {@link refresh}, for the posts that are due).
    *
    * The response's `unmeasuredPlatforms` lists platforms in the window that
    * cannot report per-post metrics: Google Business and Telegram have no
@@ -193,7 +195,8 @@ export class AnalyticsResource {
    *
    * `metricsDisabledChannels` lists channels whose metrics sync is switched off,
    * so their posts contribute zeroes. X is the only such platform today: its
-   * reads are billed, so sync is opt-in per channel and runs at most weekly —
+   * reads are billed, so sync is opt-in per channel and each post is read 1, 3,
+   * 7 and 14 days after it is published —
    * {@link refresh} will not produce X figures for a channel that hasn't opted in.
    *
    * Filters (`channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`)
@@ -246,9 +249,11 @@ export class AnalyticsResource {
   /**
    * The metrics snapshots stored for one post, per platform, oldest first —
    * the series behind a "since publish" trend. A snapshot is taken each time
-   * metrics sync: about every 6 hours for most platforms, at most weekly for
-   * X channels that opted in, plus whenever someone refreshes the Analytics
-   * page. At most one snapshot per destination per hour is returned (the
+   * a post's metrics are read, which depends on its age: hourly in its first
+   * day, every 6 hours to day 3, every 12 hours to day 7, then daily to day 30.
+   * LinkedIn Pages follow the same schedule within LinkedIn's daily limit (new
+   * posts first); X channels that opted in are read at 1, 3, 7 and 14 days. A
+   * refresh from the Analytics page adds one as well. At most one snapshot per destination per hour is returned (the
    * latest in that hour), so a series holds at most about 770 points.
    * Snapshots older than the 30-day retention floor are excluded.
    *

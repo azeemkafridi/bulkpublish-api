@@ -47,8 +47,8 @@ Rules that keep the review honest:
 3. Read `supportedMetrics` before quoting any figure. A figure the network does
    not report is stored as 0; say "not reported", not "zero".
 4. A post published in the last day may simply not be measured yet. Figures
-   refresh about every 6 hours; X channels with metrics turned on refresh at
-   most weekly.
+   refresh every hour in a post's first day, then less often as it ages; on X
+   channels with metrics turned on, at 1, 3, 7 and 14 days after publishing.
 
 ## Recipe: what is working
 

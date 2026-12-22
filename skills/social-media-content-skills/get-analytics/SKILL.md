@@ -99,10 +99,14 @@ impressions do — it is always `0` for Bluesky and Mastodon.
 
 ### Two more reasons a figure can legitimately be 0
 
-- **Not synced yet.** Figures come from a snapshot refreshed every 6 hours, not a
-  live read. A just-published post appears immediately with zeros.
+- **Not synced yet.** Figures come from a stored snapshot, not a live read: a
+  post is read every hour in its first day, then every 6 hours to day 3, every
+  12 hours to day 7 and daily to day 30. A just-published post appears
+  immediately with zeros. LinkedIn Pages follow the same schedule within
+  LinkedIn's daily limit, so on a busy day their older posts update less often.
 - **Metrics sync switched off.** X reads are billed, so per-post sync is opt-in
-  per channel and runs at most weekly. The engagement response lists affected
+  per channel, and each post is then read 1, 3, 7 and 14 days after it is
+  published. The engagement response lists affected
   channels in `metricsDisabledChannels`; until the user enables it on the
   Channels page, every X figure stays 0 and refreshing cannot change that.
 

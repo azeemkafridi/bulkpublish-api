@@ -1291,11 +1291,14 @@ depending on the channel.
 
 ### Two other reasons a figure is legitimately 0
 
-- **The snapshot has not run.** All figures come from a stored snapshot refreshed
-  every 6 hours (or on demand via `POST /api/analytics/refresh`) — never a live
-  read. A just-published post appears immediately with zeros.
+- **The snapshot has not run.** All figures come from a stored snapshot — never a
+  live read. A post is read every hour in its first day, then every 6 hours to
+  day 3, every 12 hours to day 7 and daily to day 30 (or on demand via
+  `POST /api/analytics/refresh`). LinkedIn Pages follow the same schedule within
+  LinkedIn's daily limit: new posts are read first. A just-published post appears immediately with zeros.
 - **Metrics sync is switched off for the channel.** X bills every read, so its
-  per-post sync is **opt-in per channel** and runs at most once every 7 days.
+  per-post sync is **opt-in per channel**, and each post is then read 1, 3, 7
+  and 14 days after it is published.
   Until it is enabled, every X figure stays `0` and `POST /api/analytics/refresh`
   cannot change that. Affected channels are listed in `metricsDisabledChannels`.
 
