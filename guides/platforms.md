@@ -484,6 +484,13 @@ itself when the post publishes.
 | `photoCoverIndex` | integer | `photo_slideshow` only: which image is the cover, a whole number 0 to 34 counting from 0 in attachment order (default 0). An index past the last attached image falls back to the first. Ignored on video posts |
 | `autoAddMusic` | boolean | Photo posts published directly: lets TikTok add a recommended track (default `false`). Ignored with `sendToDrafts` |
 
+**Video quality.** There is no HD or quality option, because TikTok's posting
+API does not offer one (the "Upload HD" switch exists only in TikTok's app). The
+video file is passed to TikTok exactly as uploaded, without re-encoding, so
+quality depends on the source file and on TikTok's own processing. TikTok
+recommends MP4 with H.264, and accepts 23 to 60 fps and 360 to 4096 pixels on
+each side.
+
 **`sendToDrafts`.** TikTok notifies the creator in the app, where they add a
 sound, choose who can view the post and publish it themselves. With
 `sendToDrafts: true`, `privacyLevel` is not required, and `privacyLevel`,

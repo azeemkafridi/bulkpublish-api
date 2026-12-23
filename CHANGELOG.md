@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — TikTok video quality is documented
+
+Spec + guides (no package changes)
+
+- **TikTok:** the `platformSpecific` description and the platforms guide now say that there is no HD or quality option, because TikTok's posting API offers none, and that videos are passed to TikTok exactly as uploaded.
+
 ## 2026-12-22 — Figures are read by a post's age, on every network
 
 Node SDK **1.57.2** · Python **0.57.2** · MCP **1.68.2** · spec + Postman
