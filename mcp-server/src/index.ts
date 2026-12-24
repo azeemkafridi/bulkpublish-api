@@ -840,7 +840,7 @@ async function api<T = unknown>(
 // storage, or free space by removing unused media" becomes "Free space by
 // removing unused media". Saying which plan a feature is on stays: that tells
 // the user why the call failed, it does not sell anything.
-const OUR_UPGRADE = String.raw`Upgrade(?: to (?:Pro|Business|Lifetime|Free|resume|enable|unlock)\b| for\b|,)`;
+const OUR_UPGRADE = String.raw`Upgrade(?: to (?:Pro|Business|Agency|Lifetime|Free|resume|enable|unlock)\b| for\b|,)`;
 export function withoutUpsell(text: string): string {
   return text
     // "Upgrade, or turn off another feed, to resume it." -> "Turn off another feed to resume it."
@@ -2188,7 +2188,7 @@ server.registerTool(
         .nullable()
         .optional()
         .describe(
-          "Optional per-post override for link tracking (bulkpubli.sh). true forces links in this post to be shortened and their clicks counted, false forces them to publish as written, and null/omitted (the default) inherits the organization's Link Tracking setting. Shortening happens at publish time, per channel, so two accounts on the same platform get distinct codes; it is skipped for a channel when the rewrite would push the post past that platform's character limit (a short URL is 28 characters and can be longer than the link it replaces). Short links are part of the Pro and Business plans: on Free, links always publish as written and true has no effect."
+          "Optional per-post override for link tracking (bulkpubli.sh). true forces links in this post to be shortened and their clicks counted, false forces them to publish as written, and null/omitted (the default) inherits the organization's Link Tracking setting. Shortening happens at publish time, per channel, so two accounts on the same platform get distinct codes; it is skipped for a channel when the rewrite would push the post past that platform's character limit (a short URL is 28 characters and can be longer than the link it replaces). Short links are on every plan except Free: on Free, links always publish as written and true has no effect."
         ),
       platformThreadParts: z
         .record(
@@ -3264,7 +3264,7 @@ server.registerTool(
 server.registerTool(
   "share_post",
   {
-    description: "Create (or fetch) a post's read-only review link that anyone can open without signing in — for client approval outside the app. Returns { shareToken, url, created }. regenerate=true mints a new link and kills the old one. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "Create (or fetch) a post's read-only review link that anyone can open without signing in — for client approval outside the app. Returns { shareToken, url, created }. regenerate=true mints a new link and kills the old one. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: {
       postId: z.number().describe("The post ID."),
       regenerate: z.boolean().optional().describe("Mint a new token, invalidating the previous link."),
@@ -3279,7 +3279,7 @@ server.registerTool(
 server.registerTool(
   "unshare_post",
   {
-    description: "Revoke a post's review link so the URL stops working. Idempotent. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "Revoke a post's review link so the URL stops working. Idempotent. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: { postId: z.number().describe("The post ID.") },
   },
   async ({ postId }) => {
@@ -3295,7 +3295,7 @@ server.registerTool(
 server.registerTool(
   "list_review_links",
   {
-    description: "List the organization's client review links (batch review links), newest first, with how many posts each one covers. Paged: returns { reviewLinks, page, limit, total }, 50 per page by default (max 100); `total` counts every link, so request the next page while page × limit < total. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "List the organization's client review links (batch review links), newest first, with how many posts each one covers. Paged: returns { reviewLinks, page, limit, total }, 50 per page by default (max 100); `total` counts every link, so request the next page while page × limit < total. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: {
       page: z.number().optional().describe("Page number (default 1)."),
       limit: z.number().optional().describe("Links per page (default 50, max 100)."),
@@ -3314,7 +3314,7 @@ server.registerTool(
 server.registerTool(
   "create_review_link",
   {
-    description: "Create a read-only review link covering several posts at once — the multi-post counterpart of share_post. Anyone with the link can open it without signing in. Every postId must belong to the organization. Unlike share_post this is never regenerated in place: each call mints a new link and a new token, even for the same posts. Returns { reviewLink, url }. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "Create a read-only review link covering several posts at once — the multi-post counterpart of share_post. Anyone with the link can open it without signing in. Every postId must belong to the organization. Unlike share_post this is never regenerated in place: each call mints a new link and a new token, even for the same posts. Returns { reviewLink, url }. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: {
       postIds: z.array(z.number()).min(1).max(50).describe("Post IDs to cover, up to 50 per link."),
       name: z.string().max(150).optional().describe("Optional label shown only to your team (e.g. the client's name) — never shown on the public page."),
@@ -3331,7 +3331,7 @@ server.registerTool(
 server.registerTool(
   "delete_review_link",
   {
-    description: "Revoke a client review link. The posts it covered are untouched. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "Revoke a client review link. The posts it covered are untouched. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: { reviewLinkId: z.number().describe("The review link ID.") },
   },
   async ({ reviewLinkId }) => {
@@ -3352,7 +3352,7 @@ const CLIENT_CONNECT_PLATFORMS = [
 server.registerTool(
   "list_client_connect_links",
   {
-    description: "List the organization's client-connect links, newest first — one-time links a client can open, with no BulkPublish account, to connect their own platform account. Paged: returns { clientConnectLinks, page, limit, total }, 50 per page by default (max 100); `total` counts every link, so request the next page while page × limit < total. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "List the organization's client-connect links, newest first — one-time links a client can open, with no BulkPublish account, to connect their own platform account. Paged: returns { clientConnectLinks, page, limit, total }, 50 per page by default (max 100); `total` counts every link, so request the next page while page × limit < total. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: {
       page: z.number().optional().describe("Page number (default 1)."),
       limit: z.number().optional().describe("Links per page (default 50, max 100)."),
@@ -3371,7 +3371,7 @@ server.registerTool(
 server.registerTool(
   "create_client_connect_link",
   {
-    description: `Create a one-time link a client can open, with no BulkPublish account of their own, to connect one of their platform accounts into this organization. The client picks which platform when they open it — only these are supported (telegram asks for a bot token instead of a plain sign-in, and stays a manual connect by your own team): ${CLIENT_CONNECT_PLATFORMS.join(", ")}. For bluesky, the client enters their handle and approves access on Bluesky; they are never asked for a password. For facebook, the client signs in to Facebook and then picks which one of their Pages to connect. For mastodon, they first enter the address of the server their account is on. Expires in 7 days or the moment an account is connected through it, whichever comes first — creating again always makes a new link. Returns { clientConnectLink, url }. The url is shown only this once: it cannot be recovered later, so save it when you get it. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.`,
+    description: `Create a one-time link a client can open, with no BulkPublish account of their own, to connect one of their platform accounts into this organization. The client picks which platform when they open it — only these are supported (telegram asks for a bot token instead of a plain sign-in, and stays a manual connect by your own team): ${CLIENT_CONNECT_PLATFORMS.join(", ")}. For bluesky, the client enters their handle and approves access on Bluesky; they are never asked for a password. For facebook, the client signs in to Facebook and then picks which one of their Pages to connect. For mastodon, they first enter the address of the server their account is on. Expires in 7 days or the moment an account is connected through it, whichever comes first — creating again always makes a new link. Returns { clientConnectLink, url }. The url is shown only this once: it cannot be recovered later, so save it when you get it. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.`,
     inputSchema: {
       name: z.string().max(150).describe("Your own label for the client (e.g. \"Acme Corp\"). Never shown to the client — only applied to the resulting channel so you can tell whose account it is."),
     },
@@ -3385,7 +3385,7 @@ server.registerTool(
 server.registerTool(
   "delete_client_connect_link",
   {
-    description: "Revoke a client-connect link before it has been used. Idempotent; an account it already connected is untouched. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
+    description: "Revoke a client-connect link before it has been used. Idempotent; an account it already connected is untouched. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan.",
     inputSchema: { clientConnectLinkId: z.number().describe("The client-connect link ID.") },
   },
   async ({ clientConnectLinkId }) => {
@@ -4262,7 +4262,7 @@ server.registerTool(
 server.registerTool(
   "list_rss_feeds",
   {
-    description: "List RSS autopost feeds — RSS/Atom feeds, checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business), whose new items automatically become posts. Returns name, feedUrl, channelIds, mode, fieldMapping (how items are rendered into posts; null = default), enabled, lastCheckedAt, and lastError for each feed.",
+    description: "List RSS autopost feeds — RSS/Atom feeds, checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business and Agency), whose new items automatically become posts. Returns name, feedUrl, channelIds, mode, fieldMapping (how items are rendered into posts; null = default), enabled, lastCheckedAt, and lastError for each feed.",
     inputSchema: {},
   },
   async () => {
@@ -4329,7 +4329,7 @@ const rssFieldMappingSchema = z
 server.registerTool(
   "create_rss_feed",
   {
-    description: "Add an RSS autopost feed. The feed is checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business) and new items become posts on the chosen channels. The server validates that feedUrl is a reachable public RSS 2.0 or Atom feed. The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50); one more is refused with 403 QUOTA_EXCEEDED. mode 'publish' needs a paid plan or Lifetime (403 FEATURE_DISABLED on Free).",
+    description: "Add an RSS autopost feed. The feed is checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business and Agency) and new items become posts on the chosen channels. The server validates that feedUrl is a reachable public RSS 2.0 or Atom feed. The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50, Agency 125); one more is refused with 403 QUOTA_EXCEEDED. mode 'publish' needs a paid plan or Lifetime (403 FEATURE_DISABLED on Free).",
     inputSchema: {
       name: z.string().max(100).describe("Feed name (max 100 chars)."),
       feedUrl: z.string().describe("Public RSS 2.0 or Atom feed URL."),
@@ -5172,7 +5172,7 @@ if (!HIDE_BILLING_TOOLS) {
   // Plan and rollout refusals come back from the API as a coded 403; the text
   // the caller sees is the API's message plus its hint (formatResponse).
   const INBOX_AVAILABILITY =
-    " The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so.";
+    " The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so.";
   const COMMENTS_AVAILABILITY =
     " Comment replies are on every plan except Free; on Free, or before they are available to the account, the call is refused with a message saying so.";
   // moderate_comment is gated by the same plan entitlement as replies

@@ -19,6 +19,7 @@ Your daily quota depends on your plan:
 | Lifetime | 1,000 |
 | Pro | 5,000 |
 | Business | 50,000 |
+| Agency | 125,000 |
 
 The daily quota resets at midnight UTC.
 

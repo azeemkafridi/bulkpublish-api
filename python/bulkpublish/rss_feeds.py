@@ -2,7 +2,7 @@
 RSS Autopost resource for the BulkPublish SDK.
 
 RSS/Atom feeds are checked on a schedule set by the plan (every 60 minutes on
-Free and Lifetime, 30 on Pro, 15 on Business); new items automatically become
+Free and Lifetime, 30 on Pro, 15 on Business and Agency); new items automatically become
 posts on the chosen channels. The number of feeds is capped by plan (Free 1,
 Lifetime 3, Pro 10, Business 50).
 """

@@ -50,7 +50,7 @@ linkTrackingOverride (boolean|null) — default null; per-post override for
                                     bulkpubli.sh link tracking. true shortens the
                                     post's links and counts clicks, false posts
                                     them as written, null inherits the org setting.
-                                    Pro and Business only: on Free, links always
+                                    every plan except Free: on Free, links always
                                     publish as written
 ```
 

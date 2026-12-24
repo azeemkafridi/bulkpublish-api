@@ -14,9 +14,12 @@ export const STALE = [
   [/(YouTube|TikTok)\W{1,6}(&|and)\W{1,6}(YouTube|TikTok)\W{1,4}(both\s+)?(REQUIRE|need)\w*\s+(a\s+)?video/i, "TikTok also takes 1-35 images as a photo_slideshow"],
   [/TikTok\s+(ONLY accepts video|requires? (a )?video( file)?\s*(only|—|\.))/i, "TikTok also takes 1-35 images as a photo_slideshow"],
   [/suggestedTime/, "get_queue_slot returns scheduledAt and dayLabel"],
-  [/\b20 feeds\b|up to 20 per workspace|feeds per org\b/i, "RSS feeds are capped by plan (1, 3, 10, 50)"],
+  [/\b20 feeds\b|up to 20 per workspace|feeds per org\b/i, "RSS feeds are capped by plan (1, 3, 10, 50, 125)"],
   [/polled every 15 minutes|feed is checked every 15 minutes/i, "RSS feeds are checked every 60, 60, 30 or 15 minutes by plan"],
   [/cannot approve or reject from here/i, "approve_post and reject_post are served"],
+  [/\bPro and Business (only|plans?)\b/, "Agency has everything Business has: say Pro, Business and Agency"],
+  [/Settings\s*(>|→|then)\s*Developer/i, "API keys are made on the API page (app.bulkpublish.com/developer)"],
+  [/\| Channels \| 3 \| 30 \| 75 \|/, "Business has 50 channels in any mix (lib/quotas/plans.ts)"],
   [/only (`?draft`?) (and|or) `?failed`? posts can be deleted|delete_post`? takes only/i, "delete_post takes any post that is not publishing right now"],
 ];
 

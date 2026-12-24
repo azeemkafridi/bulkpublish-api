@@ -78,7 +78,7 @@ export class BulkPublish {
   readonly platforms: PlatformsResource;
   readonly organizations: OrganizationsResource;
   readonly notifications: NotificationsResource;
-  /** Direct messages, reviews and comment threads (Pro and Business plans). */
+  /** Direct messages, reviews and comment threads (Pro, Business and Agency plans). */
   readonly inbox: InboxResource;
   /** The partner API: customer workspaces and your own network apps. Always acts on your partner workspace. */
   readonly partner: PartnerResource;

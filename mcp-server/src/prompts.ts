@@ -526,7 +526,7 @@ const PROMPTS: PromptDef[] = [
     text: (a) =>
       "Create a post with link tracking." +
       given("Post", a.topic) +
-      "\nSet linkTrackingOverride on create_post: true shortens the links and counts clicks, false publishes them as written, omitted follows the workspace setting. Shortening happens at publish time per channel and is skipped where it would push a post past the platform's limit (a short link is 28 characters). Short links are on the Pro and Business plans; on Free links always publish as written. " +
+      "\nSet linkTrackingOverride on create_post: true shortens the links and counts clicks, false publishes them as written, omitted follows the workspace setting. Shortening happens at publish time per channel and is skipped where it would push a post past the platform's limit (a short link is 28 characters). Short links are on every plan except Free; on Free links always publish as written. " +
       "Call list_channels, confirm the post with me, then create it. Clicks show up as `linkClicks` in get_post_metrics after it publishes.",
   },
   {
@@ -920,7 +920,7 @@ const PROMPTS: PromptDef[] = [
       "3. Sort into: needs a reply now, can wait, no action needed, spam. For direct messages check `canReply` and `replyNotice`: Facebook Messenger and Instagram only accept a reply within 24 hours of the person's last message.\n" +
       "4. Propose actions and, on my OK, apply them with update_conversation: mark read, archive, snooze (up to 90 days), or assign to a teammate (who is notified).\n" +
       (ctx.has("reply_to_conversation") ? "5. Draft replies for the urgent ones and send only those I approve, with reply_to_conversation.\n" : "") +
-      "The Inbox is part of the Pro and Business plans; if the call is refused, say so.",
+      "The Inbox is part of the Pro, Business and Agency plans; if the call is refused, say so.",
   },
   {
     name: "reply_to_messages",
@@ -1167,10 +1167,10 @@ const PROMPTS: PromptDef[] = [
     text: (a) =>
       "Set up RSS auto-posting." +
       given("Feed", a.feedUrl) +
-      "\nCall list_rss_feeds and list_channels. The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50; one more is refused with QUOTA_EXCEEDED). Explain the choices, then create_rss_feed with name, feedUrl, channelIds and:\n" +
+      "\nCall list_rss_feeds and list_channels. The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50, Agency 125; one more is refused with QUOTA_EXCEEDED). Explain the choices, then create_rss_feed with name, feedUrl, channelIds and:\n" +
       "- mode 'draft' (new items wait for review; the default) or 'publish' (posted automatically; requireApproval true holds each for a teammate). 'publish' is not available on Free (FEATURE_DISABLED).\n" +
       "- fieldMapping: template (default '{title}\\n\\n{link}'; tokens {title} {link} {description} {content} {author} {categories} {feedName}), mediaField (none, image, video, auto), articleImage (when_needed, always, never) to borrow the article's picture for image-only platforms, stripHtml, truncate (smart, hard, skip), hashtags, and channelOverrides per account.\n" +
-      "The feed is checked every 60 minutes on Free and Lifetime, 30 on Pro and 15 on Business; the server refuses a URL that is not a reachable public feed. Video-only platforms (TikTok, YouTube) are skipped for items with no video. Confirm the setup with me before creating it.",
+      "The feed is checked every 60 minutes on Free and Lifetime, 30 on Pro and 15 on Business and Agency; the server refuses a URL that is not a reachable public feed. Video-only platforms (TikTok, YouTube) are skipped for items with no video. Confirm the setup with me before creating it.",
   },
   {
     name: "rss_feed_troubleshoot",
@@ -1194,7 +1194,7 @@ const PROMPTS: PromptDef[] = [
       "Make a client review link." +
       given("Posts", a.which) +
       "\nFind the posts with list_posts (scheduledFrom / scheduledTo, search, labelIds). For one post use share_post (it returns the same link each time unless regenerate true, which kills the old one). For several, create_review_link with up to 50 postIds and an internal `name` the client never sees; each call makes a new link. " +
-      "Give me the URL to send; nothing is sent by BulkPublish. Review links are on the Pro and Business plans.",
+      "Give me the URL to send; nothing is sent by BulkPublish. Review links are on the Pro, Business and Agency plans.",
   },
   {
     name: "revoke_review_links",
@@ -1217,7 +1217,7 @@ const PROMPTS: PromptDef[] = [
       "\nCall list_client_connect_links to see existing links for this client. Then create_client_connect_link with the client's name as your own label. " +
       "Tell me: the link works once and expires in 7 days; the client chooses the platform (Bluesky, Facebook, Instagram, X, TikTok, YouTube, Threads, Pinterest, Google Business, LinkedIn, Mastodon, Discord, Tumblr or Snapchat; a Telegram account has to be connected by your own team); the URL is shown only this once, so save it now." +
       (ctx.has("delete_client_connect_link") ? " An unused link can be revoked with delete_client_connect_link." : "") +
-      " Client links are on the Pro and Business plans.",
+      " Client links are on the Pro, Business and Agency plans.",
   },
   {
     name: "client_onboarding",
@@ -1232,7 +1232,7 @@ const PROMPTS: PromptDef[] = [
       "2. create_label for the client, so their posts can be filtered and reported on.\n" +
       "3. Once their accounts appear in list_channels, create_channel_set with them.\n" +
       "4. Draft three to five intro posts with create_post (as drafts, with the label) for the client to review.\n" +
-      "Confirm each step before taking it. These features are on the Pro and Business plans.",
+      "Confirm each step before taking it. These features are on the Pro, Business and Agency plans.",
   },
 ];
 

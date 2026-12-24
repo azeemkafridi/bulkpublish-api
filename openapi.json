@@ -2045,7 +2045,7 @@
     },
     {
       "name": "OAuth",
-      "description": "Beta: let your users connect their own BulkPublish account instead of pasting an API key. Register an app under Settings > API to get a client ID."
+      "description": "Beta: let your users connect their own BulkPublish account instead of pasting an API key. Register an app on the API page (app.bulkpublish.com/developer) to get a client ID."
     },
     {
       "name": "Inbox",
@@ -2057,11 +2057,11 @@
     },
     {
       "name": "Partners",
-      "description": "For products that publish for their own customers. A partner workspace creates one customer workspace per customer, lets each customer connect their accounts through a client connect link (with `returnUrl` to come back to your app), and acts in it by sending the `BulkPublish-Workspace` header with its own API key on any other endpoint. Join from the app: API page, Partner program. Partners are charged per customer workspace that has a connected account during the billing period. Every endpoint in this group acts on your partner workspace itself, so it refuses the `BulkPublish-Workspace` header (400 `PARTNER_ROUTE_IN_CHILD`), and answers 403 `NOT_A_PARTNER` for a workspace that is not a partner. API keys only."
+      "description": "Not open yet: the partner program has not launched, and these endpoints do not work today. For products that publish for their own customers. A partner workspace creates one customer workspace per customer, lets each customer connect their accounts through a client connect link (with `returnUrl` to come back to your app), and acts in it by sending the `BulkPublish-Workspace` header with its own API key on any other endpoint. Join from the app: API page, Partner program. Partners are charged per customer workspace that has a connected account during the billing period. Every endpoint in this group acts on your partner workspace itself, so it refuses the `BulkPublish-Workspace` header (400 `PARTNER_ROUTE_IN_CHILD`), and answers 403 `NOT_A_PARTNER` for a workspace that is not a partner. API keys only."
     },
     {
       "name": "Webhooks",
-      "description": "Signed calls to your own URL when a post finishes or an account connects or loses access. Available to partner workspaces and their customer workspaces; other workspaces get 403 `FEATURE_DISABLED` for now. Each delivery is a POST with a JSON `WebhookEvent` body and the headers `BulkPublish-Event` (the type), `BulkPublish-Delivery` (the delivery id) and `BulkPublish-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of `<t>.<raw body>` keyed with the endpoint's secret. Reject a signature that does not match or a `t` more than five minutes old. Answer with any 2xx within 10 seconds; anything else is retried 8 times over about four hours, and after 20 failed deliveries in a row we stop sending until you turn the endpoint back on. Events and deliveries are kept for 30 days. API keys only."
+      "description": "Not open yet: the partner program has not launched, and these endpoints do not work today. Signed calls to your own URL when a post finishes or an account connects or loses access. Available to partner workspaces and their customer workspaces; other workspaces get 403 `FEATURE_DISABLED` for now. Each delivery is a POST with a JSON `WebhookEvent` body and the headers `BulkPublish-Event` (the type), `BulkPublish-Delivery` (the delivery id) and `BulkPublish-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of `<t>.<raw body>` keyed with the endpoint's secret. Reject a signature that does not match or a `t` more than five minutes old. Answer with any 2xx within 10 seconds; anything else is retried 8 times over about four hours, and after 20 failed deliveries in a row we stop sending until you turn the endpoint back on. Events and deliveries are kept for 30 days. API keys only."
     }
   ],
   "paths": {
@@ -9966,7 +9966,7 @@
             "description": "Invalid input"
           }
         },
-        "description": "Create an RSS/Atom feed. Plan-gated: max feeds per org (Free 1, Lifetime 3, Pro 10, Business 50) and auto-publish mode (`mode: \"publish\"`) is paid-only \u2014 Free is draft-only and a `publish` request returns 403; Lifetime and above may auto-publish. Over the feed limit returns 403. Feed poll cadence is also per-plan (Free 60 min, Lifetime 60 min, Pro 30 min, Business 15 min). Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "description": "Create an RSS/Atom feed. Plan-gated: max feeds per org (Free 1, Lifetime 3, Pro 10, Business 50, Agency 125) and auto-publish mode (`mode: \"publish\"`) is paid-only \u2014 Free is draft-only and a `publish` request returns 403; Lifetime and above may auto-publish. Over the feed limit returns 403. Feed poll cadence is also per-plan (Free 60 min, Lifetime 60 min, Pro 30 min, Business 15 min). Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
         "operationId": "createRssFeed",
         "security": [
           {

@@ -86,11 +86,13 @@ import type { Post, Channel, CreatePostParams } from 'bulkpublish';
 | `bp.rssFeeds` | `list`, `create`, `update`, `delete` — RSS/Atom autopost feeds (new items become posts; optional `fieldMapping` controls caption template, media, truncation, per-channel overrides) |
 | `bp.organizations` | `list`, `create` — the organizations this key's user belongs to, and the role held in each. API key only: not reachable with an OAuth token |
 | `bp.notifications` | `list`, `markRead`, `delete`, `preferences`, `updatePreferences` — publish failures, expiring connections. API key only |
-| `bp.inbox` | `listConversations`, `updateConversation`, `listMessages`, `sendMessage`, `addNote`, `setLabels`, `listSavedReplies`, `createSavedReply`, `updateSavedReply`, `deleteSavedReply` — direct messages, reviews, comment threads and mentions, with team notes, labels and saved replies (Pro and Business plans). See the [Inbox guide](../guides/inbox.md) |
+| `bp.inbox` | `listConversations`, `updateConversation`, `listMessages`, `sendMessage`, `addNote`, `setLabels`, `listSavedReplies`, `createSavedReply`, `updateSavedReply`, `deleteSavedReply` — direct messages, reviews, comment threads and mentions, with team notes, labels and saved replies (Pro, Business and Agency plans). See the [Inbox guide](../guides/inbox.md) |
 | `bp.partner` | `get`, `update`; `workspaces.list`, `workspaces.create`, `workspaces.get`, `workspaces.update`, `workspaces.delete`; `appCredentials.list`, `appCredentials.put`, `appCredentials.delete` — partners only. See the [Partners guide](../guides/partners.md) |
 | `bp.webhooks` | `list`, `create`, `get`, `update`, `delete`, `deliveries`, `test`, `redeliver` — signed calls to your URL when a post finishes or an account connects or loses access (partner and customer workspaces) |
 
 ## Partners
+
+**Not open yet.** The partner program has not launched: joining, the `/api/partner` and `/api/webhook-endpoints` routes, `returnUrl` and the `BulkPublish-Workspace` header do not work today. This describes how they will work, so you can plan for them.
 
 A partner's key acts in one of its customer workspaces when the client is scoped to it. The `BulkPublish-Workspace` header is sent on every call except `bp.partner.*`, which always acts on your partner workspace.
 

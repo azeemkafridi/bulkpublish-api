@@ -1,5 +1,7 @@
 # Partners
 
+> **Not open yet.** The partner program has not launched: joining, the `/api/partner` and `/api/webhook-endpoints` routes, `returnUrl` and the `BulkPublish-Workspace` header do not work today. This describes how they will work, so you can plan for them.
+
 The partner API is for products that publish to social networks for their own customers: a website builder, a booking system, a CRM, an agency tool. You keep one BulkPublish account. Each of your customers gets a workspace of their own inside it, connects their own social accounts there, and you publish for them with your own API key.
 
 In short:

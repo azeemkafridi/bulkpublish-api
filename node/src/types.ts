@@ -1042,7 +1042,7 @@ export interface CreatePostParams {
    * rewrite would push the post past that platform's character limit — a short
    * URL is 28 characters and can be longer than the link it replaces.
    *
-   * Short links are part of the Pro and Business plans: on Free, links always
+   * Short links are on every plan except Free: on Free, links always
    * publish as written and `true` has no effect.
    */
   linkTrackingOverride?: boolean | null;
@@ -1152,7 +1152,7 @@ export interface UpdatePostParams {
    * publish as written, and `null` clears the override so the post inherits the
    * organization's Link Tracking setting again.
    *
-   * Short links are part of the Pro and Business plans: on Free, links always
+   * Short links are on every plan except Free: on Free, links always
    * publish as written and `true` has no effect.
    */
   linkTrackingOverride?: boolean | null;
@@ -2296,7 +2296,7 @@ export interface RssFieldMapping {
   channelOverrides?: Record<string, RssMappingChannelOverride>;
 }
 
-/** An RSS/Atom feed, checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business); new items become posts. */
+/** An RSS/Atom feed, checked on a schedule set by the plan (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business and Agency); new items become posts. */
 export interface RssFeed {
   id: number;
   userId: string;

@@ -11,7 +11,7 @@ There are two parts:
 
 | | Plans | Before it is available to your account |
 |---|---|---|
-| Inbox (`/api/inbox/...`) | Pro and Business | `403` with `code: "FEATURE_DISABLED"`, `feature: "inbox"` |
+| Inbox (`/api/inbox/...`) | Pro, Business and Agency | `403` with `code: "FEATURE_DISABLED"`, `feature: "inbox"` |
 | Comment replies and moderation (`/api/posts/{id}/comments/...`) | Every plan except Free | `403` with `code: "FEATURE_DISABLED"`, `feature: "comments_inbox"` |
 | Reading a post's comments (`GET /api/posts/{id}/engagement`) | Every plan | Always available |
 

@@ -2052,7 +2052,7 @@
             "type": "boolean"
           },
           "linkTrackingOverride": {
-            "description": "Optional per-post override for link tracking (bulkpubli.sh). true forces links in this post to be shortened and their clicks counted, false forces them to publish as written, and null/omitted (the default) inherits the organization's Link Tracking setting. Shortening happens at publish time, per channel, so two accounts on the same platform get distinct codes; it is skipped for a channel when the rewrite would push the post past that platform's character limit (a short URL is 28 characters and can be longer than the link it replaces). Short links are part of the Pro and Business plans: on Free, links always publish as written and true has no effect.",
+            "description": "Optional per-post override for link tracking (bulkpubli.sh). true forces links in this post to be shortened and their clicks counted, false forces them to publish as written, and null/omitted (the default) inherits the organization's Link Tracking setting. Shortening happens at publish time, per channel, so two accounts on the same platform get distinct codes; it is skipped for a channel when the rewrite would push the post past that platform's character limit (a short URL is 28 characters and can be longer than the link it replaces). Short links are on every plan except Free: on Free, links always publish as written and true has no effect.",
             "anyOf": [
               {
                 "type": "boolean"
@@ -8807,7 +8807,7 @@
     {
       "name": "get_post_metrics_history",
       "title": "Get post metrics history",
-      "description": "How one published post's figures changed over time: the stored readings per destination, oldest first (at most one per hour, from the last 30 days). Figures are read about every 6 hours, at most weekly on X channels that turned metrics on. Each series carries metricsSupported and supportedMetrics; a figure not in supportedMetrics is a stored zero, not a measurement. Use get_post_metrics for the latest figures only. Use this when the user asks how one post's figures grew over time since it was published.",
+      "description": "How one published post's figures changed over time: the stored readings per destination, oldest first (at most one per hour, from the last 30 days). A post's figures are read every hour in its first day, then every 6 hours to day 3, every 12 hours to day 7 and daily to day 30; on X channels that turned metrics on, at 1, 3, 7 and 14 days. Each series carries metricsSupported and supportedMetrics; a figure not in supportedMetrics is a stored zero, not a measurement. Use get_post_metrics for the latest figures only. Use this when the user asks how one post's figures grew over time since it was published.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9727,7 +9727,7 @@
     {
       "name": "share_post",
       "title": "Create post review link",
-      "description": "Create (or fetch) a post's read-only review link that anyone can open without signing in — for client approval outside the app. Returns { shareToken, url, created }. regenerate=true mints a new link and kills the old one. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan. Use this when the user wants a link a client or colleague can open to review a post without an account.",
+      "description": "Create (or fetch) a post's read-only review link that anyone can open without signing in — for client approval outside the app. Returns { shareToken, url, created }. regenerate=true mints a new link and kills the old one. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan. Use this when the user wants a link a client or colleague can open to review a post without an account.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9798,7 +9798,7 @@
     {
       "name": "unshare_post",
       "title": "Revoke post review link",
-      "description": "Revoke a post's review link so the URL stops working. Idempotent. Pro and Business only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan. Use this when the user wants to stop a shared review link from working.",
+      "description": "Revoke a post's review link so the URL stops working. Idempotent. Pro, Business and Agency only: on the single-seat Free and Lifetime plans this answers 403 FEATURE_DISABLED naming the plan. Use this when the user wants to stop a shared review link from working.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -16416,7 +16416,7 @@
     {
       "name": "list_conversations",
       "title": "List Inbox conversations",
-      "description": "List Inbox conversations: direct messages, reviews, comment threads and mentions across the connected channels, newest activity first. Each conversation has its platform, kind (dm, review, comment or mention), the other person, its labels, unread count, a preview of the last message, and canReply with replyNotice saying why a reply cannot be sent now. Mentions appear only from networks that deliver them on the workspace's plan. Search also matches the team's internal notes. Results are paged: pass nextCursor back as cursor for the next page. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user asks about their direct messages, reviews or comment threads, or what is waiting for a reply.",
+      "description": "List Inbox conversations: direct messages, reviews, comment threads and mentions across the connected channels, newest activity first. Each conversation has its platform, kind (dm, review, comment or mention), the other person, its labels, unread count, a preview of the last message, and canReply with replyNotice saying why a reply cannot be sent now. Mentions appear only from networks that deliver them on the workspace's plan. Search also matches the team's internal notes. Results are paged: pass nextCursor back as cursor for the next page. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user asks about their direct messages, reviews or comment threads, or what is waiting for a reply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -16925,7 +16925,7 @@
     {
       "name": "get_conversation",
       "title": "Get Inbox conversation",
-      "description": "Get the messages of one Inbox conversation: the newest 500, oldest first, each with its direction (in from the other person, out sent by the workspace, note an internal note for the team that was never sent), text, attachments, time and author. Reading does not mark the conversation read. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to read one Inbox conversation in full.",
+      "description": "Get the messages of one Inbox conversation: the newest 500, oldest first, each with its direction (in from the other person, out sent by the workspace, note an internal note for the team that was never sent), text, attachments, time and author. Reading does not mark the conversation read. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to read one Inbox conversation in full.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17131,7 +17131,7 @@
     {
       "name": "reply_to_conversation",
       "title": "Reply in Inbox conversation",
-      "description": "Send a reply in an Inbox conversation. The message goes to the person on the platform right away, from the channel the conversation belongs to, and it cannot be unsent. In a mention, the reply answers the post that mentioned the account. Send text (up to 4,000 characters), up to 4 media library files, or both; reviews, comment threads and mentions take text only. A platform with a shorter limit of its own refuses a longer reply before sending, with a message naming the limit (Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000). To leave a note for the team instead, use add_conversation_note. Facebook Messenger and Instagram accept a reply only within 24 hours of the person's last message; after that the call is refused. If the channel's connection has stopped working, the call is refused and the channel needs reconnecting from the Channels page. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to answer a direct message, review or comment thread in their Inbox.",
+      "description": "Send a reply in an Inbox conversation. The message goes to the person on the platform right away, from the channel the conversation belongs to, and it cannot be unsent. In a mention, the reply answers the post that mentioned the account. Send text (up to 4,000 characters), up to 4 media library files, or both; reviews, comment threads and mentions take text only. A platform with a shorter limit of its own refuses a longer reply before sending, with a message naming the limit (Facebook Messenger 2,000 characters, Instagram messages 1,000, Instagram comments 2,200, Threads 500, Bluesky replies 300 and messages 1,000, TikTok 150, LinkedIn 1,250, Discord 2,000). To leave a note for the team instead, use add_conversation_note. Facebook Messenger and Instagram accept a reply only within 24 hours of the person's last message; after that the call is refused. If the channel's connection has stopped working, the call is refused and the channel needs reconnecting from the Channels page. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to answer a direct message, review or comment thread in their Inbox.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17204,7 +17204,7 @@
     {
       "name": "update_conversation",
       "title": "Update Inbox conversation",
-      "description": "Change how the workspace handles one Inbox conversation: mark it read or unread, archive or reopen it, snooze it until a time (at most 90 days out), or assign it to a teammate, who is notified. Nothing is sent to the other person and nothing changes on the platform. Send at least one field. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to mark a conversation read or unread, archive or reopen it, snooze it, or assign it to a teammate.",
+      "description": "Change how the workspace handles one Inbox conversation: mark it read or unread, archive or reopen it, snooze it until a time (at most 90 days out), or assign it to a teammate, who is notified. Nothing is sent to the other person and nothing changes on the platform. Send at least one field. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to mark a conversation read or unread, archive or reopen it, snooze it, or assign it to a teammate.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17283,7 +17283,7 @@
     {
       "name": "add_conversation_note",
       "title": "Add Inbox note",
-      "description": "Leave an internal note on an Inbox conversation for the team. It is never sent to the other person and nothing changes on the platform; it shows up in get_conversation as a note. The note is written as the person the connection belongs to. To mention a teammate, write @[Display Name](user:USER_ID): they are notified (at most 10 per note), and the teammate the conversation is assigned to is told about every note. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to leave a note on an Inbox conversation for their team, or tell a teammate about it, without answering the person.",
+      "description": "Leave an internal note on an Inbox conversation for the team. It is never sent to the other person and nothing changes on the platform; it shows up in get_conversation as a note. The note is written as the person the connection belongs to. To mention a teammate, write @[Display Name](user:USER_ID): they are notified (at most 10 per note), and the teammate the conversation is assigned to is told about every note. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to leave a note on an Inbox conversation for their team, or tell a teammate about it, without answering the person.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17454,7 +17454,7 @@
     {
       "name": "set_conversation_labels",
       "title": "Set Inbox conversation labels",
-      "description": "Replace an Inbox conversation's labels with exactly the ids given; an empty list removes them all (at most 20). Every id must be an Inbox label (list_labels with type inbox, or create_label with type inbox); if any is not, nothing changes and the call is refused. Nothing is sent to the other person. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to tag, re-tag or untag an Inbox conversation.",
+      "description": "Replace an Inbox conversation's labels with exactly the ids given; an empty list removes them all (at most 20). Every id must be an Inbox label (list_labels with type inbox, or create_label with type inbox); if any is not, nothing changes and the call is refused. Nothing is sent to the other person. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to tag, re-tag or untag an Inbox conversation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17529,7 +17529,7 @@
     {
       "name": "list_saved_replies",
       "title": "List saved replies",
-      "description": "List the workspace's saved replies (reusable answers for the Inbox), sorted by name, and the placeholders they may contain, such as {{first_name}}. Placeholders are returned as written: fill them in from the conversation before sending the text with reply_to_conversation. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants their saved Inbox replies, or you are answering a common question their team already has a saved reply for.",
+      "description": "List the workspace's saved replies (reusable answers for the Inbox), sorted by name, and the placeholders they may contain, such as {{first_name}}. Placeholders are returned as written: fill them in from the conversation before sending the text with reply_to_conversation. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants their saved Inbox replies, or you are answering a common question their team already has a saved reply for.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -17673,7 +17673,7 @@
     {
       "name": "create_saved_reply",
       "title": "Create saved reply",
-      "description": "Save a reply for the whole team to reuse in the Inbox. Names are unique in the workspace, and a workspace holds at most 200. The text may contain the placeholders list_saved_replies lists, e.g. Hi {{first_name}}. Nothing is sent to anyone. The Inbox is part of the Pro and Business plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to save an answer for the team to reuse in the Inbox.",
+      "description": "Save a reply for the whole team to reuse in the Inbox. Names are unique in the workspace, and a workspace holds at most 200. The text may contain the placeholders list_saved_replies lists, e.g. Hi {{first_name}}. Nothing is sent to anyone. The Inbox is part of the Pro, Business and Agency plans; on other plans, or before it is available to the account, the call is refused with a message saying so. Use this when the user wants to save an answer for the team to reuse in the Inbox.",
       "inputSchema": {
         "type": "object",
         "properties": {

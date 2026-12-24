@@ -105,7 +105,7 @@ role on the workspace. A comment hidden on Threads or Facebook comes back with
 Explain it in plain words and say what the user can do. Do not repeat error
 codes or technical wording back to them.
 
-- **Plan.** The Inbox is part of the Pro and Business plans; replying to or
+- **Plan.** The Inbox is part of the Pro, Business and Agency plans; replying to or
   moderating comments on a post is on every plan except Free. When a call is
   refused for the plan, say so and name the plans that include it. Reading a post's
   comments works on every plan.

@@ -87,7 +87,7 @@ Create a free account at [app.bulkpublish.com](https://app.bulkpublish.com/regis
 
 ### 2. Get your API key
 
-Go to **Settings > Developer** in the dashboard and create an API key. Keys start with `bp_` and are shown only once — save it securely.
+Open the **API** page ([app.bulkpublish.com/developer](https://app.bulkpublish.com/developer)) in the dashboard and create an API key. Keys start with `bp_` and are shown only once — save it securely.
 
 ### 3. Connect platforms
 
@@ -279,8 +279,8 @@ More examples in [`examples/`](examples/) — including [Python automation scrip
 - **Approvals** — Hold a post for review before it publishes; a pending or rejected post never goes out
 - **Best times** — The weekdays and hours that get your account the most engagement, from your own posts
 - **Client connect links** — A one-time link a client opens to connect their own account, no BulkPublish account needed
-- **Partner API** — Products that publish for their own customers create one workspace per customer, act in it with the `BulkPublish-Workspace` header, and can use their own Meta and Google apps — see the [Partners guide](guides/partners.md)
-- **Webhooks** — Signed calls to your own URL when a post finishes or an account connects or loses access (partner and customer workspaces) — see [Webhooks](guides/partners.md#5-webhooks)
+- **Partner API** (not open yet) — Products that publish for their own customers create one workspace per customer, act in it with the `BulkPublish-Workspace` header, and can use their own Meta and Google apps — see the [Partners guide](guides/partners.md)
+- **Webhooks** (not open yet) — Signed calls to your own URL when a post finishes or an account connects or loses access (partner and customer workspaces) — see [Webhooks](guides/partners.md#5-webhooks)
 - **Read-only API keys** — Keys for reports, dashboards and agents that should only look — see [Authentication](guides/authentication.md#access-levels)
 - **OAuth 2.1** — Sign-in for apps and MCP clients, so a user authorizes access without pasting a key into every tool
 - **Bulk operations** — Delete or retry multiple posts in a single request
@@ -350,10 +350,10 @@ Authorization: Bearer bp_your_key_here
 | `GET` | `/api/posts/:id/engagement` | Comments and reactions on a published post, per channel |
 | `POST` | `/api/posts/:id/comments/reply` | Reply to a comment on a published post |
 | `POST` | `/api/posts/:id/comments/moderate` | Like, unlike, hide, unhide or delete a comment |
-| `GET`/`PATCH` | `/api/partner` | Partners: your partnership and the return origins for client connect links |
-| `GET`/`POST` | `/api/partner/workspaces` | Partners: list or create customer workspaces (get/update/delete via `/api/partner/workspaces/:id`) |
-| `GET`/`PUT`/`DELETE` | `/api/partner/app-credentials[/:provider]` | Partners: your own Meta and Google apps |
-| `GET`/`POST` | `/api/webhook-endpoints` | Webhook endpoints (get/update/delete via `/api/webhook-endpoints/:id`; `/deliveries`, `/test`, `/deliveries/:deliveryId/redeliver`) |
+| `GET`/`PATCH` | `/api/partner` | Not open yet. Partners: your partnership and the return origins for client connect links |
+| `GET`/`POST` | `/api/partner/workspaces` | Not open yet. Partners: list or create customer workspaces (get/update/delete via `/api/partner/workspaces/:id`) |
+| `GET`/`PUT`/`DELETE` | `/api/partner/app-credentials[/:provider]` | Not open yet. Partners: your own Meta and Google apps |
+| `GET`/`POST` | `/api/webhook-endpoints` | Not open yet. Webhook endpoints (get/update/delete via `/api/webhook-endpoints/:id`; `/deliveries`, `/test`, `/deliveries/:deliveryId/redeliver`) |
 
 See the [OpenAPI spec](openapi.json) for the complete endpoint list.
 
@@ -414,13 +414,13 @@ curl https://app.bulkpublish.com/api/channels \
 
 ## Rate Limits
 
-| Limit | Free | Pro | Business |
-|-------|------|-----|----------|
-| Writes/min | 60 | 60 | 60 |
-| Reads/min | 300 | 300 | 300 |
-| Daily API requests | 10 | 5,000 | 50,000 |
-| API keys | 1 | 5 | 10 |
-| Recurring schedules | — | 10 | Unlimited |
+| Limit | Free | Pro | Business | Agency |
+|-------|------|-----|----------|--------|
+| Writes/min | 60 | 60 | 60 | 60 |
+| Reads/min | 300 | 300 | 300 | 300 |
+| Daily API requests | 10 | 5,000 | 50,000 | 125,000 |
+| API keys | 1 | 5 | 10 | 25 |
+| Recurring schedules | — | 10 | Unlimited | Unlimited |
 
 The Lifetime plan allows 1,000 API requests a day, 2 API keys and 3 recurring schedules.
 
@@ -434,7 +434,7 @@ See the [rate limits guide](guides/rate-limits.md) for headers, backoff strategi
 - [Platform Options](guides/platforms.md) — Per-platform configuration and quirks
 - [Rate Limits](guides/rate-limits.md) — Burst limits, daily quotas, best practices
 - [Inbox and Comments](guides/inbox.md) — Read and answer direct messages, reviews and comments
-- [Partners](guides/partners.md) — Customer workspaces, client connect links with `returnUrl`, the `BulkPublish-Workspace` header, signed webhooks, your own Meta and Google apps
+- [Partners](guides/partners.md) (not open yet) — Customer workspaces, client connect links with `returnUrl`, the `BulkPublish-Workspace` header, signed webhooks, your own Meta and Google apps
 
 ## Integrations
 
@@ -450,7 +450,7 @@ You can build Zaps with BulkPublish from supported AI tools such as ChatGPT and 
 
 > When a new row is added to my "Content" Google Sheet, schedule it as a post on LinkedIn and X with BulkPublish at the date in the row.
 
-Your assistant can build a Zap that keeps running on Zapier after the chat ends, triggered by an event or a schedule. Zapier handles authentication with each connected app (BulkPublish connects with an API key from **Settings → Developer**). See [Zapier's Help Center](https://help.zapier.com/) for current availability, plan requirements, and setup instructions.
+Your assistant can build a Zap that keeps running on Zapier after the chat ends, triggered by an event or a schedule. Zapier handles authentication with each connected app (BulkPublish connects with an API key from its [API page](https://app.bulkpublish.com/developer)). See [Zapier's Help Center](https://help.zapier.com/) for current availability, plan requirements, and setup instructions.
 
 ## Links
 

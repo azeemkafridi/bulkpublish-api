@@ -6,7 +6,7 @@ description: Send BulkPublish posts to a client for review through a link that n
 
 # BulkPublish — Client Review and Connect Links
 
-Both kinds of link are on the Pro and Business plans; Free and Lifetime answer
+Both kinds of link are on the Pro, Business and Agency plans; Free and Lifetime answer
 **403** `FEATURE_DISABLED`. BulkPublish sends nothing to the client: give the
 user the URL to pass on.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25 — Plan figures, the API page, and what is not open yet
+
+Node SDK **1.57.3** · Python **0.57.3** · MCP **1.68.4** · spec + Postman + guides + skills
+
+- **Partner API and webhooks are marked as not open yet.** The guide, the READMEs, the spec and Postman described them as available. The partner program has not launched, so those endpoints, `returnUrl` and the `BulkPublish-Workspace` header do not work today. Nothing was removed.
+- **Agency is named wherever a plan is.** The Inbox, review links and client connect links are on Pro, Business and Agency. RSS feeds: 125 on Agency, checked every 15 minutes. API requests: 125,000 a day.
+- **Short links are on every plan except Free**; the docs said Pro and Business only, leaving out Lifetime and Agency.
+- **The plan table in the `using-bulkpublish` skill matches the current plans.** It still had the old Free limits (3 posts and 30 API requests a day; now 1 and 10) and the old Business channel limits (75, 5 per network; now 50 in any mix), and had no Lifetime or Agency.
+- **X on Free:** the platforms guide said X needs a paid plan. It can be connected on every plan; Free and Lifetime post to X with prepaid X credits.
+- **Where to get an API key:** the Node SDK's missing-key error linked to a page that does not exist. Keys are made on the API page, `app.bulkpublish.com/developer`.
+- MCP: upgrade prompts that name the Agency plan are removed from error text, as those naming the other plans already were.
+
 ## 2026-12-24 — The hosted MCP server answers faster
 
 MCP **1.68.3**

@@ -14,7 +14,7 @@ a rejected request.
 Connect the hosted server at `mcp.bulkpublish.com/mcp` over Streamable HTTP
 (the Claude Code plugin uses `mcp.bulkpublish.com/mcp/full`, which serves every
 tool). Sign-in is OAuth: a BulkPublish page asks for an API key once, from
-Settings then Developer. In an organization whose BulkPublish workspace owner
+the API page in BulkPublish. In an organization whose BulkPublish workspace owner
 has turned on auto-connect, there is no page at all: the organization signs its
 members in. If someone in such an organization is still asked for a key, their
 verified email address in the BulkPublish workspace is probably not the one
@@ -101,7 +101,7 @@ list_post_comments     comments and reactions on a published post (every server)
 reply_to_comment       public reply under a comment (cannot be unsent)
 moderate_comment       like, hide or delete a comment
 ```
-The Inbox is part of the Pro and Business plans; comment replies are on every
+The Inbox is part of the Pro, Business and Agency plans; comment replies are on every
 plan except Free, and reading a post's comments works on every plan. A channel connected before message or comment access existed may
 need reconnecting, and some networks do not allow DMs or replies yet. Always
 show the exact text and recipient and get a yes before any reply or deletion.
@@ -238,21 +238,26 @@ together: one visit can appear in both.
 
 `-1` means unlimited, `0` means not available on that plan.
 
-| | Free | Pro | Business |
-|---|---|---|---|
-| Channels | 3 | 30 | 75 |
-| Accounts per network | 1 | 2 | 5 |
-| Posts per day | 3 | 30 | unlimited |
-| Posts per month | 30 | 900 | unlimited |
-| Scheduled posts pending | 10 | unlimited | unlimited |
-| Media storage | 100 MB | 2 GB | 10 GB |
-| API requests per day | 30 | 5,000 | 50,000 |
-| API keys | 1 | 5 | 10 |
-| Repeating schedules | 0 | 10 | unlimited |
-| Labels | 10 | 50 | unlimited |
-| Team members | 1 | 3 | 10 |
-| RSS feeds | 1 | 10 | 50 |
-| RSS auto-publish | no | yes | yes |
+| | Free | Lifetime | Pro | Business | Agency |
+|---|---|---|---|---|---|
+| Channels | 3 | 15 | 30 | 50 | 200 |
+| Accounts per network | 1 | 1 | 2 | unlimited | unlimited |
+| Posts per day | 1 | 20 | 30 | unlimited | unlimited |
+| Posts per month | 30 | 600 | 900 | unlimited | unlimited |
+| Scheduled for one day | 1 | 20 | 30 | 100 | 250 |
+| Scheduled posts pending | 3 | unlimited | unlimited | unlimited | unlimited |
+| Media storage | 100 MB | 1 GB | 2 GB | 10 GB | 25 GB |
+| API requests per day | 10 | 1,000 | 5,000 | 50,000 | 125,000 |
+| API keys | 1 | 2 | 5 | 10 | 25 |
+| Repeating schedules | 0 | 3 | 10 | unlimited | unlimited |
+| Labels | 10 | 25 | 50 | unlimited | unlimited |
+| Team members | 1 | 1 | 3 | 10 | 25 |
+| RSS feeds | 1 | 3 | 10 | 50 | 125 |
+| RSS auto-publish | no | yes | yes | yes | yes |
+
+Channels are one allowance across every workspace the owner has; the other
+limits apply to each workspace on its own. `get_quota_usage`, where it is
+served, returns the live limits: trust it over this table.
 
 Daily limits reset at midnight UTC. Storage is cumulative, so deleting old
 media frees it.

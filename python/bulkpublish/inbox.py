@@ -3,7 +3,7 @@ Inbox resource for the BulkPublish SDK.
 
 Read and answer direct messages, reviews, comment threads and mentions across
 your connected channels, leave internal notes for your team, label
-conversations, and keep saved replies. The Inbox is part of the Pro and Business plans: until it
+conversations, and keep saved replies. The Inbox is part of the Pro, Business and Agency plans: until it
 is available to the account every method raises ``PermissionError`` (HTTP 403)
 with ``response_body["error"]["code"] == "FEATURE_DISABLED"``; on a plan
 without it, ``response_body["error"]["hint"]`` names the plan to upgrade to.

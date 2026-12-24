@@ -22,7 +22,7 @@ Changing a feed URL re-baselines it and does not flood the old backlog. Explain 
 
 ## Feed reference
 
-Auto-create posts from an RSS/Atom feed — BulkPublish checks each feed on a plan-dependent interval (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business) and turns new items into posts. Tools: `list_rss_feeds`, `create_rss_feed`, `update_rss_feed`, `delete_rss_feed`. The same operations as REST endpoints, for reference:
+Auto-create posts from an RSS/Atom feed — BulkPublish checks each feed on a plan-dependent interval (every 60 minutes on Free and Lifetime, 30 on Pro, 15 on Business and Agency) and turns new items into posts. Tools: `list_rss_feeds`, `create_rss_feed`, `update_rss_feed`, `delete_rss_feed`. The same operations as REST endpoints, for reference:
 
 | Endpoint | Use for |
 |---|---|
@@ -34,7 +34,7 @@ Auto-create posts from an RSS/Atom feed — BulkPublish checks each feed on a pl
 - `mode` is `"draft"` or `"publish"`, **default `"draft"`** — draft: new feed items land as draft posts for review; publish: they are auto-published. `"publish"` needs a plan with RSS auto-publish (not Free): otherwise **403** `FEATURE_DISABLED`
 - `feedUrl` must be a public http(s) RSS 2.0/Atom URL — the server validates it is reachable at create time
 - `channelIds` needs at least 1 org-owned channel id; `name` max 100 chars
-- The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50); creating beyond it returns **403** with `error.code: "QUOTA_EXCEEDED"`
+- The number of feeds is capped by plan (Free 1, Lifetime 3, Pro 10, Business 50, Agency 125); creating beyond it returns **403** with `error.code: "QUOTA_EXCEEDED"`
 - **Changing `feedUrl` re-baselines the feed** (resets `lastCheckedAt`): only items newer than the change are posted — the old backlog is never flooded
 - Feed object includes `enabled`, `lastCheckedAt`, `lastError` for troubleshooting
 - **`fieldMapping`** (optional; `null` = default `{title}` + blank line + `{link}`, no enclosure attached, article image taken when a channel needs one) controls how an item becomes a post:

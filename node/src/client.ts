@@ -49,7 +49,7 @@ export class HttpClient {
 
   constructor(options: BulkPublishOptions) {
     if (!options.apiKey) {
-      throw new Error('apiKey is required. Get one at https://app.bulkpublish.com/settings/developer');
+      throw new Error('apiKey is required. Get one at https://app.bulkpublish.com/developer');
     }
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');

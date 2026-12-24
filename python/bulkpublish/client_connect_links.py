@@ -42,7 +42,7 @@ CLIENT_CONNECT_PLATFORMS = (
 class ClientConnectLinksResource:
     """Operations on client-connect links (``client.client_connect_links``).
 
-    Pro and Business only: the single-seat plans (Free, Lifetime) have no
+    Pro, Business and Agency only: the single-seat plans (Free, Lifetime) have no
     client collaboration, and every method here raises the 403
     ``FEATURE_DISABLED`` error (with ``plan`` and ``upgrade: true``) for them.
 

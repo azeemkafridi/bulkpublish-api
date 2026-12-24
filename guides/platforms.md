@@ -771,7 +771,9 @@ and `communityId` apply to the first post only. None of these applies to a `repo
   (2 to 4 choices of 1 to 25 characters; 5 to 10080 minutes, default 1440). X and
   Threads post it on that part, replies included; Mastodon only on the first part;
   Bluesky has no polls. A part with a poll cannot carry media.
-- X is excluded from the Free plan. Pro or Business plan required.
+- X can be connected on every plan. Pro, Business and Agency include a monthly X
+  allowance; Free and Lifetime include none, so posting to X there uses prepaid X
+  credits. A paid plan that has used its allowance draws on credits the same way.
 
 ---
 

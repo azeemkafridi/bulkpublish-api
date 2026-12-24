@@ -14,6 +14,7 @@ test("drops the upgrade sentence and keeps the reason", () => {
     withoutUpsell("Instagram is not available on your plan. Upgrade to Pro or Business to post to it."),
     "Instagram is not available on your plan.",
   );
+  assert.equal(withoutUpsell("You have used all 50 accounts. Upgrade to Agency to connect more."), "You have used all 50 accounts.");
   assert.equal(withoutUpsell("Paused: your plan does not include RSS feeds. Upgrade to resume this feed."), "Paused: your plan does not include RSS feeds.");
 });
 

@@ -197,7 +197,7 @@ export interface SavedReplyParams {
  * your connected channels, leave internal notes for your team, label
  * conversations, and keep saved replies.
  *
- * The Inbox is part of the Pro and Business plans. Until it is available to
+ * The Inbox is part of the Pro, Business and Agency plans. Until it is available to
  * the account every method throws a `ForbiddenError` with
  * `code: 'FEATURE_DISABLED'`; on a plan without it, `hint` names the plan to
  * upgrade to. OAuth tokens need the `inbox:read` / `inbox:write` scopes (or
