@@ -43,7 +43,7 @@ import { Client } from "@modelcontextprotocol/client";
 // /token, /register and /revoke stay on the 1.x package's router until we
 // either port them or move sign-in to a separate authorization server.
 import { mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
-import { createServer, requestContext, resolveToolProfile, type ToolProfile } from "./index.js";
+import { createServer, createServerFactory, requestContext, resolveToolProfile, type ToolProfile } from "./index.js";
 
 // The hosted server is the one the directories review, so it defaults to the
 // trimmed `core` profile (see CORE_TOOLS in index.ts). BULKPUBLISH_TOOL_PROFILE=inbox
@@ -385,8 +385,18 @@ async function buildServerCard(): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------
-// MCP request handler (stateless: fresh server + transport per request)
+// MCP request handler (stateless: fresh server + transport per request; the
+// tool definitions behind every server are built once, see createServerFactory)
 // ---------------------------------------------------------------------------
+
+// Built when the process starts, not on the first request: if an SDK upgrade
+// ever breaks createServerFactory, the new container fails its health check and
+// the old one keeps serving.
+const serverFactories: Record<ToolProfile, ReturnType<typeof createServerFactory>> = {
+  core: createServerFactory({ profile: "core", hosted: true }),
+  inbox: createServerFactory({ profile: "inbox", hosted: true }),
+  full: createServerFactory({ profile: "full", hosted: true }),
+};
 
 // One strict 2026-07-28 handler per profile. `legacy: "reject"` because older
 // requests never reach it (handleMcp routes them to the wiring below); a fresh
@@ -398,7 +408,7 @@ function modernHandler(profile: ToolProfile): ReturnType<typeof toNodeHandler> {
     // Tasks need a store every request can reach (MCP_TASKS_REDIS_URL); with
     // none configured the server simply never answers with a task.
     const tasks = hostedTaskStore() ?? undefined;
-    const mcp: McpHttpHandler = createMcpHandler(() => createServer({ profile, hosted: true, tasks }), {
+    const mcp: McpHttpHandler = createMcpHandler(() => serverFactories[profile]({ tasks }), {
       legacy: "reject",
       onerror: (err) => console.error("MCP 2026-07-28 handler error:", err),
     });
@@ -460,7 +470,7 @@ async function handleMcp(
     return;
   }
 
-  const server = createServer({ profile, hosted: true });
+  const server = serverFactories[profile]();
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

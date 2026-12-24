@@ -11,7 +11,7 @@
  *   BULKPUBLISH_BASE_URL — API base URL (default: https://app.bulkpublish.com)
  */
 
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, type Tool } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 import { readFileSync, existsSync, realpathSync } from "node:fs";
@@ -1710,9 +1710,27 @@ const SERVER_INSTRUCTIONS =
   "YouTube needs a video; TikTok needs a video or images. Use get_channel_options for per-channel choices such as Pinterest boards or YouTube playlists. " +
   "For results, use get_post, get_post_metrics and get_analytics.";
 
+const SERVER_INFO: ConstructorParameters<typeof McpServer>[0] = {
+  // `name` is the stable identifier clients key on; never change it.
+  name: "bulkpublish",
+  title: "BulkPublish",
+  version: SERVER_VERSION,
+  description:
+    "Schedule and publish social media posts to your connected accounts, manage media, and read post analytics and comments.",
+  websiteUrl: "https://www.bulkpublish.com",
+  icons: [
+    {
+      src: "https://www.bulkpublish.com/favicon.svg",
+      mimeType: "image/svg+xml",
+      sizes: ["any"],
+    },
+  ],
+};
+
 // Build a fully-registered MCP server instance. Called once for stdio (below)
-// and once per request by the hosted HTTP server, so each HTTP caller gets an
-// isolated server whose tool calls use their own API key via requestContext.
+// and once per profile by the hosted HTTP server, which gives each request its
+// own server over those definitions (createServerFactory) and its caller's API
+// key via requestContext.
 export function createServer(
   opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore } = {}
 ): McpServer {
@@ -1721,25 +1739,7 @@ export function createServer(
   // anything that reads the local filesystem must refuse rather than hand a
   // remote caller the server's own files.
   const hosted = opts.hosted ?? false;
-  const server = new McpServer(
-    {
-      // `name` is the stable identifier clients key on; never change it.
-      name: "bulkpublish",
-      title: "BulkPublish",
-      version: SERVER_VERSION,
-      description:
-        "Schedule and publish social media posts to your connected accounts, manage media, and read post analytics and comments.",
-      websiteUrl: "https://www.bulkpublish.com",
-      icons: [
-        {
-          src: "https://www.bulkpublish.com/favicon.svg",
-          mimeType: "image/svg+xml",
-          sizes: ["any"],
-        },
-      ],
-    },
-    { instructions: SERVER_INSTRUCTIONS }
-  );
+  const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
   // Names of the tools this instance actually registers (profile and
   // HIDE_BILLING applied), so prompts are listed only when they can run.
   const servedTools = new Set<string>();
@@ -5469,6 +5469,87 @@ if (!HIDE_BILLING_TOOLS) {
   if (opts.tasks) installTasks(server, { store: opts.tasks, caller: activeApiKey });
 
   return server;
+}
+
+/**
+ * createServer for a host that needs a server per request (src/http.ts).
+ *
+ * Building one from scratch registers every tool, which constructs a few
+ * hundred zod schemas: about 40 ms of CPU and 20 MB of garbage, most of what
+ * the hosted server spent on a request. Nothing in those definitions depends
+ * on the caller (the key comes from requestContext when a tool runs), so they
+ * are built once here and every request reads the same ones.
+ *
+ * The McpServer itself is still NEW for each request, on purpose. The SDK
+ * keeps the client's protocol version, capabilities and log level on it, and
+ * they survive close(); a task (src/tasks.ts) goes on using its server after
+ * the request has been answered. Reusing instances, in a pool or otherwise,
+ * would let one caller's state reach the next.
+ */
+export function createServerFactory(
+  opts: { profile?: ToolProfile; hosted?: boolean } = {}
+): (perServer?: { tasks?: TaskStore }) => McpServer {
+  const template = createServer(opts);
+  const source = template as unknown as Record<string, unknown>;
+  for (const field of SHARED_REGISTRIES) {
+    if (!source[field] || typeof source[field] !== "object") {
+      throw new Error(`McpServer.${field} is missing — update createServerFactory for this SDK version.`);
+    }
+    // Shared by every caller from here on: a late registration must fail
+    // rather than change what other people are served.
+    Object.freeze(source[field]);
+  }
+  if (source._completionHandlerInitialized !== false) {
+    throw new Error("A prompt or resource now offers completions — install that handler in createServerFactory too.");
+  }
+  const capabilities = template.server.getCapabilities();
+
+  // The listing is the same for everyone, and converting the schemas to JSON
+  // costs as much as building them. Taken from the template's own handler, so
+  // the reference rewrite for trimmed profiles is already in it.
+  let listed: Promise<Tool[]> | undefined;
+  const listTools = (): Promise<Tool[]> =>
+    (listed ??= (async () => {
+      const low = template.server as unknown as {
+        _requestHandlers?: Map<string, (request: object, ctx: unknown) => Promise<{ tools: Tool[] }>>;
+      };
+      const list = low._requestHandlers?.get("tools/list");
+      if (typeof list !== "function") {
+        throw new Error("tools/list handler not found — update createServerFactory for this SDK version.");
+      }
+      return deepFreeze((await list({ method: "tools/list" }, undefined)).tools);
+    })().catch((err) => {
+      listed = undefined; // a failure must not be what everyone gets from now on
+      throw err;
+    }));
+
+  return ({ tasks } = {}) => {
+    // Declaring the capabilities makes the constructor install the tools,
+    // resources and prompts handlers, which look things up in these fields.
+    const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS, capabilities });
+    const target = server as unknown as Record<string, unknown>;
+    for (const field of SHARED_REGISTRIES) target[field] = source[field];
+    server.server.setRequestHandler("tools/list", async () => ({ tools: await listTools() }));
+    // Tasks wrap this instance's own handlers, so they cannot be shared.
+    if (tasks) installTasks(server, { store: tasks, caller: activeApiKey });
+    return server;
+  };
+}
+
+/** Where McpServer keeps what was registered on it; its handlers read these. */
+const SHARED_REGISTRIES = [
+  "_registeredTools",
+  "_registeredResources",
+  "_registeredResourceTemplates",
+  "_registeredPrompts",
+] as const;
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(deepFreeze);
+  }
+  return value;
 }
 
 // Phrases that point at a helper tool, each with what to say when that tool is

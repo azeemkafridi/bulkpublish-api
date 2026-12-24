@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — The hosted MCP server answers faster
+
+MCP **1.68.3**
+
+- Requests to the hosted MCP server are answered much sooner, most of all when many assistants connect at once. Tools, their descriptions and every response are unchanged.
+
 ## 2026-12-23 — TikTok video quality is documented
 
 Spec + guides (no package changes)
