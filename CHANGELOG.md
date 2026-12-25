@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26 — Schedule captions and labels, post type filter
+
+Node SDK **1.59.0** · Python **0.59.0** · MCP **1.70.0** · spec + Postman + guides + skills
+
+- **Recurring schedules take `platformContent` and `labelIds`.** A platform's own caption, and post labels, for every post the schedule creates. Both come back on schedule reads. On update each one replaces what is stored (`{}` / `[]` clears). A label that is not a post label of your organization is refused with 403.
+- **`postTypes` filter on the analytics summary, engagement and links.** A comma list such as `reel,story`, matched against what each destination was published as. Not on account analytics. SDKs: `postTypes` / `post_types`; MCP: `postTypes` on those tools and on best times.
+- **`action: "alt_text"` on `POST /api/ai/caption`** (spec and Postman): describes an image from your library. It costs 2 units, and the result is returned, not saved.
+- Deleting a post removes it from BulkPublish only: anything already published stays live on its network.
+
 ## 2026-12-25 — Articles to Shopify Blog and Webflow CMS
 
 Node SDK **1.58.0** · Python **0.58.0** · MCP **1.69.0** · spec + Postman + guides + skills

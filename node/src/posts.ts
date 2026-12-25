@@ -180,6 +180,8 @@ export class PostsResource {
   /**
    * Delete a post and all its related records (platforms, labels).
    * Also deactivates any linked recurring schedule.
+   * This deletes the post from BulkPublish only: anything already published
+   * stays live on its network.
    *
    * @param id - The post ID.
    * @returns `{ success: true }` on success.
@@ -372,7 +374,7 @@ export class PostsResource {
    *
    * @example
    * ```typescript
-   * // Bulk delete
+   * // Bulk delete (from BulkPublish only: published posts stay live on their networks)
    * await bp.posts.bulk({ action: 'delete', postIds: [1, 2, 3] });
    *
    * // Bulk retry failed posts

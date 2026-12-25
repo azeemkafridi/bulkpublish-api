@@ -16,6 +16,13 @@ export interface AnalyticsFilterParams {
   /** `'text'` (no media), `'image'` or `'video'`, by the post's first media file. */
   mediaType?: 'text' | 'image' | 'video';
   /**
+   * Comma-separated post types each destination was published as: `post`,
+   * `video`, `reel`, `short`, `story`, `spotlight`, `carousel`, `thread`,
+   * `poll`, `article`, `document`, `event`, `offer`, `repost` or `unknown`
+   * (e.g. `'reel,story'`). Unknown values are ignored.
+   */
+  postTypes?: string;
+  /**
    * Set to `'1'` to also compute the equal-length window immediately before
    * `from`. The response then carries `previous` (same totals for that window)
    * and `previousWindow` (`{from, to, days, available}`). `previous` is `null`
@@ -199,8 +206,8 @@ export class AnalyticsResource {
    * 7 and 14 days after it is published —
    * {@link refresh} will not produce X figures for a channel that hasn't opted in.
    *
-   * Filters (`channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`)
-   * narrow every figure in the response; `compare: '1'` adds `previous` /
+   * Filters (`channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`,
+   * `postTypes`) narrow every figure in the response; `compare: '1'` adds `previous` /
    * `previousWindow` for the equal-length window before `from` (available for
    * windows of 15 days or fewer). `byDay[]` carries every metric plus a
    * per-platform `platforms` breakdown; `byChannel[]` totals per channel;

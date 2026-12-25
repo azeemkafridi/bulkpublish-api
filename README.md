@@ -316,7 +316,7 @@ Authorization: Bearer bp_your_key_here
 | `GET` | `/api/posts` | List posts (paginated, filterable by status/date/channel/label) |
 | `GET` | `/api/posts/:id` | Get a post with platform statuses and metrics |
 | `PUT` | `/api/posts/:id` | Update a draft, scheduled, failed or partial post |
-| `DELETE` | `/api/posts/:id` | Delete a post |
+| `DELETE` | `/api/posts/:id` | Delete a post from BulkPublish (anything already published stays live on its network) |
 | `POST` | `/api/posts/:id/publish` | Publish a draft immediately |
 | `POST` | `/api/posts/:id/retry` | Retry failed platforms |
 | `POST` | `/api/posts/:id/approve` | Approve a post awaiting team approval (roles with post:approve) |
@@ -337,7 +337,7 @@ Authorization: Bearer bp_your_key_here
 | `POST` | `/api/media/multipart/complete` | Assemble uploaded parts and record the media file |
 | `GET` | `/api/media` | List uploaded media |
 | `GET` | `/api/analytics/summary` | Analytics summary for a date range |
-| `GET` | `/api/analytics/engagement` | Engagement totals, per-day / per-platform / per-channel breakdowns, ranked and full post lists — filterable by channels, platforms, labels, format and media type; `compare=1` adds the previous period, `bestTimes=1` the best weekdays and hours, `vsMedian=1` each post against its account's usual |
+| `GET` | `/api/analytics/engagement` | Engagement totals, per-day / per-platform / per-channel breakdowns, ranked and full post lists — filterable by channels, platforms, labels, format, media type and post type; `compare=1` adds the previous period, `bestTimes=1` the best weekdays and hours, `vsMedian=1` each post against its account's usual |
 | `GET` | `/api/analytics/post-history` | Every stored metrics snapshot for one post, per platform (trend since publish) |
 | `GET` | `/api/analytics/links` | Tracked bulkpubli.sh links with click counts |
 | `POST` | `/api/schedules` | Create a recurring schedule |

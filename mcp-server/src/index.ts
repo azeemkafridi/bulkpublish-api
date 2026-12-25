@@ -792,6 +792,17 @@ export const SCHEDULE_PLATFORM_SPECIFIC_SCHEMA = z
   .record(z.string(), z.union([z.string(), z.record(z.string(), z.unknown())]))
   .optional();
 
+/** `postTypes` on the post analytics reads. */
+const POST_TYPES_FILTER_SCHEMA = z
+  .string()
+  .optional()
+  .describe(
+    "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored."
+  );
+
+/** A schedule's per-platform captions. Open keys: the server takes any platform. */
+const SCHEDULE_PLATFORM_CONTENT_SCHEMA = z.record(z.string(), z.string()).optional();
+
 const PLATFORM_CONTENT_SCHEMA = z
   .object({
     facebook: z.string().optional().describe("Text published on Facebook in place of content."),
@@ -1344,6 +1355,8 @@ export const TOOL_OUTPUT_SCHEMAS: Record<string, Record<string, z.ZodTypeAny>> =
       timezone: sStr().describe("The timezone timeOfDay is in."),
       channelIds: z.array(z.any()).nullish().describe("The channels it posts to."),
       contentTemplate: sStr().describe("The text each run posts."),
+      platformContent: sMap().describe("Captions used instead of contentTemplate, keyed by platform; {} when none."),
+      labelIds: z.array(z.any()).nullish().describe("Post label IDs put on every post it creates; [] when none."),
       isActive: sBool().describe("false when the schedule is paused."),
       nextRunAt: sStr().describe("When it next posts, or null."),
       lastRunAt: sStr().describe("When it last posted, or null."),
@@ -1694,7 +1707,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnn> = {
   publish_story: { title: "Publish story", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true, why: "POST /api/posts/{id}/story. Publishes an Instagram/Facebook story immediately; cannot be recalled from here, and each call posts another story." },
   bulk_posts: { title: "Bulk post actions", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true, why: "POST /api/posts/bulk with action delete | retry | reschedule over many posts. 'delete' removes posts permanently and 'retry' re-publishes to public platforms, so the tool's widest reach is destructive and open-world. Not idempotent because 'retry' can duplicate." },
   // ---- Deletes / revokes ---------------------------------------------------
-  delete_post: { title: "Delete post", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "DELETE /api/posts/{id}. Permanently removes a draft or failed post (published posts are refused, so nothing is removed from a platform). Deleting twice leaves the same state." },
+  delete_post: { title: "Delete post", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "DELETE /api/posts/{id}. Permanently removes a post from BulkPublish (refused only while it is publishing); anything already published stays live on its network, so nothing is removed from a platform. Deleting twice leaves the same state." },
   delete_media: { title: "Delete media", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "DELETE /api/media/{id}; the file leaves the library and cannot be restored. Posts that used it keep a preview picture; an unpublished post that uses it will fail to publish. Deleting twice leaves the same state (the second call answers not found)." },
   delete_label: { title: "Delete label", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "DELETE /api/labels/{id}." },
   delete_hashtag_group: { title: "Delete hashtag group", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "DELETE /api/hashtag-groups/{id}." },
@@ -2833,11 +2846,12 @@ server.registerTool(
       labelIds: z.string().optional().describe("Comma-separated label ids (from list_labels); a post matches when it carries ANY of them."),
       postFormat: z.enum(["post", "thread"]).optional().describe("Only single posts or only threads."),
       mediaType: z.enum(["text", "image", "video"]).optional().describe("By the post's first media file: text (no media), image or video."),
+      postTypes: POST_TYPES_FILTER_SCHEMA,
       compare: z.boolean().optional().describe("Also return the previous equal-length window as `previous` / `previousWindow`."),
       tz: z.string().optional().describe("IANA timezone (e.g. \"Asia/Karachi\") that sets where each day starts and ends and how daily counts are grouped. Defaults to UTC; pass the user's zone so 'today' and daily figures match their calendar."),
     },
   },
-  async ({ from, to, channelIds, platforms, labelIds, postFormat, mediaType, compare, tz }) => {
+  async ({ from, to, channelIds, platforms, labelIds, postFormat, mediaType, postTypes, compare, tz }) => {
     const params = new URLSearchParams({ from, to });
     if (tz) params.set("tz", tz);
     if (channelIds) params.set("channelIds", channelIds);
@@ -2845,6 +2859,7 @@ server.registerTool(
     if (labelIds) params.set("labelIds", labelIds);
     if (postFormat) params.set("postFormat", postFormat);
     if (mediaType) params.set("mediaType", mediaType);
+    if (postTypes) params.set("postTypes", postTypes);
     if (compare) params.set("compare", "1");
     const res = await api("GET", `/api/analytics/summary?${params}`);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
@@ -2891,6 +2906,7 @@ server.registerTool(
       labelIds: z.string().optional().describe("Comma-separated label ids (from list_labels); a post matches when it carries ANY of them."),
       postFormat: z.enum(["post", "thread"]).optional().describe("Only single posts or only threads."),
       mediaType: z.enum(["text", "image", "video"]).optional().describe("By the post's first media file: text (no media), image or video."),
+      postTypes: POST_TYPES_FILTER_SCHEMA,
       top: z.boolean().optional().describe("true returns only topPosts (allPosts comes back empty), which is much smaller for a long window."),
       topBy: z
         .enum(["impressions", "reach", "likes", "comments", "shares", "saves", "clicks", "videoViews", "linkClicks", "engagements", "engagementRate"])
@@ -2902,7 +2918,7 @@ server.registerTool(
       vsMedian: z.boolean().optional().describe("true adds vsMedian { impressions, engagements, basis } to each platformMetrics entry of topPosts and allPosts: the figure divided by the median of the same account's posts in the window, so 1 is typical for that account, 0.5 half and 2 twice. basis is how many of the account's posts the median comes from. null means no comparison is possible (the network does not report the figure, fewer than 3 posts report it, the median is 0, or the post has not been measured yet), not zero. Always null on YouTube."),
     },
   },
-  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType, top, topBy, topOrder, compare, bestTimes, vsMedian }) => {
+  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType, postTypes, top, topBy, topOrder, compare, bestTimes, vsMedian }) => {
     const params = new URLSearchParams({ from, to });
     if (tz) params.set("tz", tz);
     if (channelIds) params.set("channelIds", channelIds);
@@ -2910,6 +2926,7 @@ server.registerTool(
     if (labelIds) params.set("labelIds", labelIds);
     if (postFormat) params.set("postFormat", postFormat);
     if (mediaType) params.set("mediaType", mediaType);
+    if (postTypes) params.set("postTypes", postTypes);
     if (top) params.set("top", "1");
     if (topBy) params.set("topBy", topBy);
     if (topOrder) params.set("topOrder", topOrder);
@@ -2937,9 +2954,10 @@ server.registerTool(
       labelIds: z.string().optional().describe("Comma-separated label ids (from list_labels); a post matches when it carries ANY of them."),
       postFormat: z.enum(["post", "thread"]).optional().describe("Only single posts or only threads."),
       mediaType: z.enum(["text", "image", "video"]).optional().describe("By the post's first media file: text (no media), image or video."),
+      postTypes: POST_TYPES_FILTER_SCHEMA,
     },
   },
-  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType }) => {
+  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType, postTypes }) => {
     const params = new URLSearchParams({ from, to, bestTimes: "1", top: "1" });
     if (tz) params.set("tz", tz);
     if (channelIds) params.set("channelIds", channelIds);
@@ -2947,6 +2965,7 @@ server.registerTool(
     if (labelIds) params.set("labelIds", labelIds);
     if (postFormat) params.set("postFormat", postFormat);
     if (mediaType) params.set("mediaType", mediaType);
+    if (postTypes) params.set("postTypes", postTypes);
     const res = await api<Record<string, unknown>>("GET", `/api/analytics/engagement?${params}`);
     if (!res.ok) return { content: [{ type: "text" as const, text: formatResponse(res) }] };
     const d = (res.data ?? {}) as Record<string, unknown>;
@@ -2982,10 +3001,11 @@ server.registerTool(
       labelIds: z.string().optional().describe("Comma-separated label ids (from list_labels); a post matches when it carries ANY of them."),
       postFormat: z.enum(["post", "thread"]).optional().describe("Only single posts or only threads."),
       mediaType: z.enum(["text", "image", "video"]).optional().describe("By the post's first media file: text (no media), image or video."),
+      postTypes: POST_TYPES_FILTER_SCHEMA,
       compare: z.boolean().optional().describe("Also return totalClicks and totalLinks for the previous equal-length window as `previous` (windows of 15 days or fewer)."),
     },
   },
-  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType, compare }) => {
+  async ({ from, to, tz, channelIds, platforms, labelIds, postFormat, mediaType, postTypes, compare }) => {
     const params = new URLSearchParams({ from, to });
     if (tz) params.set("tz", tz);
     if (channelIds) params.set("channelIds", channelIds);
@@ -2993,6 +3013,7 @@ server.registerTool(
     if (labelIds) params.set("labelIds", labelIds);
     if (postFormat) params.set("postFormat", postFormat);
     if (mediaType) params.set("mediaType", mediaType);
+    if (postTypes) params.set("postTypes", postTypes);
     if (compare) params.set("compare", "1");
     const res = await api("GET", `/api/analytics/links?${params}`);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
@@ -3735,7 +3756,7 @@ server.registerTool(
   "bulk_posts",
   {
     description: "Run one action on up to 100 posts at once. " +
-      "delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. " +
+      "delete: removes them permanently from BulkPublish only (anything already published stays live on its network); a post being published at that moment is left alone and counted in skippedInProgress. " +
       "retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. " +
       "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one.",
     inputSchema: {
@@ -4033,6 +4054,13 @@ server.registerTool(
         .string()
         .optional()
         .describe("Post content template. Defaults to empty."),
+      platformContent: SCHEDULE_PLATFORM_CONTENT_SCHEMA.describe(
+        'Optional. A platform\'s own caption for every post the schedule creates, e.g. { "x": "Short version" }. A platform that is not listed gets contentTemplate. Not used by a thread. Lengths are not checked here: a caption over its platform\'s limit fails when the post publishes.'
+      ),
+      labelIds: z
+        .array(z.number())
+        .optional()
+        .describe("Optional. IDs of post labels (list_labels) to put on every post the schedule creates. An ID that is not a post label of this organization is refused with 403. A label deleted later is left off."),
       mediaFileIds: z
         .array(z.number())
         .optional()
@@ -4076,7 +4104,7 @@ server.registerTool(
         ),
     },
   },
-  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
+  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, platformContent, labelIds, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
     const body: Record<string, unknown> = {
       name,
       channelIds,
@@ -4086,6 +4114,8 @@ server.registerTool(
     if (dayOfWeek !== undefined) body.dayOfWeek = dayOfWeek;
     if (dayOfMonth !== undefined) body.dayOfMonth = dayOfMonth;
     if (contentTemplate !== undefined) body.contentTemplate = contentTemplate;
+    if (platformContent !== undefined) body.platformContent = platformContent;
+    if (labelIds !== undefined) body.labelIds = labelIds;
     if (mediaFileIds !== undefined) body.mediaFileIds = mediaFileIds;
     if (platformMediaFileIds !== undefined) body.platformMediaFileIds = platformMediaFileIds;
     if (postFormat !== undefined) body.postFormat = postFormat;
@@ -4107,11 +4137,18 @@ server.registerTool(
 server.registerTool(
   "update_schedule",
   {
-    description: "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes.",
+    description: "Update an existing recurring schedule. Can change name, content template, per-platform captions, labels, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes.",
     inputSchema: {
       scheduleId: z.number().describe("The schedule ID to update."),
       name: z.string().optional().describe("New schedule name."),
       contentTemplate: z.string().optional().describe("New post content template."),
+      platformContent: SCHEDULE_PLATFORM_CONTENT_SCHEMA.describe(
+        "Optional. A platform's own caption for every post the schedule creates. Replaces the stored object (not merged), so send every caption to keep; {} removes them all; omit to keep them. A platform that is not listed gets contentTemplate. Lengths are checked when the post publishes."
+      ),
+      labelIds: z
+        .array(z.number())
+        .optional()
+        .describe("Optional. Post label IDs (list_labels) for every post the schedule creates. Replaces the stored list; [] removes every label; omit to keep it. An ID that is not a post label of this organization is refused with 403."),
       frequency: z
         .enum(["daily", "weekly", "biweekly", "monthly"])
         .optional()
@@ -4169,10 +4206,12 @@ server.registerTool(
         ),
     },
   },
-  async ({ scheduleId, name, contentTemplate, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
+  async ({ scheduleId, name, contentTemplate, platformContent, labelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
     const body: Record<string, unknown> = {};
     if (name !== undefined) body.name = name;
     if (contentTemplate !== undefined) body.contentTemplate = contentTemplate;
+    if (platformContent !== undefined) body.platformContent = platformContent;
+    if (labelIds !== undefined) body.labelIds = labelIds;
     if (frequency !== undefined) body.frequency = frequency;
     if (timeOfDay !== undefined) body.timeOfDay = timeOfDay;
     if (dayOfWeek !== undefined) body.dayOfWeek = dayOfWeek;

@@ -10,7 +10,7 @@ profiles: core, full
 
 | Tool | Use for | Key params |
 |---|---|---|
-| `get_analytics` | Overall summary for a date range | `from`, `to` (ISO dates); optional `channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`, `compare` |
+| `get_analytics` | Overall summary for a date range | `from`, `to` (ISO dates); optional `channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`, `postTypes` (what each destination was published as, e.g. `reel,story`), `compare` |
 | `get_post_metrics` | Single post engagement | `postId` |
 | `view_analytics` | The same summary as an interactive dashboard | `from`, `to` |
 <<<full:

@@ -727,6 +727,9 @@ class PostsResource:
     def delete(self, post_id: str) -> Dict[str, Any]:
         """Delete a post.
 
+        This deletes the post from BulkPublish only: anything already published
+        stays live on its network.
+
         Args:
             post_id: The post's unique identifier.
 
@@ -964,6 +967,8 @@ class PostsResource:
 
         Args:
             action: One of ``"delete"``, ``"retry"``, or ``"reschedule"``.
+                ``"delete"`` removes posts from BulkPublish only: anything
+                already published stays live on its network.
             post_ids: List of post IDs to operate on, at most 100 per call.
                 More than 100 raises :class:`ValidationError` (400) and
                 nothing is changed; send a larger selection in batches of 100.

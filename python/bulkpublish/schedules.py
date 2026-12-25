@@ -75,6 +75,13 @@ class SchedulesResource:
                 ``channelIds``.  Optional: ``dayOfWeek`` (0=Sunday..6=Saturday,
                 for weekly/biweekly), ``dayOfMonth`` (1-31, for monthly),
                 ``timezone`` (default UTC), ``contentTemplate``,
+                ``platformContent`` (a platform's own caption for every post,
+                e.g. ``{"x": "Short version"}``; a platform not listed gets
+                ``contentTemplate``; not used by a thread; lengths are checked
+                when the post publishes), ``labelIds`` (IDs of post labels put
+                on every post; an ID that is not a post label of your
+                organization is refused with 403, and a label deleted later is
+                left off),
                 ``mediaFileIds``, ``platformMediaFileIds`` (which of
                 ``mediaFileIds`` each platform gets on every run, e.g.
                 ``{"instagram": [12], "linkedin": []}``; a platform not listed
@@ -124,6 +131,10 @@ class SchedulesResource:
                 is omitted but ``mediaFileIds`` changes, files no longer
                 attached are dropped from each list, and a platform left with
                 none of the files it named goes back to all of them.
+                Sending ``platformContent`` replaces the stored object (not
+                merged; ``{}`` removes every caption) and sending ``labelIds``
+                replaces the stored list (``[]`` removes every label); omit
+                either to keep it.
 
         Returns:
             The updated schedule object.

@@ -1398,6 +1398,13 @@ export interface AnalyticsFilterParams {
   postFormat?: 'post' | 'thread';
   /** By the post's first media file. */
   mediaType?: 'text' | 'image' | 'video';
+  /**
+   * Comma-separated post types each destination was published as: `post`,
+   * `video`, `reel`, `short`, `story`, `spotlight`, `carousel`, `thread`,
+   * `poll`, `article`, `document`, `event`, `offer`, `repost` or `unknown`
+   * (e.g. `'reel,story'`). Unknown values are ignored.
+   */
+  postTypes?: string;
   /** `'1'` to also compute the previous equal-length window. */
   compare?: '1';
 }
@@ -1769,6 +1776,16 @@ export interface RecurringSchedule {
    */
   platformMediaFileIds?: Record<string, number[]> | null;
   contentTemplate: string;
+  /**
+   * Per-platform captions used instead of `contentTemplate` on every post the
+   * schedule creates. `{}` when none is set.
+   */
+  platformContent: Record<string, string>;
+  /**
+   * IDs of the post labels put on every post the schedule creates. May include
+   * a label deleted since, which is ignored. `[]` when none is set.
+   */
+  labelIds: number[];
   postTypeOverrides: Record<string, string>;
   platformSpecific: Record<string, Record<string, unknown>>;
   postFormat: string | null;
@@ -1813,6 +1830,21 @@ export interface CreateScheduleParams {
   platformMediaFileIds?: Record<string, number[]>;
   /** Post content template. */
   contentTemplate?: string;
+  /**
+   * A platform's own caption for every post the schedule creates, keyed by
+   * platform. A platform that is not listed gets `contentTemplate`. Not used by
+   * a thread. Lengths are not checked here: a caption over its platform's limit
+   * fails when the post publishes.
+   *
+   * @example { x: 'Short version' }
+   */
+  platformContent?: Record<string, string>;
+  /**
+   * IDs of post labels to put on every post the schedule creates
+   * (`labels.list({ type: 'post' })`). An ID that is not a post label of your
+   * organization is refused with 403. A label deleted later is left off.
+   */
+  labelIds?: number[];
   /** Per-platform post type overrides. */
   postTypeOverrides?: Record<string, string>;
   /** Per-platform specific settings. */
@@ -1861,6 +1893,23 @@ export interface UpdateScheduleParams {
    */
   platformMediaFileIds?: Record<string, number[]>;
   contentTemplate?: string;
+  /**
+   * A platform's own caption for every post the schedule creates, keyed by
+   * platform. A platform that is not listed gets `contentTemplate`. Not used by
+   * a thread. Lengths are not checked here: a caption over its platform's limit
+   * fails when the post publishes.
+   * Sending it replaces the stored object (not merged), `{}` removes every
+   * caption; omit to keep it.
+   */
+  platformContent?: Record<string, string>;
+  /**
+   * IDs of post labels to put on every post the schedule creates
+   * (`labels.list({ type: 'post' })`). An ID that is not a post label of your
+   * organization is refused with 403. A label deleted later is left off.
+   * Sending it replaces the stored list, `[]` removes every label; omit to
+   * keep it.
+   */
+  labelIds?: number[];
   postTypeOverrides?: Record<string, string>;
   platformSpecific?: PlatformSpecificInput;
   /**

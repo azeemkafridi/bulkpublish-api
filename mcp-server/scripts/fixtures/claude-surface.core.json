@@ -7285,6 +7285,10 @@
               "video"
             ]
           },
+          "postTypes": {
+            "description": "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored.",
+            "type": "string"
+          },
           "compare": {
             "description": "Also return the previous equal-length window as `previous` / `previousWindow`.",
             "type": "boolean"

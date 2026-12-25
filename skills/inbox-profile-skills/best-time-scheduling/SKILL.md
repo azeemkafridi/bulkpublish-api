@@ -21,7 +21,7 @@ description: Find the weekdays and hours when the user's BulkPublish posts get t
 
 Pass `from`, `to` and the user's `tz` (for example `"Europe/Berlin"`); weekdays
 and hours come back in that timezone. Narrow it with `channelIds`, `platforms`,
-`labelIds`, `postFormat` or `mediaType` when the user asks about one account or
+`labelIds`, `postFormat`, `mediaType` or `postTypes` when the user asks about one account or
 one kind of post.
 
 - `best` lists up to 5 slots, best first. A slot is only recommended once it

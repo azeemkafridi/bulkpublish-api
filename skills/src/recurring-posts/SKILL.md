@@ -39,7 +39,11 @@ Sunday … 6 = Saturday) for weekly and biweekly; `dayOfMonth` for monthly;
 weekly and biweekly, `dayOfMonth` (1-31) for monthly, `contentTemplate`,
 `mediaFileIds` (reused on every run), `platformMediaFileIds` (which of those
 files each platform gets, e.g. `{"x": [12]}`; a platform not listed gets all
-of them), `timezone` (default UTC), `isActive`
+of them), `platformContent` (a platform's own caption, e.g.
+`{"x": "Short version"}`; a platform not listed gets `contentTemplate`; not
+used by a thread; lengths are checked when the post publishes), `labelIds`
+(post labels from `list_labels`, put on every post; another organization's or a
+non-post label is refused), `timezone` (default UTC), `isActive`
 (default true), and `requireApproval` to hold every generated post for a
 teammate (forced on for a member who cannot publish).
 
@@ -51,7 +55,9 @@ fires; it carries `recurringScheduleId`.
 - `list_schedules` (newest first, up to 500): name, timing, accounts, active or
   paused, and `nextRunAt`.
 - Pause or resume with `update_schedule` `isActive`; change timing, text, media
-  or approval with `update_schedule` (the next run is recomputed).
+  or approval with `update_schedule` (the next run is recomputed). Sending
+  `platformContent` or `labelIds` replaces what is stored, so send everything
+  to keep; `{}` and `[]` clear them.
 - `delete_schedule` stops it for good; posts it already made stay.
 - `list_posts` with `recurring` lists the posts schedules made.
 

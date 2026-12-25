@@ -45,6 +45,7 @@ def _links_params(
     post_format: Optional[str],
     media_type: Optional[str],
     tz: Optional[str] = None,
+    post_types: Optional[str] = None,
 ) -> Dict[str, Any]:
     params: Dict[str, Any] = {"from": from_date, "to": to_date}
     if tz is not None:
@@ -59,6 +60,8 @@ def _links_params(
         params["postFormat"] = post_format
     if media_type is not None:
         params["mediaType"] = media_type
+    if post_types is not None:
+        params["postTypes"] = post_types
     return params
 
 
@@ -89,6 +92,7 @@ class AnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
         compare: Optional[bool] = None,
     ) -> AnalyticsSummary:
         """Get an analytics summary for a date range.
@@ -108,6 +112,11 @@ class AnalyticsResource:
             post_format: ``"post"`` or ``"thread"``.
             media_type: ``"text"`` (no media), ``"image"`` or ``"video"``,
                 by the post's first media file.
+            post_types: Comma-separated post types each destination was
+                published as (``"reel,story"``): ``post``, ``video``, ``reel``,
+                ``short``, ``story``, ``spotlight``, ``carousel``, ``thread``,
+                ``poll``, ``article``, ``document``, ``event``, ``offer``,
+                ``repost`` or ``unknown``.
             compare: Also compute the equal-length window immediately before
                 ``from_date``. The response then carries ``previous`` and
                 ``previousWindow`` (``{from, to, days, available}``);
@@ -147,6 +156,8 @@ class AnalyticsResource:
             params["postFormat"] = post_format
         if media_type is not None:
             params["mediaType"] = media_type
+        if post_types is not None:
+            params["postTypes"] = post_types
         if compare:
             params["compare"] = "1"
         return self._client._request("GET", "/api/analytics/summary", params=params)
@@ -172,6 +183,7 @@ class AnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
         compare: Optional[bool] = None,
     ) -> List[EngagementDataPoint]:
         """Get engagement time-series data.
@@ -191,6 +203,11 @@ class AnalyticsResource:
             post_format: ``"post"`` or ``"thread"``.
             media_type: ``"text"`` (no media), ``"image"`` or ``"video"``,
                 by the post's first media file.
+            post_types: Comma-separated post types each destination was
+                published as (``"reel,story"``): ``post``, ``video``, ``reel``,
+                ``short``, ``story``, ``spotlight``, ``carousel``, ``thread``,
+                ``poll``, ``article``, ``document``, ``event``, ``offer``,
+                ``repost`` or ``unknown``.
             compare: Also compute the equal-length window immediately before
                 ``from_date``. The response then carries ``previous`` and
                 ``previousWindow`` (``{from, to, days, available}``);
@@ -323,6 +340,8 @@ class AnalyticsResource:
             params["postFormat"] = post_format
         if media_type is not None:
             params["mediaType"] = media_type
+        if post_types is not None:
+            params["postTypes"] = post_types
         if compare:
             params["compare"] = "1"
         return self._client._request("GET", "/api/analytics/engagement", params=params)
@@ -416,6 +435,7 @@ class AnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Tracked bulkpubli.sh links for posts published in the window.
 
@@ -439,7 +459,7 @@ class AnalyticsResource:
             data = bp.analytics.links(from_date="2026-08-01", to_date="2026-08-31")
             print(data["totalClicks"])
         """
-        params = _links_params(from_date, to_date, channel_ids, platforms, label_ids, post_format, media_type, tz)
+        params = _links_params(from_date, to_date, channel_ids, platforms, label_ids, post_format, media_type, tz, post_types)
         return self._client._request("GET", "/api/analytics/links", params=params)
 
 
@@ -470,6 +490,7 @@ class AsyncAnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
         compare: Optional[bool] = None,
     ) -> AnalyticsSummary:
         """Get analytics summary — see :meth:`AnalyticsResource.summary`."""
@@ -492,6 +513,8 @@ class AsyncAnalyticsResource:
             params["postFormat"] = post_format
         if media_type is not None:
             params["mediaType"] = media_type
+        if post_types is not None:
+            params["postTypes"] = post_types
         if compare:
             params["compare"] = "1"
         return await self._client._request("GET", "/api/analytics/summary", params=params)
@@ -517,6 +540,7 @@ class AsyncAnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
         compare: Optional[bool] = None,
     ) -> List[EngagementDataPoint]:
         """Get engagement data — see :meth:`AnalyticsResource.engagement`."""
@@ -557,6 +581,8 @@ class AsyncAnalyticsResource:
             params["postFormat"] = post_format
         if media_type is not None:
             params["mediaType"] = media_type
+        if post_types is not None:
+            params["postTypes"] = post_types
         if compare:
             params["compare"] = "1"
         return await self._client._request("GET", "/api/analytics/engagement", params=params)
@@ -593,7 +619,8 @@ class AsyncAnalyticsResource:
         label_ids: Optional[str] = None,
         post_format: Optional[str] = None,
         media_type: Optional[str] = None,
+        post_types: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Tracked-link performance — see :meth:`AnalyticsResource.links`."""
-        params = _links_params(from_date, to_date, channel_ids, platforms, label_ids, post_format, media_type, tz)
+        params = _links_params(from_date, to_date, channel_ids, platforms, label_ids, post_format, media_type, tz, post_types)
         return await self._client._request("GET", "/api/analytics/links", params=params)

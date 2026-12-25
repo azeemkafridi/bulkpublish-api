@@ -7285,6 +7285,10 @@
               "video"
             ]
           },
+          "postTypes": {
+            "description": "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored.",
+            "type": "string"
+          },
           "compare": {
             "description": "Also return the previous equal-length window as `previous` / `previousWindow`.",
             "type": "boolean"
@@ -8038,6 +8042,10 @@
               "video"
             ]
           },
+          "postTypes": {
+            "description": "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored.",
+            "type": "string"
+          },
           "top": {
             "description": "true returns only topPosts (allPosts comes back empty), which is much smaller for a long window.",
             "type": "boolean"
@@ -8665,6 +8673,10 @@
               "image",
               "video"
             ]
+          },
+          "postTypes": {
+            "description": "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored.",
+            "type": "string"
           }
         },
         "required": [
@@ -9210,6 +9222,10 @@
               "image",
               "video"
             ]
+          },
+          "postTypes": {
+            "description": "Comma-separated post types each destination was published as, e.g. \"reel,story\": post, video, reel, short, story, spotlight, carousel, thread, poll, article, document, event, offer, repost, unknown. Unknown values are ignored.",
+            "type": "string"
           },
           "compare": {
             "description": "Also return totalClicks and totalLinks for the previous equal-length window as `previous` (windows of 15 days or fewer).",
@@ -13446,7 +13462,7 @@
     {
       "name": "bulk_posts",
       "title": "Bulk post actions",
-      "description": "Run one action on up to 100 posts at once. delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
+      "description": "Run one action on up to 100 posts at once. delete: removes them permanently from BulkPublish only (anything already published stays live on its network); a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -14457,6 +14473,33 @@
                         }
                       ]
                     },
+                    "platformContent": {
+                      "description": "Captions used instead of contentTemplate, keyed by platform; {} when none.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "labelIds": {
+                      "description": "Post label IDs put on every post it creates; [] when none.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "isActive": {
                       "description": "false when the schedule is paused.",
                       "anyOf": [
@@ -14560,6 +14603,23 @@
           "contentTemplate": {
             "description": "Post content template. Defaults to empty.",
             "type": "string"
+          },
+          "platformContent": {
+            "description": "Optional. A platform's own caption for every post the schedule creates, e.g. { \"x\": \"Short version\" }. A platform that is not listed gets contentTemplate. Not used by a thread. Lengths are not checked here: a caption over its platform's limit fails when the post publishes.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "labelIds": {
+            "description": "Optional. IDs of post labels (list_labels) to put on every post the schedule creates. An ID that is not a post label of this organization is refused with 403. A label deleted later is left off.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           },
           "mediaFileIds": {
             "description": "Media file IDs re-used for every generated post.",
@@ -15081,7 +15141,7 @@
     {
       "name": "update_schedule",
       "title": "Update recurring schedule",
-      "description": "Update an existing recurring schedule. Can change name, content template, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes. Use this when the user wants to change a recurring schedule.",
+      "description": "Update an existing recurring schedule. Can change name, content template, per-platform captions, labels, frequency/timing, timezone, media, thread parts, per-platform post types and options, or active status. The next run time is recomputed by the server when timing changes. Use this when the user wants to change a recurring schedule.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -15096,6 +15156,23 @@
           "contentTemplate": {
             "description": "New post content template.",
             "type": "string"
+          },
+          "platformContent": {
+            "description": "Optional. A platform's own caption for every post the schedule creates. Replaces the stored object (not merged), so send every caption to keep; {} removes them all; omit to keep them. A platform that is not listed gets contentTemplate. Lengths are checked when the post publishes.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "labelIds": {
+            "description": "Optional. Post label IDs (list_labels) for every post the schedule creates. Replaces the stored list; [] removes every label; omit to keep it. An ID that is not a post label of this organization is refused with 403.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           },
           "frequency": {
             "description": "New frequency.",

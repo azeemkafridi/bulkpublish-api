@@ -195,6 +195,8 @@ You can attach a recurring schedule when creating a post by including `repeatSch
 | `timezone` | string | IANA timezone name (defaults to `"UTC"`) |
 | `channelIds` | number[] | Channel IDs to publish to |
 | `contentTemplate` | string | Post content |
+| `platformContent` | object | Optional. A platform's own caption for every post the schedule creates, e.g. `{"x": "Short version"}`. A platform not listed gets `contentTemplate`. Not used by a thread. Lengths are not checked when you save: a caption over its platform's limit fails when the post publishes. On update it replaces the stored object (not merged); `{}` removes every caption; omit to keep it |
+| `labelIds` | number[] | Optional. IDs of post labels (`GET /api/labels?type=post`) put on every post the schedule creates. A label that is not a post label of your organization is refused with 403. A label deleted later is left off. On update it replaces the stored list; `[]` removes every label; omit to keep it |
 | `mediaFileIds` | number[] | Optional media to attach |
 | `platformMediaFileIds` | object | Optional. Which of `mediaFileIds` each platform gets on every run, e.g. `{"x": [12], "linkedin": []}`. A platform not listed gets all of them; an empty list posts it without media; every id must also be in `mediaFileIds`. See [Per-Platform Media](platforms.md#per-platform-media) |
 | `isActive` | boolean | Whether the schedule is active (default: `true`) |

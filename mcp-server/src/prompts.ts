@@ -1154,7 +1154,7 @@ const PROMPTS: PromptDef[] = [
       given("Content", a.content) +
       given("Cadence", a.cadence) +
       "\n" + TZ +
-      "\nCall list_channels and list_schedules (to avoid duplicates). create_schedule takes name, channelIds, frequency (daily, weekly, biweekly, monthly), timeOfDay 'HH:MM', dayOfWeek (0 = Sunday) for weekly or biweekly, dayOfMonth for monthly, contentTemplate, mediaFileIds, timezone, and requireApproval to hold every post for approval. " +
+      "\nCall list_channels and list_schedules (to avoid duplicates). create_schedule takes name, channelIds, frequency (daily, weekly, biweekly, monthly), timeOfDay 'HH:MM', dayOfWeek (0 = Sunday) for weekly or biweekly, dayOfMonth for monthly, contentTemplate, platformContent (a platform's own caption), labelIds (post labels from list_labels), mediaFileIds, timezone, and requireApproval to hold every post for approval. " +
       "Describe the schedule in plain words and wait for my yes. It also appears on the Repeat Posts page of the app.",
   },
   {

@@ -721,6 +721,20 @@
           "contentTemplate": {
             "type": "string"
           },
+          "platformContent": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-platform captions used instead of contentTemplate on every post the schedule creates. An empty object when none is set."
+          },
+          "labelIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "IDs of the post labels put on every post the schedule creates. May include a label deleted since, which is ignored. An empty array when none is set."
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -3246,7 +3260,7 @@
             ]
           }
         ],
-        "description": "Returns 409 with code PUBLISH_IN_PROGRESS while the post is 'publishing' or 'processing' \u2014 a post mid-publish cannot be deleted (the platform post would still go live with no record of it). Wait for it to settle, then delete. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN."
+        "description": "Returns 409 with code PUBLISH_IN_PROGRESS while the post is 'publishing' or 'processing' \u2014 a post mid-publish cannot be deleted (the platform post would still go live with no record of it). Wait for it to settle, then delete. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. This deletes the post from BulkPublish only: anything already published stays live on its network."
       }
     },
     "/api/posts/{id}/publish": {
@@ -6227,7 +6241,7 @@
             ]
           }
         ],
-        "description": "`retry` re-sends only platforms in status 'failed' that still have retry budget (retryCount < maxRetries), skips posts already mid-publish, and never touches 'unconfirmed' platforms (use the single retry endpoint with republish: true). `delete` skips posts that are 'publishing' or 'processing' and reports them in `skippedInProgress`. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. `reschedule` applies the same scheduling limits as creating a scheduled post: drafts it moves into the queue count against the pending-scheduled limit, and posts it moves onto a day count against that day's limit (counted in the posts' own timezone; posts already on that day are not counted twice). Over a limit, nothing is changed and it returns 403 QUOTA_EXCEEDED. An unparseable `scheduledAt` returns 400. `postIds` takes at most 100 posts per request; send more in batches.",
+        "description": "`retry` re-sends only platforms in status 'failed' that still have retry budget (retryCount < maxRetries), skips posts already mid-publish, and never touches 'unconfirmed' platforms (use the single retry endpoint with republish: true). `delete` skips posts that are 'publishing' or 'processing' and reports them in `skippedInProgress`. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN. `reschedule` applies the same scheduling limits as creating a scheduled post: drafts it moves into the queue count against the pending-scheduled limit, and posts it moves onto a day count against that day's limit (counted in the posts' own timezone; posts already on that day are not counted twice). Over a limit, nothing is changed and it returns 403 QUOTA_EXCEEDED. An unparseable `scheduledAt` returns 400. `postIds` takes at most 100 posts per request; send more in batches. `delete` removes posts from BulkPublish only: anything already published stays live on its network.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Workspace"
@@ -7467,6 +7481,16 @@
             }
           },
           {
+            "name": "postTypes",
+            "in": "query",
+            "required": false,
+            "description": "**optional** — Comma-separated post types: what a destination was published as. `post` (text or one photo), `video`, `reel`, `short`, `story`, `spotlight`, `carousel` (several photos or videos in one post, whatever the network calls it), `thread`, `poll`, `article`, `document`, `event`, `offer`, `repost`, or `unknown` when the stored post does not say. The type belongs to each destination, not to the post: one post can be a `reel` on Instagram and a `video` on LinkedIn, and only the matching destinations are counted. A post sent without a type is classified by what was published. YouTube videos are a `short` when they are vertical or square and at most 3 minutes long, whichever type was chosen. Unknown values are ignored. All other filters must match the same destination.",
+            "schema": {
+              "type": "string",
+              "example": "reel,story"
+            }
+          },
+          {
             "name": "compare",
             "in": "query",
             "required": false,
@@ -7728,6 +7752,16 @@
             }
           },
           {
+            "name": "postTypes",
+            "in": "query",
+            "required": false,
+            "description": "**optional** — Comma-separated post types: what a destination was published as. `post` (text or one photo), `video`, `reel`, `short`, `story`, `spotlight`, `carousel` (several photos or videos in one post, whatever the network calls it), `thread`, `poll`, `article`, `document`, `event`, `offer`, `repost`, or `unknown` when the stored post does not say. The type belongs to each destination, not to the post: one post can be a `reel` on Instagram and a `video` on LinkedIn, and only the matching destinations are counted. A post sent without a type is classified by what was published. YouTube videos are a `short` when they are vertical or square and at most 3 minutes long, whichever type was chosen. Unknown values are ignored. All other filters must match the same destination.",
+            "schema": {
+              "type": "string",
+              "example": "reel,story"
+            }
+          },
+          {
             "name": "compare",
             "in": "query",
             "required": false,
@@ -7745,7 +7779,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Engagement data including totalImpressions, totalReach, totalLikes, totalComments, totalShares, totalSaves, totalClicks, totalVideoViews, avgEngagementRate, byPlatform, byDay, topPosts, allPosts, and unmeasuredPlatforms.\n\n`unmeasuredPlatforms` lists platforms present in the window that cannot report per-post metrics at all \u2014 either the platform has no readable metrics API (Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS) or, for LinkedIn, the channel is a personal/profile account (share statistics are exposed only for organization pages). Their rows still appear in every total with zeroes, so a zero for one of these platforms means \"not reported\", not \"measured zero\". Each entry in a post's `platformMetrics` carries the same signal as `metricsSupported`, which is also `false` (with `supportedMetrics` reduced to `linkClicks`) for an X post that has no snapshot because its channel has not opted into metrics sync.\n\nAll figures come from the stored `post_metrics` snapshot, synced every 6 hours (or on demand via `POST /api/analytics/refresh`) \u2014 not a live read of the platform.\n\n`metricSupport` maps each platform present in the window to the list of metric keys its API can actually report (`impressions`, `reach`, `likes`, `comments`, `shares`, `saves`, `clicks`, `videoViews`, `engagementRate`). Anything not listed is stored as 0 by the metrics sync because the platform has no such field \u2014 it is NOT a measurement. For example X reports impressions/likes/comments/shares/saves (bookmarks), so `reach`, `clicks` and `videoViews` are always 0 for X rows; Bluesky and Mastodon report no impressions, so `engagementRate` is always 0 for them; Pinterest reports no reach; YouTube reports no shares, reach or impressions (its views are `videoViews`), so it has no `engagementRate` and adds 0 to every `engagements` figure, because YouTube's API policies do not allow figures derived from its data; Discord reports likes (reaction counts) and comments (thread replies) only.\n\n`supportedTotals` is the union of `metricSupport` across the window \u2014 the org-wide `total*` fields are only measurements for keys listed here. A key absent from `supportedTotals` should be rendered as \u201cnot available\u201d (a dash), never as 0. `partialTotals` maps a supported metric key to the platforms in the window that do NOT report it, so a consumer can note that the total covers only a subset of posts.\n\nEach entry of a post's `platformMetrics` also carries `supportedMetrics` (same per-platform list) alongside `metricsSupported`. `supportedMetrics` can also depend on the post type: an Instagram story lists only `impressions`, `reach`, `comments` (story replies) and `engagementRate`, because story insights have no likes, saves or shares.\n\nFacebook's `impressions`, `reach`, `clicks` and `engagementRate` come from the Page Insights edge and require the `read_insights` permission; without it they stay 0 even though the metric is listed as supported.\n\n`metricsDisabledChannels` lists channels published to in the window whose metrics sync is switched off, so their posts contribute zeroes to every total. X is the only platform this applies to today: its reads are billed, so per-post metrics sync is opt-in per channel (`metadata.metricsSyncEnabled`, toggled on the Channels page) and each post is read 1, 3, 7 and 14 days after it is published. `POST /api/analytics/refresh` will not produce X figures for a channel that has not opted in, and does not read an opted-in channel's posts ahead of those ages.\n\n`conditionalMetrics` maps a platform in the window to metrics that are supported but permission-gated \u2014 a 0 there means \"may not be readable\", not \"no such metric\". Today Facebook appears for `impressions`, `reach`, `clicks` and `engagementRate`, and TikTok for `reach`, `saves` and `clicks`, which only accounts that have granted TikTok insights report.\n\nEach post in `topPosts`/`allPosts` carries both a post-level `engagementRate` and, inside `platformMetrics[]`, a per-channel `engagementRate`. They are NOT the same number: the post-level value is the mean of the post's channels that reported a non-zero rate, while `platformMetrics[].engagementRate` is that one channel's own rate (engagements \u00f7 impressions). Render the per-channel value next to per-channel counters \u2014 using the post-level average there shows one network's percentage beside another network's zeros. Both are basis points (325 = 3.25%).\n\n`totalLinkClicks` (and `linkClicks` on each entry of `byPlatform`, `byDay`, `topPosts`, `allPosts` and `platformMetrics`) counts clicks on bulkpubli.sh short links, measured by BulkPublish rather than reported by the platform. It is deliberately NOT folded into `totalClicks`/`clicks`, which are the platform's own click figures: one visit can register in both, so adding them would double-count. Because we measure it ourselves it is available on every platform, including those listed in `unmeasuredPlatforms`, and it appears in `supportedTotals`/`metricSupport` for all of them. Bot and link-preview traffic is excluded. Zero for organizations that have not enabled Link Tracking.\n\n**Added 2026-09-03.** `byDay[]` entries now carry every metric (`impressions`, `reach`, `likes`, `comments`, `shares`, `saves`, `clicks`, `videoViews`, `linkClicks`, `engagements`, `posts`) plus `platforms`: the same bucket per platform for that day. `byPlatform` entries carry the same full set. `byChannel[]` lists `{channelId, platform, accountName, \u2026same metrics\u2026}` per channel. Each post in `topPosts`/`allPosts` also has `reach`, `engagements`, `postFormat` (`post`|`thread`), `mediaType` (`text`|`image`|`video`) and `labels[] {id, name, color}`; each `platformMetrics[]` entry has `channelId`, `accountName`, `reach`, `engagements` and `fetchedAt`. `publishedCount` is the number of published post_platform rows in the window. `filters` echoes the parsed filter set. With `compare=1`, `previous` holds the `total*`/`avgEngagementRate`/`publishedCount` fields and `byDay` for the preceding window (or `null` if unavailable) and `previousWindow` says which window that is.\n\nWith `bestTimes=1`, `bestTimes` is `{timezone, postCount, excludedPosts, minPosts, slots[], best[], enoughData}`. Each slot is `{weekday, hour, posts, avgEngagements, avgImpressions}`: `weekday` is `monday`..`sunday` and `hour` 0..23, both in `timezone`; `slots` lists only slots with at least one post, Monday 00:00 first; `avgImpressions` is `null` when no post in the slot reports impressions. `best` is up to 5 slots with at least `minPosts` (3) posts, highest `avgEngagements` first. `posts` counts each network a post went to separately.\n\nWith `vsMedian=1`, each `platformMetrics[]` entry carries `vsMedian: {impressions: number|null, engagements: number|null, basis: integer}`; see the `vsMedian` parameter for when a value is `null`."
+            "description": "Engagement data including totalImpressions, totalReach, totalLikes, totalComments, totalShares, totalSaves, totalClicks, totalVideoViews, avgEngagementRate, byPlatform, byDay, topPosts, allPosts, and unmeasuredPlatforms.\n\n`unmeasuredPlatforms` lists platforms present in the window that cannot report per-post metrics at all \u2014 either the platform has no readable metrics API (Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS) or, for LinkedIn, the channel is a personal/profile account (share statistics are exposed only for organization pages). Their rows still appear in every total with zeroes, so a zero for one of these platforms means \"not reported\", not \"measured zero\". Each entry in a post's `platformMetrics` carries the same signal as `metricsSupported`, which is also `false` (with `supportedMetrics` reduced to `linkClicks`) for an X post that has no snapshot because its channel has not opted into metrics sync.\n\nAll figures come from the stored `post_metrics` snapshot, synced every 6 hours (or on demand via `POST /api/analytics/refresh`) \u2014 not a live read of the platform.\n\n`metricSupport` maps each platform present in the window to the list of metric keys its API can actually report (`impressions`, `reach`, `likes`, `comments`, `shares`, `saves`, `clicks`, `videoViews`, `engagementRate`). Anything not listed is stored as 0 by the metrics sync because the platform has no such field \u2014 it is NOT a measurement. For example X reports impressions/likes/comments/shares/saves (bookmarks), so `reach`, `clicks` and `videoViews` are always 0 for X rows; Bluesky and Mastodon report no impressions, so `engagementRate` is always 0 for them; Pinterest reports no reach; YouTube reports no shares, reach or impressions (its views are `videoViews`), so it has no `engagementRate` and adds 0 to every `engagements` figure, because YouTube's API policies do not allow figures derived from its data; Discord reports likes (reaction counts) and comments (thread replies) only.\n\n`supportedTotals` is the union of `metricSupport` across the window \u2014 the org-wide `total*` fields are only measurements for keys listed here. A key absent from `supportedTotals` should be rendered as \u201cnot available\u201d (a dash), never as 0. `partialTotals` maps a supported metric key to the platforms in the window that do NOT report it, so a consumer can note that the total covers only a subset of posts.\n\nEach entry of a post's `platformMetrics` also carries `supportedMetrics` (same per-platform list) alongside `metricsSupported`. `supportedMetrics` can also depend on the post type: an Instagram story lists only `impressions`, `reach`, `comments` (story replies) and `engagementRate`, because story insights have no likes, saves or shares.\n\nFacebook's `impressions`, `reach`, `clicks` and `engagementRate` come from the Page Insights edge and require the `read_insights` permission; without it they stay 0 even though the metric is listed as supported.\n\n`metricsDisabledChannels` lists channels published to in the window whose metrics sync is switched off, so their posts contribute zeroes to every total. X is the only platform this applies to today: its reads are billed, so per-post metrics sync is opt-in per channel (`metadata.metricsSyncEnabled`, toggled on the Channels page) and each post is read 1, 3, 7 and 14 days after it is published. `POST /api/analytics/refresh` will not produce X figures for a channel that has not opted in, and does not read an opted-in channel's posts ahead of those ages.\n\n`conditionalMetrics` maps a platform in the window to metrics that are supported but permission-gated \u2014 a 0 there means \"may not be readable\", not \"no such metric\". Today Facebook appears for `impressions`, `reach`, `clicks` and `engagementRate`, and TikTok for `reach`, `saves` and `clicks`, which only accounts that have granted TikTok insights report.\n\nEach post in `topPosts`/`allPosts` carries both a post-level `engagementRate` and, inside `platformMetrics[]`, a per-channel `engagementRate`. They are NOT the same number: the post-level value is the mean of the post's channels that reported a non-zero rate, while `platformMetrics[].engagementRate` is that one channel's own rate (engagements \u00f7 impressions). Render the per-channel value next to per-channel counters \u2014 using the post-level average there shows one network's percentage beside another network's zeros. Both are basis points (325 = 3.25%).\n\n`totalLinkClicks` (and `linkClicks` on each entry of `byPlatform`, `byDay`, `topPosts`, `allPosts` and `platformMetrics`) counts clicks on bulkpubli.sh short links, measured by BulkPublish rather than reported by the platform. It is deliberately NOT folded into `totalClicks`/`clicks`, which are the platform's own click figures: one visit can register in both, so adding them would double-count. Because we measure it ourselves it is available on every platform, including those listed in `unmeasuredPlatforms`, and it appears in `supportedTotals`/`metricSupport` for all of them. Bot and link-preview traffic is excluded. Zero for organizations that have not enabled Link Tracking.\n\n**Added 2026-09-03.** `byDay[]` entries now carry every metric (`impressions`, `reach`, `likes`, `comments`, `shares`, `saves`, `clicks`, `videoViews`, `linkClicks`, `engagements`, `posts`) plus `platforms`: the same bucket per platform for that day. `byPlatform` entries carry the same full set. `byChannel[]` lists `{channelId, platform, accountName, \u2026same metrics\u2026}` per channel. Each post in `topPosts`/`allPosts` also has `reach`, `engagements`, `postFormat` (`post`|`thread`), `mediaType` (`text`|`image`|`video`) and `labels[] {id, name, color}`; each `platformMetrics[]` entry has `channelId`, `accountName`, `reach`, `engagements` and `fetchedAt`. `publishedCount` is the number of published post_platform rows in the window. `filters` echoes the parsed filter set (`postTypes` only when that filter was sent). With `compare=1`, `previous` holds the `total*`/`avgEngagementRate`/`publishedCount` fields and `byDay` for the preceding window (or `null` if unavailable) and `previousWindow` says which window that is.\n\nWith `bestTimes=1`, `bestTimes` is `{timezone, postCount, excludedPosts, minPosts, slots[], best[], enoughData}`. Each slot is `{weekday, hour, posts, avgEngagements, avgImpressions}`: `weekday` is `monday`..`sunday` and `hour` 0..23, both in `timezone`; `slots` lists only slots with at least one post, Monday 00:00 first; `avgImpressions` is `null` when no post in the slot reports impressions. `best` is up to 5 slots with at least `minPosts` (3) posts, highest `avgEngagements` first. `posts` counts each network a post went to separately.\n\nWith `vsMedian=1`, each `platformMetrics[]` entry carries `vsMedian: {impressions: number|null, engagements: number|null, basis: integer}`; see the `vsMedian` parameter for when a value is `null`."
           },
           "400": {
             "description": "Invalid `from`/`to` date, or `tz` is not an IANA timezone name"
@@ -7795,7 +7829,7 @@
           "Analytics"
         ],
         "summary": "Account-level analytics",
-        "description": "Daily snapshots of followers, impressions, reach, and profile views per connected channel. Data is synced automatically every 4 hours. Accepts the shared `channelIds` / `platforms` filters; the post-level filters (`labelIds`, `postFormat`, `mediaType`, `compare`) have no meaning for account snapshots and are ignored.",
+        "description": "Daily snapshots of followers, impressions, reach, and profile views per connected channel. Data is synced automatically every 4 hours. Accepts the shared `channelIds` / `platforms` filters; the post-level filters (`labelIds`, `postFormat`, `mediaType`, `postTypes`, `compare`) have no meaning for account snapshots and are ignored.",
         "parameters": [
           {
             "name": "channelId",
@@ -8070,6 +8104,16 @@
                 "image",
                 "video"
               ]
+            }
+          },
+          {
+            "name": "postTypes",
+            "in": "query",
+            "required": false,
+            "description": "**optional** — Comma-separated post types: what a destination was published as. `post` (text or one photo), `video`, `reel`, `short`, `story`, `spotlight`, `carousel` (several photos or videos in one post, whatever the network calls it), `thread`, `poll`, `article`, `document`, `event`, `offer`, `repost`, or `unknown` when the stored post does not say. The type belongs to each destination, not to the post: one post can be a `reel` on Instagram and a `video` on LinkedIn, and only the matching destinations are counted. A post sent without a type is classified by what was published. YouTube videos are a `short` when they are vertical or square and at most 3 minutes long, whichever type was chosen. Unknown values are ignored. All other filters must match the same destination.",
+            "schema": {
+              "type": "string",
+              "example": "reel,story"
             }
           },
           {
@@ -8395,6 +8439,20 @@
                   "contentTemplate": {
                     "type": "string"
                   },
+                  "platformContent": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Optional. A platform's own caption for every post the schedule creates, keyed by platform, e.g. { \"x\": \"Short version\" }. A platform that is not listed gets contentTemplate. Not used by a thread, whose text is its threadParts. Values must be strings (400 otherwise). Lengths are not checked here: a caption over its platform's limit fails when the post publishes."
+                  },
+                  "labelIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Optional. IDs of post labels to put on every post the schedule creates (list them with GET /api/labels?type=post). A label that is not a post label of this organization is refused with 403, and a label name with 400. A label deleted later is left off the posts created after that."
+                  },
                   "isActive": {
                     "type": "boolean",
                     "default": true
@@ -8613,6 +8671,20 @@
                   },
                   "contentTemplate": {
                     "type": "string"
+                  },
+                  "platformContent": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Optional. A platform's own caption for every post the schedule creates, keyed by platform, e.g. { \"x\": \"Short version\" }. A platform that is not listed gets contentTemplate. Not used by a thread, whose text is its threadParts. Values must be strings (400 otherwise). Lengths are not checked here: a caption over its platform's limit fails when the post publishes. Sending it replaces the stored object (not merged), and {} removes every caption; omit to keep it."
+                  },
+                  "labelIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Optional. IDs of post labels to put on every post the schedule creates (list them with GET /api/labels?type=post). A label that is not a post label of this organization is refused with 403, and a label name with 400. A label deleted later is left off the posts created after that. Sending it replaces the stored list, and [] removes every label; omit to keep it."
                   },
                   "isActive": {
                     "type": "boolean",
@@ -9507,7 +9579,7 @@
           "Utilities"
         ],
         "summary": "Generate an AI caption",
-        "description": "Generate, rephrase, improve, shorten, expand or restyle a caption, apply your own instruction to a selected passage (action=custom), or caption an image. Consumes one AI run-unit (image = 2) from the plan's monthly allowance, then from purchased credits. Returns up to several variants plus a usage snapshot. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
+        "description": "Generate, rephrase, improve, shorten, expand or restyle a caption, apply your own instruction to a selected passage (action=custom), caption an image, or describe one as alt text (action=alt_text: one plain description, at most 1000 characters, no hashtags or emojis; it is returned, not saved, so store it with PATCH /api/media/{id}). Consumes one AI run-unit (image and alt_text = 2) from the plan's monthly allowance, then from purchased credits. Returns up to several variants plus a usage snapshot. Requires a role that can edit posts (owner, admin, approver, contributor); viewers get 403 FORBIDDEN.",
         "requestBody": {
           "required": true,
           "content": {
@@ -9531,7 +9603,8 @@
                       "fix",
                       "tone",
                       "custom",
-                      "image"
+                      "image",
+                      "alt_text"
                     ],
                     "description": "What to do."
                   },
@@ -9545,7 +9618,7 @@
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "Topic or instruction. Required for action=generate (what the caption should be about) and for action=custom (what to do to the passage). Optional extra context for action=image. The fixed edit actions carry their own instruction and ignore it."
+                    "description": "Topic or instruction. Required for action=generate (what the caption should be about) and for action=custom (what to do to the passage). Optional extra context for action=image; ignored by action=alt_text. The fixed edit actions carry their own instruction and ignore it."
                   },
                   "platform": {
                     "type": "string",
@@ -9565,7 +9638,7 @@
                   "imageUrl": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Public image URL. Required for action=image."
+                    "description": "URL of an image in your media library. Required for action=image and action=alt_text."
                   }
                 }
               }

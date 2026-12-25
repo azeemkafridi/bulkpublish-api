@@ -31,8 +31,8 @@ on real accounts.
    immediately, to a live audience, and cannot be undone from here.
 2. **Never invent a channel id.** Call `list_channels` and use what it
    returns. A guessed id either fails or posts to the wrong account.
-3. **Ask before deleting.** `delete_post` on a published post does not
-   retract what already went out.
+3. **Ask before deleting.** `delete_post` removes a post from BulkPublish
+   only: anything already published stays live on its network.
 4. **Adapt per network rather than pasting one text everywhere.** Use
    `platformContent` for per-channel copy. A 3,000-character LinkedIn post
    truncated into a tweet reads like a mistake, because it is one.
@@ -226,8 +226,8 @@ Uploaded media is kept by default. `deleteMediaAfterPublish` defaults to
 ## Analytics
 
 `get_analytics` takes a required `from` and `to` in ISO date form, plus
-optional `channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType` and
-`compare`. Set `compare: true` to get the previous equal-length window back
+optional `channelIds`, `platforms`, `labelIds`, `postFormat`, `mediaType`,
+`postTypes` (e.g. `reel,story`) and `compare`. Set `compare: true` to get the previous equal-length window back
 alongside the current one. It is only available for windows of 15 days or
 fewer, so it answers "is this week better than last week", not month over
 month.

@@ -642,6 +642,11 @@ class Schedule(TypedDict, total=False):
     timezone: str
     isActive: bool
     contentTemplate: str
+    # Per-platform captions used instead of contentTemplate; {} when none.
+    platformContent: Dict[str, str]
+    # Post labels put on every post the schedule creates; may include a label
+    # deleted since, which is ignored. [] when none.
+    labelIds: List[int]
     mediaFileIds: List[int]
     # Which of mediaFileIds each platform gets on every run; a platform not
     # listed gets all of them. None when not set.
