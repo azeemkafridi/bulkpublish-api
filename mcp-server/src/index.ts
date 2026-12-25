@@ -29,6 +29,20 @@ import { WIDGET_HTML } from "./ui/widgets.generated.js";
 import { installTasks, MemoryTaskStore, type TaskStore } from "./tasks.js";
 import { registerPrompts } from "./prompts.js";
 import { rememberMediaTypes, knownMediaTypes } from "./media-types.js";
+import {
+  NETWORKS,
+  NETWORK_NAMES,
+  networkDescription,
+  networkInstructions,
+  networkRefusal,
+  networkTitle,
+  networkToolNote,
+  scopeData,
+  scopeListing,
+  scopePath,
+  servesOnNetwork,
+  type Network,
+} from "./network.js";
 
 const MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -178,6 +192,12 @@ const BASE_URL = (
 // requestContext.run({ apiKey }), so every tool call uses that caller's key and
 // the process never holds a shared key.
 export const requestContext = new AsyncLocalStorage<{ apiKey?: string }>();
+// The network of the single-network endpoint a tool call arrived on
+// (/mcp/instagram, …). Set around tools/call by the servers networkServerFactory
+// builds; the tool wrappers read it to refuse other networks' channels and
+// posts, and api() to narrow what the call reads (scopePath / scopeData in
+// src/network.ts). Never set for /mcp, /mcp/full or the stdio server.
+const networkScope = new AsyncLocalStorage<Network>();
 function activeApiKey(): string | undefined {
   return requestContext.getStore()?.apiKey ?? API_KEY;
 }
@@ -222,6 +242,16 @@ const PLATFORM_ENUM = z.enum([
   "shopify",
   "webflow",
 ]);
+
+// Every published platform has a single-network endpoint (src/network.ts), and
+// only those: the two lists must name the same platforms, or the server does not
+// start (a health check then keeps the previous version serving).
+if (
+  PLATFORM_ENUM.options.length !== NETWORKS.length ||
+  PLATFORM_ENUM.options.some((p) => !NETWORKS.includes(p as Network))
+) {
+  throw new Error("NETWORK_NAMES in src/network.ts must list exactly the platforms of PLATFORM_ENUM.");
+}
 
 /**
  * A poll on one thread part. Same rules as the REST API (2-4 options of 1-25
@@ -848,6 +878,8 @@ async function api<T = unknown>(
   path: string,
   body?: unknown
 ): Promise<ApiResponse<T>> {
+  const network = networkScope.getStore();
+  if (network) path = scopePath(network, method, path);
   const url = `${BASE_URL}${path}`;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${activeApiKey()}`,
@@ -860,8 +892,9 @@ async function api<T = unknown>(
     body: body ? JSON.stringify(body) : undefined,
   });
 
-  const data = (await res.json().catch(() => ({}))) as T;
+  let data = (await res.json().catch(() => ({}))) as T;
   if (res.ok && path.startsWith("/api/media")) rememberMediaTypes(activeApiKey(), data);
+  if (res.ok && network) data = scopeData(network, method, path, data) as T;
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -1764,14 +1797,67 @@ const SERVER_INFO: ConstructorParameters<typeof McpServer>[0] = {
   ],
 };
 
+// A single-network endpoint introduces itself as that network's: its own name
+// (so a client holding several connections can tell them apart), title,
+// description and instructions. Everything else is the general server's.
+function serverInfoFor(network?: Network): ConstructorParameters<typeof McpServer>[0] {
+  if (!network) return SERVER_INFO;
+  return { ...SERVER_INFO, name: `bulkpublish-${network}`, title: networkTitle(network), description: networkDescription(network) };
+}
+function instructionsFor(network?: Network): string {
+  return network ? networkInstructions(network) : SERVER_INSTRUCTIONS;
+}
+
+// The network's own post types and options, read from the same schemas
+// create_post validates with, so the sentence cannot drift from them. Put at the
+// front of create_post's description on that network's endpoint.
+type ZodLike = { unwrap?: () => ZodLike; shape?: Record<string, unknown>; options?: unknown[] };
+function bare(s: unknown): ZodLike | undefined {
+  let cur = s as ZodLike | undefined;
+  for (let i = 0; cur && typeof cur.unwrap === "function" && i < 5; i++) cur = cur.unwrap();
+  return cur;
+}
+function networkOptionsSummary(network: Network): string {
+  const N = NETWORK_NAMES[network];
+  const parts: string[] = [];
+  const types = bare(bare(POST_TYPE_OVERRIDES_SCHEMA)?.shape?.[network])?.options;
+  if (Array.isArray(types) && types.length) {
+    parts.push(`${N} post types (postTypeOverrides.${network}): ${types.join(", ")}.`);
+  }
+  let opts = bare(bare(PLATFORM_SPECIFIC_SCHEMA)?.shape?.[network]);
+  // Discord, Telegram, Tumblr, Snapchat and the article destinations accept the
+  // options flat or keyed by channel id; the flat object carries the keys.
+  if (opts && !opts.shape && Array.isArray(opts.options)) {
+    opts = opts.options.map(bare).find((o) => o?.shape);
+  }
+  const keys = opts?.shape ? Object.keys(opts.shape) : [];
+  if (keys.length) parts.push(`${N} options (platformSpecific.${network}): ${keys.join(", ")}.`);
+  return parts.join(" ");
+}
+
 // Build a fully-registered MCP server instance. Called once for stdio (below)
 // and once per profile by the hosted HTTP server, which gives each request its
 // own server over those definitions (createServerFactory) and its caller's API
-// key via requestContext.
+// key via requestContext. With `network`, the server of that network's endpoint
+// (see networkServerFactory).
 export function createServer(
-  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore } = {}
+  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore; network?: Network } = {}
+): McpServer {
+  if (opts.network) return createServerFactory(opts)({ tasks: opts.tasks });
+  return buildServer(opts);
+}
+
+// `forNetworks` builds the one registry every single-network endpoint of a
+// profile shares: the profile's tools that any network serves, each wrapped to
+// act on the network of the call (networkScope). Without it, the general server,
+// exactly as it has always been.
+function buildServer(
+  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore; forNetworks?: boolean }
 ): McpServer {
   const profile: ToolProfile = opts.profile ?? "full";
+  const forNetworks = opts.forNetworks === true;
+  const serves = (name: string): boolean =>
+    toolInProfile(name, profile) && (!forNetworks || NETWORKS.some((n) => servesOnNetwork(name, n)));
   // Hosted (src/http.ts): the tools run on OUR machine, not the caller's, so
   // anything that reads the local filesystem must refuse rather than hand a
   // remote caller the server's own files.
@@ -1940,12 +2026,31 @@ export function createServer(
         // review justification live. Unannotated tools do not ship.
         throw new Error(`Tool "${name}" has no TOOL_ANNOTATIONS entry.`);
       }
-      if (!toolInProfile(name, profile)) {
-        // Outside the active profile: skip registration entirely. Callers
-        // ignore the returned handle, so a disabled stub is enough.
+      if (!serves(name)) {
+        // Outside the active profile (or not served on this network): skip
+        // registration entirely. Callers ignore the returned handle, so a
+        // disabled stub is enough.
         return { enabled: false, disable() {}, enable() {}, update() {}, remove() {} };
       }
       servedTools.add(name);
+      if (forNetworks) {
+        // Refuse a channel, post or destination of another network before the
+        // call runs; the call itself then runs with its reads narrowed to the
+        // network (api() reads networkScope). The lookups the refusal makes run
+        // outside the scope, so they see which network a foreign channel is on.
+        // Wrapped before the structuredContent wrapper below, so a refusal is
+        // flagged isError like any other "Error: …" answer.
+        const run = args[TOOL_SLOT.handler] as (...a: unknown[]) => unknown;
+        args[TOOL_SLOT.handler] = async (...cbArgs: unknown[]) => {
+          const network = networkScope.getStore();
+          if (!network) return run(...cbArgs);
+          const refused = await networkScope.exit(() =>
+            networkRefusal(name, network, cbArgs[0], { api, formatError: formatResponse })
+          );
+          if (refused) return { content: [{ type: "text" as const, text: refused }], isError: true };
+          return run(...cbArgs);
+        };
+      }
       if (!args[TOOL_SLOT.title]) args[TOOL_SLOT.title] = ann.title; // plain tools have none
       // Output schema + structuredContent for the plain tools. The widgets set
       // both themselves, so only fill an empty slot. Both halves must land
@@ -4622,7 +4727,7 @@ function registerWidget(config: {
     args: Record<string, any>
   ) => Promise<{ text: string; data: Record<string, unknown> }>;
 }): void {
-  if (!toolInProfile(config.tool, profile)) return; // resource + tool both stay out
+  if (!serves(config.tool)) return; // resource + tool both stay out
   const uri = `ui://bulkpublish/${config.widget}`;
   // Widgets render in a sandboxed iframe with no same-origin server, and the
   // host blocks any origin we don't declare. The composer + view_media show
@@ -5478,8 +5583,11 @@ if (!HIDE_BILLING_TOOLS) {
     }
   );
 
-  // Prompts: each is listed only when every tool it needs is served here.
-  registerPrompts(server, { has: (t) => servedTools.has(t), hosted });
+  // Prompts: each is listed only when every tool it needs is served here. A
+  // single-network endpoint lists none: the briefs are written for posting
+  // across networks, and a brief that names other networks would contradict a
+  // connection that refuses them.
+  if (!forNetworks) registerPrompts(server, { has: (t) => servedTools.has(t), hosted });
 
   // A trimmed profile must not point the model at a tool it does not serve:
   // the ChatGPT directory scan flags that as claiming a capability the server
@@ -5487,13 +5595,15 @@ if (!HIDE_BILLING_TOOLS) {
   // so the listing is rewritten here instead, phrase by phrase; the full
   // profile keeps every pointer. check:annotations fails on any reference
   // left over, so a new one cannot ship unnoticed.
-  if (profile !== "full") {
+  // The shared registry of the single-network endpoints is listed per network
+  // instead (networkListing), from the definitions as registered.
+  if (profile !== "full" && !forNetworks) {
     const low = server.server as unknown as { _requestHandlers?: Map<string, (...a: unknown[]) => Promise<unknown>> };
     const list = low._requestHandlers?.get("tools/list");
     if (typeof list !== "function") {
       throw new Error("tools/list handler not found — update the reference rewrite for this SDK version.");
     }
-    const served = new Set(Object.keys(TOOL_ANNOTATIONS).filter((n) => toolInProfile(n, profile)));
+    const served = new Set(Object.keys(TOOL_ANNOTATIONS).filter(serves));
     low._requestHandlers!.set("tools/list", async (...a: unknown[]) => {
       const result = (await list(...a)) as { tools: unknown[] };
       return { ...result, tools: result.tools.map((t) => withoutUnservedRefs(t, served)) };
@@ -5524,9 +5634,64 @@ if (!HIDE_BILLING_TOOLS) {
  * would let one caller's state reach the next.
  */
 export function createServerFactory(
-  opts: { profile?: ToolProfile; hosted?: boolean } = {}
+  opts: { profile?: ToolProfile; hosted?: boolean; network?: Network } = {}
 ): (perServer?: { tasks?: TaskStore }) => McpServer {
-  const template = createServer(opts);
+  if (opts.network) return networkServerFactory(opts.profile ?? "full", opts.hosted ?? false, opts.network);
+  return factoryOver(buildServer(opts), SERVER_INFO, SERVER_INSTRUCTIONS);
+}
+
+/**
+ * The servers of one single-network endpoint (/mcp/instagram, …).
+ *
+ * Every network of a profile shares ONE registry (buildServer with
+ * forNetworks), built the first time any of them is asked for: seventeen
+ * registries of their own cost about 130 MB and three seconds of start-up. What
+ * differs per network is applied per server instead: the name, title and
+ * instructions it introduces itself with, its listing (networkListing), and the
+ * network every tools/call runs under (networkScope), which the shared tool
+ * wrappers read.
+ */
+function networkServerFactory(
+  profile: ToolProfile,
+  hosted: boolean,
+  network: Network
+): (perServer?: { tasks?: TaskStore }) => McpServer {
+  const key = `${profile}:${hosted}`;
+  let shared = networkRegistries.get(key);
+  if (!shared) {
+    shared = buildServer({ profile, hosted, forNetworks: true });
+    networkRegistries.set(key, shared);
+  }
+  return factoryOver(shared, serverInfoFor(network), instructionsFor(network), network);
+}
+const networkRegistries = new Map<string, McpServer>();
+
+/**
+ * A tool definition as a network's endpoint lists it: only the tools served
+ * there, each description opening with what this connection limits (and, for
+ * create_post, the network's own post types and options), no pointer to a tool
+ * that is not served, and platform enums and option objects narrowed to the
+ * network (scopeListing).
+ */
+function networkListing(tools: readonly Tool[], network: Network): Tool[] {
+  const served = new Set(tools.map((t) => t.name).filter((n) => servesOnNetwork(n, network)));
+  return tools
+    .filter((t) => served.has(t.name))
+    .map((t) => {
+      const note = [networkToolNote(t.name, network), t.name === "create_post" ? networkOptionsSummary(network) : ""]
+        .filter(Boolean)
+        .join(" ");
+      const described = note && typeof t.description === "string" ? { ...t, description: `${note} ${t.description}` } : t;
+      return scopeListing(withoutUnservedRefs(described, served), network);
+    });
+}
+
+function factoryOver(
+  template: McpServer,
+  info: ConstructorParameters<typeof McpServer>[0],
+  instructions: string,
+  network?: Network
+): (perServer?: { tasks?: TaskStore }) => McpServer {
   const source = template as unknown as Record<string, unknown>;
   for (const field of SHARED_REGISTRIES) {
     if (!source[field] || typeof source[field] !== "object") {
@@ -5554,7 +5719,8 @@ export function createServerFactory(
       if (typeof list !== "function") {
         throw new Error("tools/list handler not found — update createServerFactory for this SDK version.");
       }
-      return deepFreeze((await list({ method: "tools/list" }, undefined)).tools);
+      const tools = (await list({ method: "tools/list" }, undefined)).tools;
+      return deepFreeze(network ? networkListing(tools, network) : tools);
     })().catch((err) => {
       listed = undefined; // a failure must not be what everyone gets from now on
       throw err;
@@ -5563,14 +5729,41 @@ export function createServerFactory(
   return ({ tasks } = {}) => {
     // Declaring the capabilities makes the constructor install the tools,
     // resources and prompts handlers, which look things up in these fields.
-    const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS, capabilities });
+    const server = new McpServer(info, { instructions, capabilities });
     const target = server as unknown as Record<string, unknown>;
     for (const field of SHARED_REGISTRIES) target[field] = source[field];
     server.server.setRequestHandler("tools/list", async () => ({ tools: await listTools() }));
+    if (network) runCallsOnNetwork(server, network, listTools);
     // Tasks wrap this instance's own handlers, so they cannot be shared.
     if (tasks) installTasks(server, { store: tasks, caller: activeApiKey });
     return server;
   };
+}
+
+/**
+ * Every tools/call on a network's server runs under that network, and a tool
+ * the shared registry holds but this network does not serve (update_channel
+ * anywhere but X) is answered as unavailable. Installed before tasks, which
+ * wrap this handler, so a call run as a task keeps its network too.
+ */
+function runCallsOnNetwork(server: McpServer, network: Network, listTools: () => Promise<Tool[]>): void {
+  const low = server.server as unknown as {
+    _requestHandlers?: Map<string, (request: { params?: { name?: unknown } }, ctx: unknown) => Promise<unknown>>;
+  };
+  const call = low._requestHandlers?.get("tools/call");
+  if (typeof call !== "function") {
+    throw new Error("tools/call handler not found — update runCallsOnNetwork for this SDK version.");
+  }
+  low._requestHandlers!.set("tools/call", async (request, ctx) => {
+    const name = request?.params?.name;
+    if (typeof name === "string" && !(await listTools()).some((t) => t.name === name)) {
+      return {
+        content: [{ type: "text", text: `Error: ${name} is not available on this ${NETWORK_NAMES[network]} connection.` }],
+        isError: true,
+      };
+    }
+    return networkScope.run(network, () => call(request, ctx));
+  });
 }
 
 /** Where McpServer keeps what was registered on it; its handlers read these. */

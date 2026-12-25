@@ -36,7 +36,7 @@ after(() => {
 
 const BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
-for (const path of ["/mcp", "/mcp/full"]) {
+for (const path of ["/mcp", "/mcp/full", "/mcp/instagram", "/mcp/gmb"]) {
   test(`${path}: a browser gets the setup page`, async () => {
     const res = await fetch(BASE + path, { headers: { Accept: BROWSER } });
     assert.equal(res.status, 200);
@@ -96,4 +96,69 @@ test("the older card is still served, with its fields intact", async () => {
   assert.equal(card.serverUrl, `${PUBLIC}/mcp`);
   assert.ok(Array.isArray(card.tools) && card.tools.length > 0);
   assert.equal(card.remotes[0].url, `${PUBLIC}/mcp`);
+});
+
+// --- Single-network endpoints ------------------------------------------------
+
+test("a network's setup page and card are about that network", async () => {
+  const html = await (await fetch(`${BASE}/mcp/instagram`, { headers: { Accept: BROWSER } })).text();
+  assert.match(html, /<title>Connect BulkPublish for Instagram to your AI assistant<\/title>/);
+  assert.ok(html.includes(`href="${PUBLIC}/mcp/instagram/server-card"`));
+  assert.ok(html.includes(`${PUBLIC}/mcp</code>`), "points at the general endpoint");
+  const card = (await (await fetch(`${BASE}/mcp/instagram/server-card`)).json()) as Record<string, any>;
+  assert.equal(card.name, "io.github.azeemkafridi/bulkpublish-instagram");
+  assert.equal(card.title, "BulkPublish for Instagram");
+  // The general page does not change.
+  const general = await (await fetch(`${BASE}/mcp`, { headers: { Accept: BROWSER } })).text();
+  assert.match(general, /<title>Connect BulkPublish to your AI assistant<\/title>/);
+});
+
+test("every endpoint has its own protected-resource document, the rest identical", async () => {
+  const doc = async (path: string) => (await (await fetch(`${BASE}/.well-known/oauth-protected-resource${path}`)).json()) as Record<string, any>;
+  const general = await doc("/mcp");
+  assert.equal(general.resource, `${PUBLIC}/mcp`);
+  assert.deepEqual(await doc(""), general, "the root alias still names /mcp");
+  for (const network of ["instagram", "linkedin", "gmb", "webflow"]) {
+    const d = await doc(`/mcp/${network}`);
+    assert.equal(d.resource, `${PUBLIC}/mcp/${network}`);
+    assert.match(d.resource_name, /^BulkPublish for /);
+    const { resource: _r, resource_name: _n, ...rest } = d;
+    const { resource: _gr, resource_name: _gn, ...generalRest } = general;
+    assert.deepEqual(rest, generalRest, network);
+  }
+  // Serving a network document must not have changed the shared one.
+  assert.equal((await doc("/mcp")).resource, `${PUBLIC}/mcp`);
+});
+
+test("a network endpoint challenges a keyless call with its own document", async () => {
+  const res = await fetch(`${BASE}/mcp/instagram`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }),
+  });
+  assert.equal(res.status, 401);
+  assert.equal(res.headers.get("www-authenticate"), `Bearer resource_metadata="${PUBLIC}/.well-known/oauth-protected-resource/mcp/instagram"`);
+});
+
+test("a network endpoint lists that network's tools; an unknown network is not an endpoint", async () => {
+  const list = async (path: string) => {
+    const res = await fetch(BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    });
+    return ((await res.json()) as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name);
+  };
+  const general = await list("/mcp");
+  const x = await list("/mcp/x");
+  assert.ok(x.includes("create_post") && x.includes("update_channel"));
+  assert.ok(x.every((n) => general.includes(n)), "a network serves a subset of /mcp");
+  // On X a network endpoint can serve every core tool; Instagram has no use for update_channel.
+  const instagram = await list("/mcp/instagram");
+  assert.ok(!instagram.includes("update_channel"));
+  assert.ok(instagram.length < general.length);
+  for (const path of ["/mcp/whatsapp", "/mcp/nope"]) {
+    const res = await fetch(BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(res.status, 404, path);
+  }
 });
