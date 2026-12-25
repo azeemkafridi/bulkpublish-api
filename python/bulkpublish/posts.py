@@ -388,12 +388,12 @@ class PostsResource:
                   comments are not supported on Snapchat.
                 - **shopify** (Shopify Blog): Optional: ``title`` (max 255 chars; defaults to the
                   first line of the text, which is then left out of the body), ``excerpt``
-                  (summary, max 1000), ``tags`` (list of up to 50 strings), ``draft`` (default
+                  (summary, max 1000), ``tags`` (up to 50 strings of 100 chars), ``draft`` (default
                   ``False``; ``True`` saves the article hidden in Shopify), ``authorName`` (max
                   100, defaults to the store's name). Images only, and only the first is used.
                 - **webflow** (Webflow CMS): Optional: ``title`` (max 256 chars; defaults as
                   above), ``excerpt`` (max 1000, used only when the collection has a summary
-                  field), ``slug`` (lowercase letters, numbers and hyphens; defaults to the
+                  field), ``slug`` (max 200, lowercase letters, numbers and hyphens; defaults to the
                   title), ``draft`` (default ``False``; ``True`` saves the item as a draft in
                   Webflow). Images only, no tags. A draft on either still reports
                   ``published``, with no ``platformUrl``. Neither supports first comments.

@@ -937,11 +937,11 @@ export interface CreatePostParams {
    *   `VALIDATION_ERROR` when the post is scheduled or published (drafts may be saved with it). First
    *   comments are not supported on Snapchat.
    * - **shopify** (Shopify Blog): Optional: `title` (max 255 chars; defaults to the first line of the text, which is then left
-   *   out of the body), `excerpt` (summary, max 1000), `tags` (string[], up to 50), `draft` (boolean, default `false`; `true`
+   *   out of the body), `excerpt` (summary, max 1000), `tags` (string[], up to 50 of 100 chars each), `draft` (boolean, default `false`; `true`
    *   saves the article hidden in Shopify), `authorName` (max 100, defaults to the store's name). Images only, and only the
    *   first is used. First comments are not supported
    * - **webflow** (Webflow CMS): Optional: `title` (max 256 chars; defaults as above), `excerpt` (max 1000, used only when the
-   *   collection has a summary field), `slug` (lowercase letters, numbers and hyphens; defaults to the title), `draft`
+   *   collection has a summary field), `slug` (max 200, lowercase letters, numbers and hyphens; defaults to the title), `draft`
    *   (boolean, default `false`; `true` saves the item as a draft in Webflow). Images only. No tags or first comments.
    *   A draft on either still reports `published`, with no `platformUrl`
    *

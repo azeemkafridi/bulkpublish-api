@@ -7,6 +7,7 @@ Node SDK **1.58.0** · Python **0.58.0** · MCP **1.69.0** · spec + Postman + g
 - **Two new platforms: `shopify` (Shopify Blog) and `webflow` (Webflow CMS).** They are article destinations on a site linked to your organization, not social networks. They are opening in stages: `GET /api/platforms` includes each one once your organization can connect it, on the Channels page.
 - **`platformSpecific.shopify`**: `title`, `excerpt`, `tags`, `draft`, `authorName`. **`platformSpecific.webflow`**: `title`, `excerpt`, `slug`, `draft`. Keyed by channel id, or flat for every channel of that platform. Without a title, the first line of the text becomes it. A `draft` still reports `published`, with no `platformUrl`.
 - Both take the post type `article`, up to 100,000 characters of plain text, and images only. Shopify Blog uses the first image. First comments, comments and metrics other than link clicks are not available on either.
+- A Webflow cover image over 4 MB is reduced to fit, except a GIF. `postTypeOverrides` also accepts `post` for these two, which older clients send.
 - MCP: both platforms in the tool inputs, with a `post_to_shopify` and a `post_to_webflow` prompt.
 - The `schedule-post` skill said first comments do not work on TikTok and Discord. They do.
 

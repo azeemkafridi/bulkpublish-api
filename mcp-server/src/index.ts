@@ -772,12 +772,12 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
     shopify: channelKeyedOrFlat(SHOPIFY_OPTIONS)
       .optional()
       .describe(
-        'Shopify Blog options, nested under the BulkPublish channel id: { "12": { "title": "How to care for linen", "tags": ["guides"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.'
+        'Shopify Blog (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { "12": { "title": "How to care for linen", "tags": ["guides"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.'
       ),
     webflow: channelKeyedOrFlat(WEBFLOW_OPTIONS)
       .optional()
       .describe(
-        'Webflow CMS options, nested under the BulkPublish channel id: { "12": { "title": "Inside our rebrand", "slug": "rebrand" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.'
+        'Webflow CMS (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { "12": { "title": "Inside our rebrand", "slug": "rebrand" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.'
       ),
   })
   .optional()

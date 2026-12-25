@@ -1627,7 +1627,7 @@
                 ]
               },
               "shopify": {
-                "description": "Shopify Blog options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
+                "description": "Shopify Blog (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
                 "anyOf": [
                   {
                     "type": "object",
@@ -1706,7 +1706,7 @@
                 ]
               },
               "webflow": {
-                "description": "Webflow CMS options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
+                "description": "Webflow CMS (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
                 "anyOf": [
                   {
                     "type": "object",
@@ -12849,7 +12849,7 @@
                 ]
               },
               "shopify": {
-                "description": "Shopify Blog options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
+                "description": "Shopify Blog (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
                 "anyOf": [
                   {
                     "type": "object",
@@ -12928,7 +12928,7 @@
                 ]
               },
               "webflow": {
-                "description": "Webflow CMS options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
+                "description": "Webflow CMS (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
                 "anyOf": [
                   {
                     "type": "object",

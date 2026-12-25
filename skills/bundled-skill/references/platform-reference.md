@@ -510,6 +510,8 @@ A video with `link` or `overlayText` must be vertical (9:16); photos of any shap
 
 ## Shopify Blog
 
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
 | Field | Value |
 |---|---|
 | Platform key | `shopify` |
@@ -530,7 +532,7 @@ Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
 |---|---|
 | `title` | Up to 255 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
 | `excerpt` | Summary shown on the blog page, up to 1,000 characters. |
-| `tags` | Array of up to 50 strings. |
+| `tags` | Array of up to 50 strings, up to 100 characters each. |
 | `draft` | Default `false`. `true` saves the article hidden in Shopify. |
 | `authorName` | Up to 100 characters. Defaults to the store's name. |
 
@@ -541,6 +543,8 @@ Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
 ---
 
 ## Webflow CMS
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
 
 | Field | Value |
 |---|---|
@@ -562,9 +566,9 @@ Keyed by **channel ID** (a flat object applies to every Webflow CMS channel).
 |---|---|
 | `title` | Up to 256 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
 | `excerpt` | Up to 1,000 characters. Fills the collection's summary field, if it has one. |
-| `slug` | Lowercase letters, numbers and hyphens. Made from the title when omitted; a taken one gets a short suffix. |
+| `slug` | Up to 200 lowercase letters, numbers and hyphens. Made from the title when omitted; a taken one gets a short suffix. |
 | `draft` | Default `false`. `true` saves the item as a draft in Webflow. |
 
-**Text:** plain text, up to 100,000 characters. **Media:** optional, images only (jpg, png, webp, gif, max 4MB each). The first fills the collection's image field and the rest follow the text.
+**Text:** plain text, up to 100,000 characters. **Media:** optional, images only (jpg, png, webp, gif). The first fills the collection's image field, which takes up to 4MB: a larger one is reduced to fit, except a GIF, which fails the item. The rest follow the text.
 
 **Gotchas:** tags are not supported. A collection that is new to the site refuses live items until the site has been published once in Webflow. Options sent outside `platformSpecific.webflow` are ignored, `draft` included. A draft still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
