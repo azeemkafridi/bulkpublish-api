@@ -66,6 +66,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
   that Facebook rejects leaves the video published with Facebook's own chosen
   frame rather than failing the post. Omit to let Facebook choose
 - `isAiGenerated` — boolean, `true` shows Facebook's "AI info" label (text, link and photo posts, Reels and video Stories; Facebook offers none on regular video posts or photo Stories, where it is ignored). On text, link and photo posts it is added a moment after publishing, and a refused label leaves the post published without it. Set it only when the user says the content was made with AI
+- `disablePreview` — boolean, `true` leaves off the link card a post with no media shows for its first link (default false). LinkedIn and Bluesky take it too, each set on its own
 
 **Mentions:** write `@[Acme Corp](facebook:page:PAGE_ID)` in `content` to mention a Page; it publishes as a real mention in the post text and in a first comment, and links only if that Page allows tagging. Ask the user for the Page ID if they want a real mention token; this connector cannot look one up. Other channels on the same post get plain `@Acme Corp`.
 
@@ -103,7 +104,8 @@ Every value `postTypeOverrides` accepts; the first is the default.
 - `locationId` — digits only: the numeric ID of a Facebook Page that has a location (not for Stories)
 - `coverUrl` — string, cover image URL for a video or Reel. Instagram accepts a cover image or a cover moment, never both, so this wins over `thumbnailTimestamp`
 - `isAiGenerated` — boolean, `true` shows Instagram's "AI info" label (feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself). Set it only when the user says the content was made with AI
-- `audio` — licensed music for a Reel: `{ audioId, audioVolume?, videoVolume? }`. `audioId` is the digits-only `id` of a track from `get_channel_options` on the Instagram channel (no `q` lists trending tracks, `q` searches); volumes are whole numbers 0 to 100 (default 100). Takes effect with `reel` or `feed_video`. **Only accounts connected through Facebook** (`metadata.connectionMethod: "facebook"` in `list_channels`) get music: on any other Instagram account the field is dropped and the Reel publishes without music, and the search answers `unavailable: "facebook_required"`. Tell the user to reconnect with Facebook rather than promising music. A silent video gets a silent sound track added to a copy so the music can apply
+- `isPaidPartnership` — boolean, `true` shows Instagram's "Paid partnership" label without naming a brand (feed photos, videos, Reels, Stories and carousels). **Only accounts connected through Facebook** (`metadata.connectionMethod: "facebook"`); on any other account it is ignored. Set it only when the user says the post is a paid partnership
+- `audio` — licensed music for a Reel: `{ audioId, audioVolume?, videoVolume? }`. `audioId` is the digits-only `id` of a track from `get_channel_options` on the Instagram channel (no `q` lists trending tracks, `q` searches); `audioVolume` is 1 to 100 and `videoVolume` 0 to 100 (default 100; an `audioVolume` of 0 is refused, so leave `audio` out to mute the music). Takes effect with `reel` or `feed_video`. **Only accounts connected through Facebook** (`metadata.connectionMethod: "facebook"` in `list_channels`) get music: on any other Instagram account the field is dropped and the Reel publishes without music, and the search answers `unavailable: "facebook_required"`. Tell the user to reconnect with Facebook rather than promising music. A silent video gets a silent sound track added to a copy so the music can apply
 
 **Mentions:** a plain `@username` in `content` is a mention; no token needed.
 
@@ -244,7 +246,7 @@ The two run on separate LinkedIn apps (company pages use the Community Managemen
 - `poll` — `{ question (up to 140 chars), options (2-4, up to 30 chars each), duration: ONE_DAY | THREE_DAYS (default) | SEVEN_DAYS | FOURTEEN_DAYS }`
 - `reshareId` — LinkedIn post link or `urn:li:share:` / `urn:li:ugcPost:` ID (activity links are rejected)
 - `thumbnailUrl` — public image URL (up to 10MB), cover for a video post
-- `visibility` — `PUBLIC` (default), `CONNECTIONS` (a Page publishes it as `PUBLIC`), `LOGGED_IN`; `disableReshare` — boolean
+- `visibility` — `PUBLIC` (default), `CONNECTIONS` (a Page publishes it as `PUBLIC`), `LOGGED_IN`; `disableReshare` — boolean; `disablePreview` — boolean, `true` leaves off the link card on a post with no media
 
 **Mentions:** write `@[Acme Corp](urn:li:organization:1337)` (Page) or `@[Jane Doe](urn:li:person:ID)` in `content`. Ask the user for the Page or person URN if they want a real mention token; this connector cannot look one up. Other channels on the same post get plain `@Acme Corp`.
 
@@ -325,7 +327,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 | `thread` | Per-part | Use `postFormat: "thread"` + `threadParts` |
 | `repost` | None | Reposts an existing post; `platformSpecific.bluesky.repostId` = bsky.app post URL or `at://` URI; own text/media ignored |
 
-**platformSpecific options:** `replyAllow` — omitted or `[]` = everyone, else `["nobody"]` or any mix of `mention`, `following`, `follower`; `allowQuotes` — boolean (default true); `quoteId` — bsky.app post link or `at://` URI to quote; `langs` — up to 3 language codes; `contentLabel` — `sexual`, `nudity`, `porn` or `graphic-media`
+**platformSpecific options:** `replyAllow` — omitted or `[]` = everyone, else `["nobody"]` or any mix of `mention`, `following`, `follower`; `allowQuotes` — boolean (default true); `quoteId` — bsky.app post link or `at://` URI to quote; `langs` — up to 3 language codes; `contentLabel` — `sexual`, `nudity`, `porn` or `graphic-media`; `disablePreview` — boolean, `true` leaves off the link card on a post with no media
 
 **Media specs:** Image max 10MB auto-resized to <976KB (jpg/png/webp), max 4. Video mp4 only, max 1; no size limit is published for this upload path (~19MB is proven).
 

@@ -41,6 +41,12 @@ be removed. Check the media rules for any platform you add.
 - `update_post` with `scheduledAt`, `timezone` and `status: "scheduled"`. The
   time must be in the future: `update_post` refuses a past one with
   `VALIDATION_ERROR` (unlike `create_post`, where a past time publishes at once).
+  That holds even when `status` is left out: a scheduled post stays scheduled
+  and its new time is checked, and a move to another day counts against that
+  day's limit (403 `QUOTA_EXCEEDED`).
+- A disconnected account cannot be scheduled onto: 400 `CHANNEL_INACTIVE` names
+  it in `error.channelIds`. Ask the user to reconnect it or drop it from
+  `channels`.
 - Top of the queue: `get_queue_slot` with `position: "next"` and
   `excludePostId` set to this post. Bottom: `position: "end"`.
 - Rescheduling a post that waits for approval clears its `publishWhenApproved`
@@ -48,7 +54,9 @@ be removed. Check the media rules for any platform you add.
 <<<full:
 - Many posts at once: `bulk_posts` with `action: "reschedule"` and
   `scheduledAt`, up to 100 IDs. It counts against the same daily and pending
-  limits as creating posts (403 `QUOTA_EXCEEDED` changes nothing).
+  limits as creating posts (403 `QUOTA_EXCEEDED` changes nothing). The time must
+  be in the future, and a draft naming a disconnected account refuses the whole
+  request (400 `CHANNEL_INACTIVE`, with `error.channelIds` and `error.postIds`).
 >>>
 
 ## Unscheduling

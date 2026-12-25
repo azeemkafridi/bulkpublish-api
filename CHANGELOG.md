@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-26 — Paid partnership label, link cards off, and stricter rescheduling
+
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
+
+- **Instagram: `platformSpecific.instagram.isPaidPartnership`** (boolean) shows Instagram's "Paid partnership" label without naming a brand, on feed photos, videos, Reels, Stories and carousels (on a carousel, on the carousel itself). Only accounts connected through Facebook (`metadata.connectionMethod: "facebook"`) can show it; for an account connected with Instagram sign-in it is accepted but ignored.
+- **Instagram music: `audio.audioVolume` is now 1 to 100.** `0` is rejected with 400 `VALIDATION_ERROR`, because Instagram refuses a Reel whose music volume is 0; to mute the music, remove it. A post or repeat schedule saved with 0 earlier publishes at 1. `videoVolume` is unchanged (0 to 100).
+- **`disablePreview` on Facebook, LinkedIn and Bluesky** (boolean, default `false`): `true` leaves off the link card a post with no photo, video or document shows for the first link in its text. No effect on a post with media; each network is set on its own. Telegram already had it. X, Threads, Mastodon and Discord offer no way to turn their card off.
+- **Channels: `metadata.missingPermissions`** lists the features an account cannot use until it is reconnected (`comments`, `insights`, `messages`, `mentions`, `pages`), each with the time it was found missing. Reconnecting and approving every permission clears it. The SDK types and the MCP `list_channels` description now describe it, so an assistant can say "reconnect this account to enable comments".
+- **`PUT /api/posts/{id}` holds a scheduled post to the scheduling rules even when `status` is omitted**: a past or cleared `scheduledAt` is refused with 400, and a move onto another day counts against that day's limit (403 `QUOTA_EXCEEDED`). Scheduling onto a disconnected channel new to the post (any channel, for a draft being scheduled) is refused with 400 `CHANNEL_INACTIVE` and `error.channelIds`.
+- **`POST /api/posts/bulk` `reschedule`** refuses a `scheduledAt` that is not in the future, and returns 400 `CHANNEL_INACTIVE` (`error.channelIds`, `error.postIds`) when it would queue a draft that names a disconnected channel; nothing is changed.
+- MCP: the new options are in `create_post` and `update_post` (and in the option list each single-network endpoint's `create_post` opens with); `update_post`, `bulk_posts` and the scheduling skill describe the stricter rules.
+
 ## 2026-12-26 — An MCP endpoint for each network
 
 MCP **1.70.0**

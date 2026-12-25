@@ -613,6 +613,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           .describe(
             "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own."
           ),
+        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -669,13 +670,19 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           .describe(
             "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own."
           ),
+        isPaidPartnership: z
+          .boolean()
+          .optional()
+          .describe(
+            "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label."
+          ),
         audio: z
           .object({
             audioId: z
               .union([z.string(), z.number()])
               .optional()
               .describe("Required for music. Digits only: the track's id from get_channel_options on the Instagram channel (type 'audio'). A number is accepted and read as its digits. Any other field sent without it is refused with 400."),
-            audioVolume: z.number().int().min(0).max(100).optional().describe("How loud the music is, a whole number 0 to 100. Instagram's default is 100."),
+            audioVolume: z.number().int().min(1).max(100).optional().describe("How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out."),
             videoVolume: z.number().int().min(0).max(100).optional().describe("How loud the video's own sound is, a whole number 0 to 100. Instagram's default is 100."),
             title: z.string().max(200).optional().describe("Display only: the track title, so the post can show the chosen track again. Not sent to Instagram."),
             artist: z.string().max(200).optional().describe("Display only: the artist. Not sent to Instagram."),
@@ -742,6 +749,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         thumbnailUrl: z.string().optional().describe("Cover for a `post` that carries a video: a public http(s) link to an image of up to 10MB. A cover that cannot be fetched is skipped and LinkedIn picks the frame."),
         visibility: z.enum(["PUBLIC", "CONNECTIONS", "LOGGED_IN"]).optional().describe("Who can see the post (default PUBLIC). CONNECTIONS applies to personal profiles only; on a Page it is published as PUBLIC."),
         disableReshare: z.boolean().optional().describe("true stops other members resharing the post (default false)."),
+        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -757,6 +765,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         quoteId: z.string().optional().describe("The post to quote: a bsky.app post link or an at:// URI (a bare ID is read as one of your own posts). Replaces a link card; with media attached both appear together. Publishing fails before anything is posted if the post cannot be found."),
         langs: z.array(z.string()).optional().describe("Up to 3 language codes such as 'en' or 'pt-BR'. Applies to every part of a thread."),
         contentLabel: z.enum(["sexual", "nudity", "porn", "graphic-media"]).optional().describe("Adds a content warning. Applies to every part of a thread."),
+        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -2093,7 +2102,7 @@ function buildServer(
 server.registerTool(
   "list_channels",
   {
-    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing).",
+    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages`, `mentions` or `pages` (publishing to a Page), each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
     inputSchema: {
       active: z
         .boolean()
@@ -3586,6 +3595,8 @@ server.registerTool(
     description: "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. " +
       "Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. " +
       "Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. " +
+      "A scheduled post stays held to the scheduling rules even when status is omitted: a new scheduledAt must be in the future (a past time is refused with 400), and moving it to another day counts against that day's limit (403 QUOTA_EXCEEDED). " +
+      "Scheduling onto a disconnected channel that is new to the post (any channel, for a draft being scheduled) is refused with 400 CHANNEL_INACTIVE, and error.channelIds names them: ask the user to reconnect those accounts or leave them out. " +
       "To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state.",
     inputSchema: {
       postId: z.number().describe("The post ID to update."),
@@ -3657,12 +3668,12 @@ server.registerTool(
         .enum(["draft", "scheduled"])
         .optional()
         .describe(
-          "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged. To publish immediately, use publish_post instead."
+          "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged; a scheduled post then stays scheduled and is still held to the scheduling rules (see scheduledAt). To publish immediately, use publish_post instead."
         ),
       scheduledAt: z
         .string()
         .optional()
-        .describe("New ISO 8601 scheduled datetime."),
+        .describe("New ISO 8601 scheduled datetime. On a post that is or becomes scheduled it must be in the future, whether or not status is sent, and a move to another day counts against that day's posting limit (403 QUOTA_EXCEEDED). An edit that leaves the time alone is not refused for it."),
       timezone: z.string().optional().describe("Timezone for scheduling."),
       mediaFileIds: z
         .array(z.number())
@@ -3842,7 +3853,7 @@ server.registerTool(
     description: "Run one action on up to 100 posts at once. " +
       "delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. " +
       "retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. " +
-      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one.",
+      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels. To give posts different times, call update_post for each one.",
     inputSchema: {
       action: z
         .enum(["delete", "retry", "reschedule"])
@@ -3855,7 +3866,7 @@ server.registerTool(
       scheduledAt: z
         .string()
         .optional()
-        .describe('New ISO 8601 datetime. Required when action is "reschedule".'),
+        .describe('New ISO 8601 datetime, in the future. Required when action is "reschedule".'),
     },
   },
   async ({ action, postIds, scheduledAt }) => {

@@ -80,7 +80,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     label: "Facebook",
     guide: (ctx) =>
       "Post types (postTypeOverrides.facebook): post, video, reel, story, carousel. A reel runs 3s to 90s, a story 3s to 60s. " +
-      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`; `isAiGenerated` true for Facebook's AI info label (text, link and photo posts, reels and video stories; not regular videos or photo stories), only when the user says it was made with AI. " +
+      "platformSpecific.facebook: `thumbnailUrl` sets a cover for a video or reel (applied just after it publishes); `textFormatPresetId` (digits) shows a short text post on a coloured background, but only on a Page feed post with no media or link card and at most 130 characters; `shareToStory`; `isAiGenerated` true for Facebook's AI info label (text, link and photo posts, reels and video stories; not regular videos or photo stories), only when the user says it was made with AI; `disablePreview` true leaves off the link card on a post without media. " +
       "Page mentions are written @[Display Name](facebook:page:PAGE_ID)" +
       (ctx.has("search_mentions") ? "; search_mentions on the Facebook channel with a Page's username, ID or URL returns a ready token (check its vanityName is the Page you meant)." : "."),
   },
@@ -89,8 +89,8 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: () =>
       "Post types (postTypeOverrides.instagram): feed_photo (the default), feed_video, reel, story, carousel (2 to 20 files, images and videos may be mixed). Instagram needs media. " +
       "platformSpecific.instagram: `collaborators` (comma-separated usernames without @, not on stories); `userTags` (up to 20 per photo or video; on a photo each tag needs x and y from 0 to 1, on a reel or video only the username counts; carousel videos and stories carry none); " +
-      "`locationId` (digits: a Facebook Page that has a location); `shareToFeed` (reels); `trialReel` with `graduationStrategy` 'manual' or 'auto' (reel or feed_video); a cover via `coverUrl` or `thumbnailTimestamp` (coverUrl wins); `shareToStory`; `isAiGenerated` true for Instagram's AI info label, only when the user says it was made with AI; " +
-      "`audio` `{ audioId, audioVolume?, videoVolume? }` adds licensed music to a reel or feed_video (find the track with get_channel_options on the Instagram channel), only on an account connected through Facebook: on any other Instagram account the music is dropped and the reel publishes without it.",
+      "`locationId` (digits: a Facebook Page that has a location); `shareToFeed` (reels); `trialReel` with `graduationStrategy` 'manual' or 'auto' (reel or feed_video); a cover via `coverUrl` or `thumbnailTimestamp` (coverUrl wins); `shareToStory`; `isAiGenerated` true for Instagram's AI info label, only when the user says it was made with AI; `isPaidPartnership` true for the Paid partnership label, only when the user says it is one and only on an account connected through Facebook (ignored otherwise); " +
+      "`audio` `{ audioId, audioVolume? (1 to 100), videoVolume? (0 to 100) }` adds licensed music to a reel or feed_video (find the track with get_channel_options on the Instagram channel), only on an account connected through Facebook: on any other Instagram account the music is dropped and the reel publishes without it.",
   },
   x: {
     label: "X",
@@ -128,7 +128,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: () =>
       "Post types (postTypeOverrides.bluesky): post, video, thread, repost. " +
       "platformSpecific.bluesky: `replyAllow` (['nobody'] or any mix of mention, following, follower; omitted means everyone), `allowQuotes: false`, `quoteId` (bsky.app link or at:// URI), " +
-      "`langs` (up to 3 codes), `contentLabel` (sexual, nudity, porn, graphic-media), `repostId` with type 'repost'.",
+      "`langs` (up to 3 codes), `contentLabel` (sexual, nudity, porn, graphic-media), `repostId` with type 'repost', `disablePreview` true to leave off the link card on a post without media.",
   },
   pinterest: {
     label: "Pinterest",
@@ -151,7 +151,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: (ctx) =>
       "Post types (postTypeOverrides.linkedin) include post, multi_image, document (exactly one PDF, Word or PowerPoint file, titled by platformSpecific.linkedin.documentTitle), poll and reshare. Video runs 3s to 30min. " +
       "A poll needs post text, no media, and platformSpecific.linkedin.poll: a question up to 140 characters, 2 to 4 options up to 30 characters, duration ONE_DAY, THREE_DAYS (default), SEVEN_DAYS or FOURTEEN_DAYS. " +
-      "A reshare needs `reshareId` (a LinkedIn post link or urn:li:share / urn:li:ugcPost ID; activity links cannot be reshared). Also `visibility` (PUBLIC, CONNECTIONS on personal profiles, LOGGED_IN), `disableReshare`, `thumbnailUrl` for a video. " +
+      "A reshare needs `reshareId` (a LinkedIn post link or urn:li:share / urn:li:ugcPost ID; activity links cannot be reshared). Also `visibility` (PUBLIC, CONNECTIONS on personal profiles, LOGGED_IN), `disableReshare`, `thumbnailUrl` for a video, `disablePreview` true to leave off the link card on a post without media. " +
       "Mentions are written @[Display Name](urn:li:organization:ID) or @[Display Name](urn:li:person:ID)" +
       (ctx.has("search_mentions") ? "; search_mentions on the LinkedIn channel with a Page's URL slug returns a ready token (check its vanityName is the Page you meant)." : "."),
   },

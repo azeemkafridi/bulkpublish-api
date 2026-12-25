@@ -375,6 +375,7 @@ key, or a network-level one that is not a string or `null`, is refused with
 | `shareToFeed` | boolean | **Reels only** (`reel` and `feed_video`). `false` shows the Reel only in the Reels tab; `true` also shows it in the main feed. Omit for Instagram's own default (feed and Reels tab). Ignored on other post types |
 | `locationId` | string | Digits only: the numeric ID of a Facebook Page that has a location (shown in the Page's About section). Photos, videos, Reels and carousels; not Stories. Instagram refuses the post if it does not recognise the ID as a place |
 | `isAiGenerated` | boolean | `true` shows Instagram's "AI info" label, disclosing that the post contains AI-generated content. Every post type; on a carousel it is set on the carousel itself, not on its items. Only `true` is sent: `false` or omitting it adds no label, and Instagram may still label a post on its own. A non-boolean is rejected with `400 VALIDATION_ERROR` |
+| `isPaidPartnership` | boolean | `true` shows Instagram's "Paid partnership" label, the disclosure for a post made in exchange for payment or something of value, without naming a brand. Feed photos, videos, Reels, Stories and carousels; on a carousel it is set on the carousel itself, not on its items. **Only for accounts connected through Facebook** (`metadata.connectionMethod: "facebook"`): for an account connected with Instagram sign-in it is accepted but ignored, and the post publishes without the label. Only `true` is sent: `false` or omitting it adds no label. A non-boolean is rejected with `400 VALIDATION_ERROR` |
 | `audio` | object or null | Licensed music for a Reel: `{ "audioId": "1234567890", "audioVolume": 60, "videoVolume": 100 }`. Post types `reel` and `feed_video`; ignored on others. **Only for accounts connected through Facebook.** See below |
 
 **`userTags`.** `username` is a public Instagram account (letters, numbers,
@@ -403,13 +404,14 @@ searching. Pass the track's `id` as `audioId`.
 | Field | Type | Description |
 |-------|------|-------------|
 | `audioId` | string | **Required.** Digits only, the track's `id` from the search. A number is accepted and read as its digits |
-| `audioVolume` | integer | How loud the music is, 0 to 100. Instagram's default is 100 |
+| `audioVolume` | integer | How loud the music is, 1 to 100. Instagram's default is 100. `0` is rejected with `400 VALIDATION_ERROR`, because Instagram refuses a Reel whose music volume is 0; to mute the music, remove it. A post or repeat schedule saved with `0` before this minimum publishes at 1 |
 | `videoVolume` | integer | How loud the video's own sound is, 0 to 100. Instagram's default is 100 |
 | `title`, `artist` | string | Display only, up to 200 characters each: kept so the post can show the chosen track again. Not sent to Instagram |
 | `coverUrl` | string | Display only: the track's artwork. Only an `https` link is kept; anything else is dropped without an error. Not sent to Instagram |
 
-Absent, `null` or `{}` means no music. A non-numeric `audioId`, a volume outside
-0 to 100 or not a whole number, or a non-empty object without `audioId` is
+Absent, `null` or `{}` means no music. A non-numeric `audioId`, an `audioVolume`
+outside 1 to 100, a `videoVolume` outside 0 to 100, a volume that is not a whole
+number, or a non-empty object without `audioId` is
 rejected with `400 VALIDATION_ERROR`.
 
 Only an Instagram account connected through Facebook can add music: its channel
@@ -834,6 +836,16 @@ Both apply to the root post of a thread, never to its replies.
 | `thumbnailUrl` | string | Cover image for a video or Reel, as a public image URL. Omit to let Facebook choose a frame |
 | `textFormatPresetId` | string | Digits only (a Facebook background ID). Shows a short text post on a coloured background. See below |
 | `isAiGenerated` | boolean | `true` shows Facebook's "AI info" label, disclosing that the post contains AI-generated content. See below |
+| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`). See below |
+
+**`disablePreview`.** A post with no photo, video or document shows a link card
+for the first link in its text (title, description and image read from the
+linked page). `true` leaves that card off, so the link is published as text
+only. It has no effect on a post with media, which never gets a card. Only
+`true` turns the card off; a non-boolean is rejected with `400 VALIDATION_ERROR`.
+LinkedIn and Bluesky take the same field, each set on its own, and Telegram has
+its own. X, Threads, Mastodon and Discord build a card from the link themselves
+and offer no way to turn it off.
 
 **`isAiGenerated`.** Applies to text, link and photo posts, Reels and video
 Stories (including a video shared to Story). Facebook offers no label on regular
@@ -904,6 +916,7 @@ Override via `postTypeOverrides.linkedin`:
 | `thumbnailUrl` | string | Cover for a `post` that carries a video: a public `http(s)` link to an image of up to 10 MB. A cover that cannot be fetched, is not an image or is too large is skipped and the video publishes with the frame LinkedIn picks |
 | `visibility` | string | `PUBLIC` (default), `CONNECTIONS` (your first-degree connections; personal profiles only, on a Page it is published as `PUBLIC`) or `LOGGED_IN` (signed-in LinkedIn members). Every post type |
 | `disableReshare` | boolean | `true` stops other members resharing the post (default `false`). Every post type |
+| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`), as on [Facebook](#facebook) |
 
 Each field is optional on its own; what a post type needs is checked when the post
 is scheduled or published, so a draft may be incomplete. Off-spec values are
@@ -966,6 +979,7 @@ Standard post creation with text and images. Optional `platformSpecific.bluesky`
 | `quoteId` | string | The post to quote: a `https://bsky.app/profile/<handle>/post/<id>` link or an `at://` URI (a bare ID is read as one of your own posts). A quote replaces a link card; with images or a video attached both appear together. If the post cannot be found, publishing fails before anything is posted |
 | `langs` | string[] | Up to 3 language codes, such as `en` or `pt-BR` |
 | `contentLabel` | string | A content warning: `sexual`, `nudity`, `porn` or `graphic-media` |
+| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`), as on [Facebook](#facebook) |
 
 On a thread, `replyAllow`, `allowQuotes` and `quoteId` apply to the first post;
 `langs` and `contentLabel` apply to every part. None applies to a `repost`. Bad

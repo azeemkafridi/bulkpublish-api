@@ -31,7 +31,7 @@
     {
       "name": "list_channels",
       "title": "List channels",
-      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). Use this when the user wants to see which social accounts are connected.",
+      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages`, `mentions` or `pages` (publishing to a Page), each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\"). Use this when the user wants to see which social accounts are connected.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -576,6 +576,10 @@
                   "isAiGenerated": {
                     "description": "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own.",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -652,6 +656,10 @@
                     "description": "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own.",
                     "type": "boolean"
                   },
+                  "isPaidPartnership": {
+                    "description": "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label.",
+                    "type": "boolean"
+                  },
                   "audio": {
                     "description": "Licensed music for a Reel, from Instagram's audio library: find tracks with get_channel_options on the Instagram channel (q to search, empty for trending) and pass the item's id as audioId. Takes effect with postTypeOverrides.instagram of 'reel' or 'feed_video'; ignored on other post types. Omitted, null or {} means no music. Only accounts connected through Facebook can add music (metadata.connectionMethod 'facebook' in list_channels). On an account connected with Instagram sign-in it is accepted but dropped, and the Reel publishes without music: tell the user to reconnect the account with Facebook rather than promising music. A video with no sound gets a silent sound track added to a copy so the music can be applied; if that is not possible the post fails with a message saying to use a video with sound or remove the music.",
                     "anyOf": [
@@ -670,9 +678,9 @@
                             ]
                           },
                           "audioVolume": {
-                            "description": "How loud the music is, a whole number 0 to 100. Instagram's default is 100.",
+                            "description": "How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out.",
                             "type": "integer",
-                            "minimum": 0,
+                            "minimum": 1,
                             "maximum": 100
                           },
                           "videoVolume": {
@@ -814,6 +822,10 @@
                   "disableReshare": {
                     "description": "true stops other members resharing the post (default false).",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -863,6 +875,10 @@
                       "porn",
                       "graphic-media"
                     ]
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -7841,7 +7857,7 @@
     {
       "name": "update_post",
       "title": "Update post",
-      "description": "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state. Use this when the user wants to edit an existing post.",
+      "description": "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. A scheduled post stays held to the scheduling rules even when status is omitted: a new scheduledAt must be in the future (a past time is refused with 400), and moving it to another day counts against that day's limit (403 QUOTA_EXCEEDED). Scheduling onto a disconnected channel that is new to the post (any channel, for a draft being scheduled) is refused with 400 CHANNEL_INACTIVE, and error.channelIds names them: ask the user to reconnect those accounts or leave them out. To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state. Use this when the user wants to edit an existing post.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8293,7 +8309,7 @@
             ]
           },
           "status": {
-            "description": "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged. To publish immediately, use publish_post instead.",
+            "description": "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged; a scheduled post then stays scheduled and is still held to the scheduling rules (see scheduledAt). To publish immediately, use publish_post instead.",
             "type": "string",
             "enum": [
               "draft",
@@ -8301,7 +8317,7 @@
             ]
           },
           "scheduledAt": {
-            "description": "New ISO 8601 scheduled datetime.",
+            "description": "New ISO 8601 scheduled datetime. On a post that is or becomes scheduled it must be in the future, whether or not status is sent, and a move to another day counts against that day's posting limit (403 QUOTA_EXCEEDED). An edit that leaves the time alone is not refused for it.",
             "type": "string"
           },
           "timezone": {
@@ -8770,6 +8786,10 @@
                   "isAiGenerated": {
                     "description": "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own.",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -8846,6 +8866,10 @@
                     "description": "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own.",
                     "type": "boolean"
                   },
+                  "isPaidPartnership": {
+                    "description": "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label.",
+                    "type": "boolean"
+                  },
                   "audio": {
                     "description": "Licensed music for a Reel, from Instagram's audio library: find tracks with get_channel_options on the Instagram channel (q to search, empty for trending) and pass the item's id as audioId. Takes effect with postTypeOverrides.instagram of 'reel' or 'feed_video'; ignored on other post types. Omitted, null or {} means no music. Only accounts connected through Facebook can add music (metadata.connectionMethod 'facebook' in list_channels). On an account connected with Instagram sign-in it is accepted but dropped, and the Reel publishes without music: tell the user to reconnect the account with Facebook rather than promising music. A video with no sound gets a silent sound track added to a copy so the music can be applied; if that is not possible the post fails with a message saying to use a video with sound or remove the music.",
                     "anyOf": [
@@ -8864,9 +8888,9 @@
                             ]
                           },
                           "audioVolume": {
-                            "description": "How loud the music is, a whole number 0 to 100. Instagram's default is 100.",
+                            "description": "How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out.",
                             "type": "integer",
-                            "minimum": 0,
+                            "minimum": 1,
                             "maximum": 100
                           },
                           "videoVolume": {
@@ -9008,6 +9032,10 @@
                   "disableReshare": {
                     "description": "true stops other members resharing the post (default false).",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -9057,6 +9085,10 @@
                       "porn",
                       "graphic-media"
                     ]
+                  },
+                  "disablePreview": {
+                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
