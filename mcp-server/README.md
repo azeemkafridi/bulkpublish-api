@@ -102,9 +102,10 @@ The npx/stdio setup above runs the server locally. Web clients that cannot spawn
 |----------|---------|
 | `POST /mcp` | MCP Streamable HTTP (stateless) |
 | `GET /.well-known/mcp/server-card.json` | Static metadata so registries can skip scanning |
-| `GET /mcp/server-card`, `GET /mcp/full/server-card` | MCP Server Card for each endpoint: identity and where to connect |
-| `GET /.well-known/ai-catalog.json` | AI Catalog pointing at both Server Cards |
-| `GET /mcp` or `/mcp/full` from a browser | Setup page with connection steps (MCP clients are unaffected) |
+| `POST /mcp/<network>` | The same, for one network only (see [Single-network endpoints](#single-network-endpoints)) |
+| `GET /mcp/server-card`, `GET /mcp/full/server-card`, `GET /mcp/<network>/server-card` | MCP Server Card for each endpoint: identity and where to connect |
+| `GET /.well-known/ai-catalog.json` | AI Catalog pointing at the `/mcp` and `/mcp/full` Server Cards |
+| `GET /mcp`, `/mcp/full` or `/mcp/<network>` from a browser | Setup page with connection steps (MCP clients are unaffected) |
 | `GET /health` | Liveness check |
 
 It is **multi-tenant** — the process holds no API key. Each caller supplies their own `bp_…` key per request via the connection URL (`?key=bp_…`), a Smithery `?config=` blob, or an `Authorization: Bearer bp_…` / `X-BulkPublish-Key` header. `initialize`, `tools/list`, and `resources/*` need no key (so scans and tool discovery work); a `tools/call` without one returns `401`.
@@ -135,7 +136,34 @@ The server ships three tool profiles, chosen with `BULKPUBLISH_TOOL_PROFILE`:
 
 Set `BULKPUBLISH_TOOL_PROFILE=full` on a hosted deployment to expose everything, or `core` locally to keep a small tool list. The panels' buttons call back into `create_post`, `publish_post`, `retry_post`, `update_post`, `delete_post`, `list_channels`, `list_media`, `get_post`, `create_media_upload` and `finalize_media_upload`, so all of those are in `core`.
 
-Every tool carries a `title` and explicit `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` booleans; `npm run check:annotations` verifies that for every profile (add `--table` to print the per-tool justification table used in directory submissions).
+Every tool carries a `title` and explicit `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` booleans; `npm run check:annotations` verifies that for every profile and every single-network endpoint (add `--table` to print the per-tool justification table used in directory submissions).
+
+### Single-network endpoints
+
+Each platform has an endpoint of its own, for an assistant that should only ever work with one network:
+
+```
+https://mcp.bulkpublish.com/mcp/<network>
+```
+
+`<network>` is one of `facebook`, `instagram`, `x`, `tiktok`, `youtube`, `threads`, `bluesky`, `pinterest`, `gmb` (Google Business Profile), `linkedin`, `mastodon`, `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` (Shopify Blog) and `webflow` (Webflow CMS). For example, `https://mcp.bulkpublish.com/mcp/instagram` is BulkPublish for Instagram.
+
+Sign-in is the same as on `/mcp`: OAuth (the sign-in page names the network), or a key in the connection URL or a header. A connection made through one of these endpoints uses the same kind of credential as `/mcp`; the endpoint, not the credential, is what limits it to one network.
+
+On a network's endpoint:
+
+- The server introduces itself as that network's (for example the name `bulkpublish-instagram` and the title "BulkPublish for Instagram"), and the description of every tool that works with channels, posts or analytics says what it is limited to.
+- `list_channels`, `view_channels` and the composer show only that network's accounts.
+- Every tool that takes a channel ID refuses one from another network, with a message saying which network it is on. `create_post` lists only that network in its platform field, and its description opens with the network's own post types and `platformSpecific` options.
+- `list_posts` and `view_posts` show only posts that include the network. A page can then hold fewer posts than `limit`, and the answer says so in a `note`; pass `channelId` to page through one account exactly.
+- Reading a post (`get_post`, its metrics, metric history and comments) needs a post that goes to the network; the metrics, metric history and comments returned are that network's only. Changing a post (`update_post`, `publish_post`, `retry_post`, `delete_post`, approving, rejecting, review links) needs a post that goes to that network alone, since those act on every network a post goes to. Use `/mcp` for a post on several networks.
+- Analytics (`get_analytics`, account, engagement, best times, link clicks, and the analytics panel) cover only the network.
+- Media, labels, hashtag groups, templates (read) and the queue slot work as on `/mcp`.
+- Not served, so the tool list stays about one network: the Inbox conversations and saved replies, repeat-post schedules, bulk post actions, the platform list and plan usage. Tools that do nothing on a network are left off its endpoint: `update_channel` is only on X, mention search only where it works, and the comment tools are not on networks without comment access (Pinterest, Google Business Profile, Telegram, Snapchat, Shopify Blog, Webflow CMS). No prompts are listed.
+
+Each check of a channel or a post is a read against your account, so a call that names channels or a post uses one more API request than the same call on `/mcp` (two when it names both, as `update_post` with `channels` does).
+
+The endpoints serve the same profile as `/mcp`, narrowed. `/mcp` and `/mcp/full` are unchanged.
 
 ## Available Tools
 
