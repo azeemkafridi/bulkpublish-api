@@ -38,7 +38,7 @@ every change is refused. Tell the user they need a Full access key instead of re
 
 Platform keys: `facebook`, `instagram`, `x`, `linkedin`, `tiktok`, `youtube`,
 `pinterest`, `threads`, `bluesky`, `gmb`, `mastodon`, `discord`, `telegram`,
-`tumblr`, `snapchat`.
+`tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS).
 
 ## get_channel_options
 

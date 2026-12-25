@@ -244,7 +244,9 @@
                     "discord",
                     "telegram",
                     "tumblr",
-                    "snapchat"
+                    "snapchat",
+                    "shopify",
+                    "webflow"
                   ],
                   "description": "Platform name. One of the supported BulkPublish platforms."
                 }
@@ -287,11 +289,11 @@
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr and Snapchat nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -1604,6 +1606,146 @@
                     "additionalProperties": {}
                   }
                 ]
+              },
+              "shopify": {
+                "description": "Shopify Blog options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                          "type": "string",
+                          "maxLength": 255
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the blog page.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "tags": {
+                          "description": "Tags on the article.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "draft": {
+                          "description": "true saves the article hidden in Shopify instead of publishing it. Default false.",
+                          "type": "boolean"
+                        },
+                        "authorName": {
+                          "description": "Author shown on the article. Defaults to the store's name.",
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the blog page.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "tags": {
+                        "description": "Tags on the article.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "draft": {
+                        "description": "true saves the article hidden in Shopify instead of publishing it. Default false.",
+                        "type": "boolean"
+                      },
+                      "authorName": {
+                        "description": "Author shown on the article. Defaults to the store's name.",
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "webflow": {
+                "description": "Webflow CMS options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                          "type": "string",
+                          "maxLength": 256
+                        },
+                        "excerpt": {
+                          "description": "Fills the collection's summary field, if it has one.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the item: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "draft": {
+                          "description": "true saves the item as a draft in Webflow instead of publishing it. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "excerpt": {
+                        "description": "Fills the collection's summary field, if it has one.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the item: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "draft": {
+                        "description": "true saves the item as a draft in Webflow instead of publishing it. Default false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
               }
             }
           },
@@ -1669,6 +1811,14 @@
               },
               "snapchat": {
                 "description": "Text published on Snapchat in place of content.",
+                "type": "string"
+              },
+              "shopify": {
+                "description": "Article text published on Shopify Blog in place of content.",
+                "type": "string"
+              },
+              "webflow": {
+                "description": "Article text published on Webflow CMS in place of content.",
                 "type": "string"
               }
             }
@@ -1819,6 +1969,26 @@
               },
               "snapchat": {
                 "description": "Media file IDs published on snapchat, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "shopify": {
+                "description": "Media file IDs published on shopify, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "webflow": {
+                "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -2039,6 +2209,20 @@
                   "story",
                   "saved_story",
                   "spotlight"
+                ]
+              },
+              "shopify": {
+                "description": "Post type for the post's Shopify Blog destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "webflow": {
+                "description": "Post type for the post's Webflow CMS destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
                 ]
               }
             }
@@ -9977,7 +10161,9 @@
                     "discord",
                     "telegram",
                     "tumblr",
-                    "snapchat"
+                    "snapchat",
+                    "shopify",
+                    "webflow"
                   ],
                   "description": "The channel's platform."
                 }
@@ -10050,6 +10236,14 @@
               },
               "snapchat": {
                 "description": "Text published on Snapchat in place of content.",
+                "type": "string"
+              },
+              "shopify": {
+                "description": "Article text published on Shopify Blog in place of content.",
+                "type": "string"
+              },
+              "webflow": {
+                "description": "Article text published on Webflow CMS in place of content.",
                 "type": "string"
               }
             }
@@ -10200,6 +10394,26 @@
               },
               "snapchat": {
                 "description": "Media file IDs published on snapchat, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "shopify": {
+                "description": "Media file IDs published on shopify, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "webflow": {
+                "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -10531,15 +10745,29 @@
                   "saved_story",
                   "spotlight"
                 ]
+              },
+              "shopify": {
+                "description": "Post type for the post's Shopify Blog destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "webflow": {
+                "description": "Post type for the post's Webflow CMS destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
               }
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr and Snapchat nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -11846,6 +12074,146 @@
                       },
                       "saveToProfile": {
                         "description": "Deprecated: accepted but has no effect. Snapchat no longer lets an app choose whether a Spotlight is saved to the profile.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "shopify": {
+                "description": "Shopify Blog options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How to care for linen\", \"tags\": [\"guides\"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                          "type": "string",
+                          "maxLength": 255
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the blog page.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "tags": {
+                          "description": "Tags on the article.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "draft": {
+                          "description": "true saves the article hidden in Shopify instead of publishing it. Default false.",
+                          "type": "boolean"
+                        },
+                        "authorName": {
+                          "description": "Author shown on the article. Defaults to the store's name.",
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the blog page.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "tags": {
+                        "description": "Tags on the article.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "draft": {
+                        "description": "true saves the article hidden in Shopify instead of publishing it. Default false.",
+                        "type": "boolean"
+                      },
+                      "authorName": {
+                        "description": "Author shown on the article. Defaults to the store's name.",
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "webflow": {
+                "description": "Webflow CMS options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Inside our rebrand\", \"slug\": \"rebrand\" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                          "type": "string",
+                          "maxLength": 256
+                        },
+                        "excerpt": {
+                          "description": "Fills the collection's summary field, if it has one.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the item: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "draft": {
+                          "description": "true saves the item as a draft in Webflow instead of publishing it. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.",
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "excerpt": {
+                        "description": "Fills the collection's summary field, if it has one.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the item: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "draft": {
+                        "description": "true saves the item as a draft in Webflow instead of publishing it. Default false.",
                         "type": "boolean"
                       }
                     },
@@ -14353,6 +14721,26 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "shopify": {
+                "description": "Media file IDs published on shopify, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "webflow": {
+                "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -14533,6 +14921,20 @@
                   "story",
                   "saved_story",
                   "spotlight"
+                ]
+              },
+              "shopify": {
+                "description": "Post type for the post's Shopify Blog destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "webflow": {
+                "description": "Post type for the post's Webflow CMS destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
                 ]
               }
             }
@@ -14881,6 +15283,26 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "shopify": {
+                "description": "Media file IDs published on shopify, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "webflow": {
+                "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -15061,6 +15483,20 @@
                   "story",
                   "saved_story",
                   "spotlight"
+                ]
+              },
+              "shopify": {
+                "description": "Post type for the post's Shopify Blog destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "webflow": {
+                "description": "Post type for the post's Webflow CMS destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
                 ]
               }
             }
@@ -17778,7 +18214,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram and Snapchat have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -19285,6 +19721,40 @@
       "name": "post_to_snapchat",
       "title": "Post to Snapchat",
       "description": "Write and schedule a post for Snapchat, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_shopify",
+      "title": "Post to Shopify Blog",
+      "description": "Write and schedule a post for Shopify Blog, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_webflow",
+      "title": "Post to Webflow CMS",
+      "description": "Write and schedule a post for Webflow CMS, with its post types, settings and limits.",
       "arguments": [
         {
           "name": "topic",

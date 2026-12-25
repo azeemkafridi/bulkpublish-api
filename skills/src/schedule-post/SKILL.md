@@ -38,8 +38,8 @@ platformSpecific (object)         — per-platform options; see the
                                     (wins over the top-level text; "" there
                                     means none on that network; never inside
                                     a channel-id key)
-                                    Unsupported on discord, pinterest, tiktok,
-                                    gmb, tumblr and snapchat (recorded as failed; the main
+                                    Unsupported on pinterest, gmb, tumblr,
+                                    snapchat, shopify and webflow (none is posted; the main
                                     post still publishes)
 requestApproval (boolean)         — default false; hold a scheduled post for team
                                     approval (approvalStatus becomes "pending")
@@ -126,6 +126,7 @@ even when they are scheduled and overdue.
 | Discord | 2,000 |
 | Telegram | 4,096 |
 | Snapchat | 160 (Spotlight description; plain stories send no text) |
+| Shopify Blog, Webflow CMS | 100,000 |
 
 ## Common mistakes
 

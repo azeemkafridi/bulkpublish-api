@@ -1,6 +1,6 @@
 <!-- Generated from skills/src in the bulkpublish-api repository. Edit the source there, not this copy. -->
 
-> Complete reference for the 15 BulkPublish platforms — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
+> Complete reference for the 15 BulkPublish social platforms and the two article destinations (Shopify Blog, Webflow CMS) — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
 
 # BulkPublish — Platform Reference
 
@@ -33,6 +33,8 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | Telegram | `telegram` | `post` |
 | Tumblr | `tumblr` | `post` |
 | Snapchat | `snapchat` | `story`, `saved_story`, `spotlight` |
+| Shopify Blog | `shopify` | `article` |
+| Webflow CMS | `webflow` | `article` |
 
 ---
 
@@ -503,3 +505,66 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 A video with `link` or `overlayText` must be vertical (9:16); photos of any shape work. `saveToProfile` is still accepted but does nothing: Snapchat no longer lets an app choose it.
 
 **Gotchas:** `_firstComment` is NOT supported. Engagement (individual comments/reactions) is not readable. Metrics ARE reported: impressions, reach, likes, comments, shares, clicks, video views.
+
+---
+
+## Shopify Blog
+
+| Field | Value |
+|---|---|
+| Platform key | `shopify` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes an article on the blog of a Shopify store linked to the organization. Connect it on the Channels page; it cannot be connected through the API.
+
+```json
+{"platformSpecific": {"shopify": {"12": {"title": "How to care for linen", "excerpt": "Washing, drying and storing it.", "tags": ["guides", "linen"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 255 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
+| `excerpt` | Summary shown on the blog page, up to 1,000 characters. |
+| `tags` | Array of up to 50 strings. |
+| `draft` | Default `false`. `true` saves the article hidden in Shopify. |
+| `authorName` | Up to 100 characters. Defaults to the store's name. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only (jpg, png, webp, gif, max 20MB). Only the first is used, as the article image.
+
+**Gotchas:** options sent outside `platformSpecific.shopify` are ignored, `draft` included, so the article is published. A hidden article still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Webflow CMS
+
+| Field | Value |
+|---|---|
+| Platform key | `webflow` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes an item in a CMS collection, usually the blog, on a Webflow site linked to the organization. The collection is chosen when the channel is connected on the Channels page.
+
+```json
+{"platformSpecific": {"webflow": {"12": {"title": "Inside our spring rebrand", "excerpt": "What changed, and why.", "slug": "spring-rebrand"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Webflow CMS channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 256 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
+| `excerpt` | Up to 1,000 characters. Fills the collection's summary field, if it has one. |
+| `slug` | Lowercase letters, numbers and hyphens. Made from the title when omitted; a taken one gets a short suffix. |
+| `draft` | Default `false`. `true` saves the item as a draft in Webflow. |
+
+**Text:** plain text, up to 100,000 characters. **Media:** optional, images only (jpg, png, webp, gif, max 4MB each). The first fills the collection's image field and the rest follow the text.
+
+**Gotchas:** tags are not supported. A collection that is new to the site refuses live items until the site has been published once in Webflow. Options sent outside `platformSpecific.webflow` are ignored, `draft` included. A draft still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.

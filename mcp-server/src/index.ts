@@ -219,6 +219,8 @@ const PLATFORM_ENUM = z.enum([
   "telegram",
   "tumblr",
   "snapchat",
+  "shopify",
+  "webflow",
 ]);
 
 /**
@@ -263,6 +265,8 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
       .describe(
         "story (default): 1 image or video, caption NOT sent. saved_story: 1 image or video with a title. spotlight: video only, 6\u201360s, caption becomes the description. Story videos must be 5\u201360s; a video outside its range is refused when the post is scheduled or published. saved_story video length is not checked."
       ),
+    shopify: z.enum(["article"]).optional().describe("Post type for the post's Shopify Blog destinations."),
+    webflow: z.enum(["article"]).optional().describe("Post type for the post's Webflow CMS destinations."),
   })
   .optional()
   .describe(
@@ -407,6 +411,27 @@ const SNAPCHAT_OPTIONS = z
   })
   .passthrough();
 
+const ARTICLE_TITLE = "Article title. When omitted, the first line of the post text becomes the title and is left out of the body.";
+
+const SHOPIFY_OPTIONS = z
+  .object({
+    title: z.string().max(255).optional().describe(ARTICLE_TITLE),
+    excerpt: z.string().max(1000).optional().describe("Summary shown on the blog page."),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Tags on the article."),
+    draft: z.boolean().optional().describe("true saves the article hidden in Shopify instead of publishing it. Default false."),
+    authorName: z.string().max(100).optional().describe("Author shown on the article. Defaults to the store's name."),
+  })
+  .passthrough();
+
+const WEBFLOW_OPTIONS = z
+  .object({
+    title: z.string().max(256).optional().describe(ARTICLE_TITLE),
+    excerpt: z.string().max(1000).optional().describe("Fills the collection's summary field, if it has one."),
+    slug: z.string().max(200).optional().describe("Address of the item: lowercase letters, numbers and hyphens. Made from the title when omitted."),
+    draft: z.boolean().optional().describe("true saves the item as a draft in Webflow instead of publishing it. Default false."),
+  })
+  .passthrough();
+
 /** Accept both the channel-id-keyed form and the flat form. */
 const channelKeyedOrFlat = <T extends z.ZodTypeAny>(inner: T) =>
   z.union([z.record(z.string(), inner), inner]);
@@ -420,7 +445,7 @@ const FIRST_COMMENT_SCHEMA = z
   .string()
   .optional()
   .describe(
-    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
   );
 
 export const PLATFORM_SPECIFIC_SCHEMA = z
@@ -744,10 +769,20 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
       .describe(
         'Snapchat options, nested under the BulkPublish channel id: { "12": { "title": "My story" } }. A flat object applies to every Snapchat channel on the post. Post types: story (default), saved_story, spotlight. Every Snapchat post requires exactly ONE image or video (vertical, story videos 5\u201360s, spotlight 6\u201360s video-only, saved_story videos not length-checked, max 1GB; a video outside its range is refused when the post is scheduled or published). The caption is NOT sent for plain stories \u2014 it is only the Spotlight description (160 chars max) and the Saved Story title fallback. First comments are not supported.'
       ),
+    shopify: channelKeyedOrFlat(SHOPIFY_OPTIONS)
+      .optional()
+      .describe(
+        'Shopify Blog options, nested under the BulkPublish channel id: { "12": { "title": "How to care for linen", "tags": ["guides"] } }. A flat object applies to every Shopify Blog channel on the post. The post becomes an article: plain text up to 100,000 characters, and only the first image is used. First comments are not supported.'
+      ),
+    webflow: channelKeyedOrFlat(WEBFLOW_OPTIONS)
+      .optional()
+      .describe(
+        'Webflow CMS options, nested under the BulkPublish channel id: { "12": { "title": "Inside our rebrand", "slug": "rebrand" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.'
+      ),
   })
   .optional()
   .describe(
-    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr and Snapchat nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
+    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
   );
 
 // Schedules take the same platformSpecific with looser checking. Values are
@@ -774,6 +809,8 @@ const PLATFORM_CONTENT_SCHEMA = z
     telegram: z.string().optional().describe("Text published on Telegram in place of content."),
     tumblr: z.string().optional().describe("Text published on Tumblr in place of content."),
     snapchat: z.string().optional().describe("Text published on Snapchat in place of content."),
+    shopify: z.string().optional().describe("Article text published on Shopify Blog in place of content."),
+    webflow: z.string().optional().describe("Article text published on Webflow CMS in place of content."),
   })
   .optional()
   .describe(
@@ -5383,7 +5420,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "list_post_comments",
     {
-      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram and Snapchat have no comment access and say so in a notice.",
+      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access and say so in a notice.",
       inputSchema: {
         postId: z.number().describe("The post id."),
         commentsLimit: z.number().optional().describe("Max comments per channel (default 25, max 100)."),

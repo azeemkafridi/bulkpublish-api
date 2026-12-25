@@ -1,6 +1,6 @@
 # BulkPublish Node.js SDK
 
-Official TypeScript/Node.js SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 platforms — built for developers, scripts, AI agents, LLMs, and agentic workflows.
+Official TypeScript/Node.js SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 social platforms, plus articles to Shopify Blog and Webflow CMS — built for developers, scripts, AI agents, LLMs, and agentic workflows.
 
 ## Installation
 
@@ -130,6 +130,8 @@ See the [Partners guide](../guides/partners.md) for the whole flow.
 | Mastodon | `post` | Optional (max 4 images or 1 video) | — | 500 |
 | Tumblr | `post` | Optional (up to 30 images, or 1 video) | — | 32,768 |
 | Snapchat | `story`, `saved_story`, `spotlight` | **Exactly 1 image or video** (Spotlight: video only) | — | 160 |
+| Shopify Blog | `article` | Optional (images only, first one used) | — (`title` defaults to the first line) | 100,000 |
+| Webflow CMS | `article` | Optional (images only) | — (`title` defaults to the first line) | 100,000 |
 | Discord | `post` | Optional (up to 10 files) | **`platformSpecific.discord.channelId`** | 2,000 |
 | Telegram | `post` | Optional (up to 10 files) | — | 4,096 |
 

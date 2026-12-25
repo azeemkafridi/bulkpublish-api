@@ -202,6 +202,7 @@ approver passes `whenLate: "publish"` to `approve_post` (`"hold"` forces draft).
 | Telegram | 4,096 | no |
 | Tumblr | 32,768 | no |
 | Snapchat | 160 | no |
+| Shopify Blog, Webflow CMS | 100,000 | no |
 
 Post types, from the server's own schema (the first is the default):
 

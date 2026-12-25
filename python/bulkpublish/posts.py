@@ -386,9 +386,20 @@ class PostsResource:
                   outside its range is rejected with a 400 ``VALIDATION_ERROR`` when the
                   post is scheduled or published (drafts may be saved with it). First
                   comments are not supported on Snapchat.
+                - **shopify** (Shopify Blog): Optional: ``title`` (max 255 chars; defaults to the
+                  first line of the text, which is then left out of the body), ``excerpt``
+                  (summary, max 1000), ``tags`` (list of up to 50 strings), ``draft`` (default
+                  ``False``; ``True`` saves the article hidden in Shopify), ``authorName`` (max
+                  100, defaults to the store's name). Images only, and only the first is used.
+                - **webflow** (Webflow CMS): Optional: ``title`` (max 256 chars; defaults as
+                  above), ``excerpt`` (max 1000, used only when the collection has a summary
+                  field), ``slug`` (lowercase letters, numbers and hyphens; defaults to the
+                  title), ``draft`` (default ``False``; ``True`` saves the item as a draft in
+                  Webflow). Images only, no tags. A draft on either still reports
+                  ``published``, with no ``platformUrl``. Neither supports first comments.
 
-                ``discord``, ``telegram``, ``tumblr`` and ``snapchat`` nest their options under the
-                **BulkPublish channel id**, because each connected account commonly targets a
+                ``discord``, ``telegram``, ``tumblr``, ``snapchat``, ``shopify`` and
+                ``webflow`` nest their options under the **BulkPublish channel id**, because each connected account commonly targets a
                 different Discord channel / blog. A flat object is also accepted
                 and applies to every channel of that platform on the post::
 
@@ -450,6 +461,7 @@ class PostsResource:
                 - gmb: ``standard``, ``event``, ``offer``
                 - snapchat: ``story`` (default), ``saved_story``, ``spotlight`` (video only)
                 - mastodon, discord, telegram, tumblr: ``post``
+                - shopify, webflow: ``article``
 
                 Video length is checked per type when the post is scheduled or
                 published; a video outside the range is rejected with a 400

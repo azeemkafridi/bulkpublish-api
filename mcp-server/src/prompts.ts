@@ -192,6 +192,18 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
       "Every Snapchat post needs exactly one image or video. Post types (postTypeOverrides.snapchat): story (default; the caption is NOT sent; videos 5s to 60s), saved_story (has a title, up to 45 characters), spotlight (video only, 6s to 60s; the caption becomes its description, up to 160 characters). " +
       "Options go under the BulkPublish channel id: platformSpecific.snapchat = { \"<channelId>\": { title, locale, link, linkStickerText, linkStickerPosition, overlayText, overlayPosition, storyDurationDays } }. link and overlayText work on story and spotlight (a video with either must be vertical 9:16, no emoji in the text); storyDurationDays (1, 2, 3 or 7) is story only.",
   },
+  shopify: {
+    label: "Shopify Blog",
+    guide: () =>
+      "The post becomes an article on the store's blog. Plain text up to 100,000 characters: blank lines make paragraphs. Images only, and only the first is used, as the article image. " +
+      "Options go under the BulkPublish channel id: platformSpecific.shopify = { \"<channelId>\": { title, excerpt, tags, draft, authorName } } (or flat). Without `title` the first line of the text becomes it. `draft: true` saves it hidden in Shopify, and it then has no link. No first comment, comments or metrics beyond link clicks.",
+  },
+  webflow: {
+    label: "Webflow CMS",
+    guide: () =>
+      "The post becomes an item in the Webflow collection the channel was connected to. Plain text up to 100,000 characters: blank lines make paragraphs. Images only: the first fills the image field, the rest follow the text. " +
+      "Options go under the BulkPublish channel id: platformSpecific.webflow = { \"<channelId>\": { title, excerpt, slug, draft } } (or flat). Without `title` the first line of the text becomes it. `draft: true` leaves it as a draft in Webflow, and it then has no link. No tags, first comment, comments or metrics beyond link clicks.",
+  },
 };
 
 // ---- The prompts -----------------------------------------------------------
@@ -876,7 +888,7 @@ const PROMPTS: PromptDef[] = [
       given("Post", a.postId) +
       "\nCall list_post_comments" +
       (ctx.has("list_posts") ? " (find the post with list_posts first if I described it)" : "") +
-      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram and Snapchat have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
+      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
       (ctx.has("reply_to_comment") ? " Offer to draft replies (I will approve each one)." : " Change nothing."),
   },
   {

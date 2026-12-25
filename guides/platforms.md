@@ -136,6 +136,8 @@ Use the `postTypeOverrides` field to set a specific post type per platform:
 | Google Business | `standard`, `event`, `offer` |
 | Tumblr | `post` |
 | Snapchat | `story` (default), `saved_story`, `spotlight` |
+| Shopify Blog | `article` |
+| Webflow CMS | `article` |
 | Discord | `post` |
 | Telegram | `post` |
 
@@ -291,7 +293,7 @@ This is commonly used on Instagram to keep the caption clean while adding hashta
 
 **Not every platform can post one.** Supported on X, Instagram, Facebook,
 LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord.
-**Not supported on Pinterest, Google Business, Tumblr or Snapchat**, which
+**Not supported on Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog or Webflow CMS**, which
 offer no way to comment.
 
 Sending `_firstComment` to an unsupported platform does **not** fail the post.
@@ -1098,6 +1100,53 @@ channel on the post).
 
 ---
 
+## Shopify Blog
+
+The post becomes an article on the blog of a Shopify store linked to the organization. Connect it on the Channels page; it cannot be connected through the API.
+
+```json
+{"platformSpecific": {"shopify": {"12": {"title": "How to care for linen", "excerpt": "Washing, drying and storing it.", "tags": ["guides", "linen"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 255 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
+| `excerpt` | Summary shown on the blog page, up to 1,000 characters. |
+| `tags` | Array of up to 50 strings. |
+| `draft` | Default `false`. `true` saves the article hidden in Shopify. |
+| `authorName` | Up to 100 characters. Defaults to the store's name. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only (jpg, png, webp, gif, max 20MB). Only the first is used, as the article image.
+
+**Gotchas:** options sent outside `platformSpecific.shopify` are ignored, `draft` included, so the article is published. A hidden article still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Webflow CMS
+
+The post becomes an item in a CMS collection, usually the blog, on a Webflow site linked to the organization. The collection is chosen when the channel is connected on the Channels page.
+
+```json
+{"platformSpecific": {"webflow": {"12": {"title": "Inside our spring rebrand", "excerpt": "What changed, and why.", "slug": "spring-rebrand"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Webflow CMS channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 256 characters. When omitted, the first line of the text becomes the title and is left out of the body. |
+| `excerpt` | Up to 1,000 characters. Fills the collection's summary field, if it has one. |
+| `slug` | Lowercase letters, numbers and hyphens. Made from the title when omitted; a taken one gets a short suffix. |
+| `draft` | Default `false`. `true` saves the item as a draft in Webflow. |
+
+**Text:** plain text, up to 100,000 characters. **Media:** optional, images only (jpg, png, webp, gif, max 4MB each). The first fills the collection's image field and the rest follow the text.
+
+**Gotchas:** tags are not supported. A collection that is new to the site refuses live items until the site has been published once in Webflow. Options sent outside `platformSpecific.webflow` are ignored, `draft` included. A draft still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
 ## Discord
 
 ```json
@@ -1281,7 +1330,7 @@ fields — so **never present a `0` as a measurement without checking them first
 | Mastodon | likes, comments, shares | everything else |
 | Discord | likes (reaction counts), comments (thread replies) | everything else |
 | Snapchat | impressions, reach, likes, comments, shares, clicks, video views | saves |
-| Google Business, Telegram, Tumblr | *nothing* | — |
+| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS | *nothing* | — |
 | LinkedIn personal profiles | *nothing* | — |
 
 ¹ Facebook's `impressions`, `reach` and `clicks` come from the Page Insights
@@ -1332,6 +1381,7 @@ Each platform enforces its own character limit on the `content` field:
 | Discord | 2,000 |
 | Telegram | 4,096 (1,024 when the text rides as a media caption) |
 | Snapchat | 160 (used only as the Spotlight description / Saved Story title fallback — plain stories send no text) |
+| Shopify Blog, Webflow CMS | 100,000 |
 
 BulkPublish validates content length per platform before creating the post and returns an error if any platform's limit is exceeded.
 

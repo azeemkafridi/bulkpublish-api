@@ -4,7 +4,11 @@
 
 // ---------- Enums ----------
 
-/** Supported social media platforms. */
+/**
+ * Supported platforms. `shopify` (Shopify Blog) and `webflow` (Webflow CMS) are article
+ * destinations on a site linked to the organization; `platforms.list()` includes each one
+ * once the organization can connect it.
+ */
 export type Platform =
   | 'facebook'
   | 'instagram'
@@ -20,7 +24,9 @@ export type Platform =
   | 'discord'
   | 'telegram'
   | 'tumblr'
-  | 'snapchat';
+  | 'snapchat'
+  | 'shopify'
+  | 'webflow';
 
 /**
  * Availability of a platform, controlled server-side.
@@ -823,6 +829,7 @@ export interface CreatePostParams {
    * - mastodon: `post`, `repost`
    * - gmb: `standard`, `event`, `offer`
    * - snapchat: `story` (default), `saved_story`, `spotlight` (video only)
+   * - shopify, webflow: `article`
    *
    * Video length is checked per type when the post is scheduled or published; a video outside the range is
    * rejected with a 400 `VALIDATION_ERROR`: instagram `reel`/`feed_video` 3s–15min, `story` 3–60s; facebook
@@ -929,8 +936,16 @@ export interface CreatePostParams {
    *   Story title fallback. Spotlight is video-only (6–60s). A video outside its range is rejected with a 400
    *   `VALIDATION_ERROR` when the post is scheduled or published (drafts may be saved with it). First
    *   comments are not supported on Snapchat.
+   * - **shopify** (Shopify Blog): Optional: `title` (max 255 chars; defaults to the first line of the text, which is then left
+   *   out of the body), `excerpt` (summary, max 1000), `tags` (string[], up to 50), `draft` (boolean, default `false`; `true`
+   *   saves the article hidden in Shopify), `authorName` (max 100, defaults to the store's name). Images only, and only the
+   *   first is used. First comments are not supported
+   * - **webflow** (Webflow CMS): Optional: `title` (max 256 chars; defaults as above), `excerpt` (max 1000, used only when the
+   *   collection has a summary field), `slug` (lowercase letters, numbers and hyphens; defaults to the title), `draft`
+   *   (boolean, default `false`; `true` saves the item as a draft in Webflow). Images only. No tags or first comments.
+   *   A draft on either still reports `published`, with no `platformUrl`
    *
-   * `discord`, `telegram`, `tumblr` and `snapchat` nest their options under the **BulkPublish channel id**, because each
+   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` and `webflow` nest their options under the **BulkPublish channel id**, because each
    * connected account commonly targets a different Discord channel / blog. A flat object is also
    * accepted and applies to every channel of that platform on the post.
    *
