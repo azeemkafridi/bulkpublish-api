@@ -42,6 +42,7 @@ import {
   scopePath,
   servesOnNetwork,
   type Network,
+  type PostDestinations,
 } from "./network.js";
 
 const MIME_TYPES: Record<string, string> = {
@@ -198,6 +199,9 @@ export const requestContext = new AsyncLocalStorage<{ apiKey?: string }>();
 // posts, and api() to narrow what the call reads (scopePath / scopeData in
 // src/network.ts). Never set for /mcp, /mcp/full or the stdio server.
 const networkScope = new AsyncLocalStorage<Network>();
+// The posts the network checks have read during one client tools/call, its
+// task included (see checkOncePerCall). Only set on network servers.
+const checkedPostsScope = new AsyncLocalStorage<Map<number, PostDestinations>>();
 function activeApiKey(): string | undefined {
   return requestContext.getStore()?.apiKey ?? API_KEY;
 }
@@ -2053,8 +2057,9 @@ function buildServer(
         args[TOOL_SLOT.handler] = async (...cbArgs: unknown[]) => {
           const network = networkScope.getStore();
           if (!network) return run(...cbArgs);
+          const checkedPosts = checkedPostsScope.getStore();
           const refused = await networkScope.exit(() =>
-            networkRefusal(name, network, cbArgs[0], { api, formatError: formatResponse })
+            networkRefusal(name, network, cbArgs[0], { api, formatError: formatResponse, checkedPosts })
           );
           if (refused) return { content: [{ type: "text" as const, text: refused }], isError: true };
           return run(...cbArgs);
@@ -5747,6 +5752,7 @@ function factoryOver(
     if (network) runCallsOnNetwork(server, network, listTools);
     // Tasks wrap this instance's own handlers, so they cannot be shared.
     if (tasks) installTasks(server, { store: tasks, caller: activeApiKey });
+    if (network) checkOncePerCall(server);
     return server;
   };
 }
@@ -5775,6 +5781,27 @@ function runCallsOnNetwork(server: McpServer, network: Network, listTools: () =>
     }
     return networkScope.run(network, () => call(request, ctx));
   });
+}
+
+/**
+ * Gives every client tools/call on a network's server, and the task it may
+ * start, one record of the posts its checks have read (checkedPostsScope).
+ * Installed after tasks, outermost, so the record reaches the task's detached
+ * run: a publish run as a task reads the post back every few seconds through
+ * get_post, and the post's network was settled by the check publish_post
+ * passed at the start, so those polls do not read it again for the check. A
+ * check that changes a post (retry_post's second attempt in a task) still
+ * reads afresh; see NetworkDeps.checkedPosts.
+ */
+function checkOncePerCall(server: McpServer): void {
+  const low = server.server as unknown as {
+    _requestHandlers?: Map<string, (request: unknown, ctx: unknown) => Promise<unknown>>;
+  };
+  const call = low._requestHandlers?.get("tools/call");
+  if (typeof call !== "function") {
+    throw new Error("tools/call handler not found — update checkOncePerCall for this SDK version.");
+  }
+  low._requestHandlers!.set("tools/call", (request, ctx) => checkedPostsScope.run(new Map(), () => call(request, ctx)));
 }
 
 /** Where McpServer keeps what was registered on it; its handlers read these. */

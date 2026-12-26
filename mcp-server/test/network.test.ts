@@ -13,8 +13,8 @@ const CHANNELS = [
   { id: 2, platform: "linkedin", accountName: "Acme LI" },
   { id: 3, platform: "instagram", accountName: "Acme IG 2" },
 ];
-const POSTS: Record<number, { id: number; postPlatforms: Array<{ id: number; platform: string; channelId: number }> }> = {
-  10: { id: 10, postPlatforms: [{ id: 100, platform: "instagram", channelId: 1 }] },
+const POSTS: Record<number, { id: number; status?: string; postPlatforms: Array<{ id: number; platform: string; channelId: number }> }> = {
+  10: { id: 10, status: "published", postPlatforms: [{ id: 100, platform: "instagram", channelId: 1 }] },
   11: { id: 11, postPlatforms: [{ id: 110, platform: "instagram", channelId: 1 }, { id: 111, platform: "linkedin", channelId: 2 }] },
   12: { id: 12, postPlatforms: [{ id: 120, platform: "linkedin", channelId: 2 }] },
 };
@@ -292,6 +292,45 @@ test("delete_media is not served on a network endpoint, and the instructions say
   assert.deepEqual(requests, []);
   assert.ok((await general.listTools()).tools.some((t) => t.name === "delete_media"));
   assert.match(ig.getInstructions() ?? "", /media library.* shared with every network/i);
+});
+
+test("a publish run as a task reads the post for its check once, not again on every poll", async () => {
+  const { MemoryTaskStore, TASKS_EXTENSION } = await import("../src/tasks.ts");
+  const store = new MemoryTaskStore();
+  const server = createServer({ profile: "inbox", hosted: true, network: "instagram", tasks: store });
+  const handler = (server.server as any)._requestHandlers.get("tools/call");
+  // The request context the SDK builds for a 2026-07-28 call that declares tasks.
+  const ctx = {
+    mcpReq: {
+      _meta: { "io.modelcontextprotocol/clientCapabilities": { extensions: { [TASKS_EXTENSION]: {} } } },
+      requestState: () => undefined,
+      signal: new AbortController().signal,
+    },
+  };
+  requests.length = 0;
+  const handle = await handler({ method: "tools/call", params: { name: "publish_post", arguments: { postId: 10 } } }, ctx);
+  assert.equal(handle.resultType, "task");
+  let task: any;
+  for (let i = 0; i < 150; i++) {
+    task = await store.get(handle.taskId);
+    if (task?.status === "completed") break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.equal(task?.status, "completed", JSON.stringify(task));
+  // One read for the check before publishing, one for the poll's get_post.
+  assert.deepEqual(requests, ["GET /api/posts/10", "POST /api/posts/10/publish", "GET /api/posts/10"]);
+
+  // A post that is not the network's alone is still refused when run as a task.
+  requests.length = 0;
+  const refused = await handler({ method: "tools/call", params: { name: "publish_post", arguments: { postId: 11 } } }, ctx);
+  for (let i = 0; i < 100; i++) {
+    task = await store.get(refused.taskId);
+    if (task?.status === "completed") break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.equal(task.result.isError, true);
+  assert.match(task.result.content[0].text, /Post 11 also goes to LinkedIn/);
+  assert.ok(!requests.some((r) => r.startsWith("POST")));
 });
 
 test("reading a post on several networks shows only this network's figures", async () => {

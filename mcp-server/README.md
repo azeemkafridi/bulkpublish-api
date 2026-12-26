@@ -161,7 +161,7 @@ On a network's endpoint:
 - Media, labels, hashtag groups, templates (read) and the queue slot work as on `/mcp`. They belong to the workspace, not to one network: a file uploaded here can be attached to posts on any network, and `update_media` changes its alt text wherever it is used. `delete_media` is not served, since deleting a file breaks every unpublished post that uses it, on any network.
 - Not served, so the tool list stays about one network: the Inbox conversations and saved replies, repeat-post schedules, bulk post actions, deleting media, the platform list and plan usage. Tools that do nothing on a network are left off its endpoint: `update_channel` is only on X, mention search only where it works, and the comment tools are not on networks without comment access (Pinterest, Google Business Profile, Telegram, Snapchat, Shopify Blog, Webflow CMS). No prompts are listed.
 
-Each check of a channel or a post is a read against your account, so a call that names channels or a post uses one more API request than the same call on `/mcp` (two when it names both, as `update_post` with `channels` does).
+Each check is a read against your account, so a call that is checked uses more API requests than the same call on `/mcp`: one more when it names a post, and when it names channels, one more for your channel list plus one for each named channel that list does not hold (an account disconnected long ago). `update_post` with `channels` pays both. A `publish_post` run as a task reads the post back while it waits, as on `/mcp`, without checking it again on each read.
 
 The endpoints serve the same profile as `/mcp`, narrowed. `/mcp` and `/mcp/full` are unchanged.
 

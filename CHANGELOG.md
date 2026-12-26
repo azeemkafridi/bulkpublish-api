@@ -20,6 +20,7 @@ MCP **1.70.0**
 - Same sign-in as `/mcp` (OAuth or a key); each endpoint has its own protected-resource document, server card and setup page. The sign-in page names the network and says that the connection gives access to the whole workspace, as any BulkPublish connection does; the endpoint only focuses what the assistant does.
 - A channel, post or destination ID that is not a whole number above zero (for example `12.5`) is refused before anything is read or changed.
 - Media, labels, hashtag groups and templates are the workspace's and work as on `/mcp`; the connection's instructions say so. Deleting media is left to `/mcp`, since it breaks every unpublished post that uses the file, on any network.
+- Each check is one more API request: one for a post, and for channels one for the channel list plus one per named channel that list does not hold. A `publish_post` run as a task does not check the post again each time it reads it back.
 - Left off these endpoints: Inbox conversations and saved replies, repeat-post schedules, bulk post actions, `delete_media`, the platform list, plan usage and prompts; tools that do nothing on a network (for example `update_channel` outside X) are left off that network's endpoint.
 - `/mcp` and `/mcp/full` are unchanged: same tools, descriptions, documents and pages.
 

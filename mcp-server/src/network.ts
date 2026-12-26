@@ -235,10 +235,21 @@ export function networkToolNote(tool: string, network: Network): string {
 // ---------------------------------------------------------------------------
 
 export type ApiCall = (method: string, path: string, body?: unknown) => Promise<{ ok: boolean; status: number; data: unknown }>;
+/** A post's destinations as a check read them: each one's id and platform. */
+export type PostDestinations = Array<{ id: number | null; platform: unknown }>;
+
 export type NetworkDeps = {
   api: ApiCall;
   /** Turns a failed API answer into the "Error: …" text the tools return. */
   formatError: (res: { ok: boolean; status: number; data: unknown }) => string;
+  /**
+   * The posts already read for a check during this one tools/call, keyed by
+   * id. A read-only check (get_post and the like) of a post found here uses
+   * the destinations read then instead of reading the post again, which is
+   * what a publish run as a task does on every poll. A check that changes a
+   * post always reads it afresh. Absent: every check reads.
+   */
+  checkedPosts?: Map<number, PostDestinations>;
 };
 
 const toId = (v: unknown): number | null => {
@@ -298,9 +309,13 @@ export async function networkRefusal(
   }
 
   if (rule.post && postId !== null) {
-    const res = await deps.api("GET", `/api/posts/${postId}`);
-    if (!res.ok) return deps.formatError(res);
-    const rows = destinations(res.data);
+    let rows = rule.post === "read" ? deps.checkedPosts?.get(postId) : undefined;
+    if (!rows) {
+      const res = await deps.api("GET", `/api/posts/${postId}`);
+      if (!res.ok) return deps.formatError(res);
+      rows = destinations(res.data);
+      deps.checkedPosts?.set(postId, rows);
+    }
     const here = rows.filter((r) => r.platform === network);
     if (here.length === 0) {
       return `Error: Post ${postId} does not go to ${N}. This connection only works with ${N} posts.`;
@@ -361,7 +376,7 @@ async function channelRefusal(ids: number[], network: Network, deps: NetworkDeps
   return null;
 }
 
-function destinations(post: unknown): Array<{ id: number | null; platform: unknown }> {
+function destinations(post: unknown): PostDestinations {
   const rows = (post as { postPlatforms?: unknown })?.postPlatforms;
   if (!Array.isArray(rows)) return [];
   return rows.map((r) => {
