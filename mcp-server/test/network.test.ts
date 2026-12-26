@@ -283,6 +283,17 @@ test("an id that is not a whole number above zero is refused before anything is 
   }
 });
 
+test("delete_media is not served on a network endpoint, and the instructions say the library is shared", async () => {
+  // Deleting a file breaks every unpublished post that uses it, on any network.
+  assert.ok(!(await ig.listTools()).tools.some((t) => t.name === "delete_media"));
+  const res = await call(ig, "delete_media", { mediaId: 1 });
+  assert.equal(res.isError, true);
+  assert.match(text(res), /not available on this Instagram connection/);
+  assert.deepEqual(requests, []);
+  assert.ok((await general.listTools()).tools.some((t) => t.name === "delete_media"));
+  assert.match(ig.getInstructions() ?? "", /media library.* shared with every network/i);
+});
+
 test("reading a post on several networks shows only this network's figures", async () => {
   const res = await call(ig, "get_post_metrics", { postId: 11 });
   const data = json(res);

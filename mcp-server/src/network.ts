@@ -130,7 +130,9 @@ const NEUTRAL: ToolRule = {};
  * conversation id belongs to, so a refusal could not be made), repeat-post
  * schedules and bulk_posts (they span posts and channels we could only check
  * one request at a time), the platform list, plan usage, and the library
- * editing tools that have nothing to do with one network.
+ * editing tools that have nothing to do with one network. delete_media is left
+ * out too: the media library is the workspace's, and deleting a file breaks
+ * every unpublished post that uses it, on any network.
  */
 export const NETWORK_TOOLS: Readonly<Record<string, ToolRule>> = {
   // Channels
@@ -200,7 +202,6 @@ export const NETWORK_TOOLS: Readonly<Record<string, ToolRule>> = {
   list_media: NEUTRAL,
   get_media: NEUTRAL,
   update_media: NEUTRAL,
-  delete_media: NEUTRAL,
   view_media: NEUTRAL,
   create_media_upload: NEUTRAL,
   finalize_media_upload: NEUTRAL,
@@ -506,6 +507,7 @@ export function networkInstructions(network: Network): string {
   return (
     `BulkPublish for ${N} schedules and publishes posts to the user's connected ${N} accounts. ` +
     `This connection only works with ${N}: list_channels returns only ${N} channels, every tool refuses channels and posts of other networks, and analytics cover ${N} only. For other networks the user needs their main BulkPublish connection. ` +
+    "The media library, labels, hashtag groups and templates are the workspace's, shared with every network: a file uploaded here can be used by posts on other networks too, and deleting files is left to the main connection. " +
     "Start with list_channels: it returns the channel IDs every post needs, plus a capabilities object saying whether the caller may create, publish or approve posts (all false for a read-only API key, which can only read). " +
     `To post: upload_media for any attachment, then create_post with those channel IDs and platform "${network}". A post is saved as a draft unless status is "scheduled" with a scheduledAt time.${needs} ` +
     `publish_post sends a post to ${N} immediately and cannot be undone, so confirm with the user before calling it. ` +

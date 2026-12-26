@@ -19,7 +19,8 @@ MCP **1.70.0**
 - **Single-network endpoints: `https://mcp.bulkpublish.com/mcp/<network>`**, one per platform (`/mcp/instagram`, `/mcp/linkedin`, `/mcp/gmb`, …, all 17). Each is BulkPublish for that network: it lists only that network's accounts, refuses channels and posts of other networks with a message saying why, shows only posts that include the network, and returns that network's figures and comments only. Changing or publishing a post from one needs a post that goes to that network alone. `create_post` there lists only the network and opens with its post types and options.
 - Same sign-in as `/mcp` (OAuth or a key); each endpoint has its own protected-resource document, server card and setup page, and the sign-in page names the network.
 - A channel, post or destination ID that is not a whole number above zero (for example `12.5`) is refused before anything is read or changed.
-- Left off these endpoints: Inbox conversations and saved replies, repeat-post schedules, bulk post actions, the platform list, plan usage and prompts; tools that do nothing on a network (for example `update_channel` outside X) are left off that network's endpoint.
+- Media, labels, hashtag groups and templates are the workspace's and work as on `/mcp`; the connection's instructions say so. Deleting media is left to `/mcp`, since it breaks every unpublished post that uses the file, on any network.
+- Left off these endpoints: Inbox conversations and saved replies, repeat-post schedules, bulk post actions, `delete_media`, the platform list, plan usage and prompts; tools that do nothing on a network (for example `update_channel` outside X) are left off that network's endpoint.
 - `/mcp` and `/mcp/full` are unchanged: same tools, descriptions, documents and pages.
 
 ## 2026-12-25 — Articles to Shopify Blog and Webflow CMS
