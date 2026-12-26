@@ -288,6 +288,9 @@ describe("consent page", () => {
     assert.match(html, /<title>Connect BulkPublish for Instagram<\/title>/);
     assert.match(html, /<h1>Connect BulkPublish for Instagram<\/h1>/);
     assert.match(html, /wants to manage your Instagram posts, channels, media, and analytics/);
+    // The connection is not bound to the endpoint, so the page must not imply it is.
+    assert.match(html, /gives access to your whole BulkPublish workspace/);
+    assert.match(html, /focuses what the assistant does on Instagram/);
     assert.doesNotMatch(html, /Inbox/);
   });
 

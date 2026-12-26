@@ -255,11 +255,14 @@ export function consentPage(params: {
     : "this app";
   // Signing in to a single-network endpoint (/mcp/instagram, …) names that
   // network, and leaves out the Inbox line: those endpoints do not serve it.
-  // The token is the same kind either way (tokens are not bound to an endpoint).
+  // The token is the same kind either way (tokens are not bound to an endpoint),
+  // so the page says plainly that the connection reaches the whole workspace
+  // and the endpoint only focuses what the assistant does.
   const network = networkFromResource(params.resource, ISSUER);
   const heading = network ? `Connect BulkPublish for ${NETWORK_NAMES[network]}` : "Connect BulkPublish";
   const scope = network
-    ? `<p class="sub">${who} wants to manage your ${NETWORK_NAMES[network]} posts, channels, media, and analytics through BulkPublish.</p>`
+    ? `<p class="sub">${who} wants to manage your ${NETWORK_NAMES[network]} posts, channels, media, and analytics through BulkPublish.</p>
+  <p class="sub" style="margin-top:-20px">Like any BulkPublish connection, this one gives access to your whole BulkPublish workspace. This address only focuses what the assistant does on ${NETWORK_NAMES[network]}.</p>`
     : `<p class="sub">${who} wants to manage your social posts, channels, media, and analytics through BulkPublish.</p>
   <p class="sub" style="margin-top:-20px">Where your workspace has the Inbox, it can also read your Inbox messages and reply to them.</p>`;
   // Mirrors the webapp's AuthLayout + sign-in page: same fonts, tokens, card

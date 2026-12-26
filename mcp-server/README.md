@@ -148,7 +148,7 @@ https://mcp.bulkpublish.com/mcp/<network>
 
 `<network>` is one of `facebook`, `instagram`, `x`, `tiktok`, `youtube`, `threads`, `bluesky`, `pinterest`, `gmb` (Google Business Profile), `linkedin`, `mastodon`, `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` (Shopify Blog) and `webflow` (Webflow CMS). For example, `https://mcp.bulkpublish.com/mcp/instagram` is BulkPublish for Instagram.
 
-Sign-in is the same as on `/mcp`: OAuth (the sign-in page names the network), or a key in the connection URL or a header. A connection made through one of these endpoints uses the same kind of credential as `/mcp`; the endpoint, not the credential, is what limits it to one network.
+Sign-in is the same as on `/mcp`: OAuth (the sign-in page names the network), or a key in the connection URL or a header. A connection made through one of these endpoints uses the same kind of credential as `/mcp`; the endpoint, not the credential, is what limits it to one network. The sign-in page says so: the connection gives access to the whole workspace, and the endpoint only focuses what the assistant does.
 
 On a network's endpoint:
 
