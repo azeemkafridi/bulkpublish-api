@@ -294,8 +294,10 @@ class PostsResource:
                 - **facebook**: Optional: ``shareToStory``, ``thumbnailUrl``, ``textFormatPresetId``,
                   ``isAiGenerated``, ``disablePreview``. ``disablePreview`` (bool, default ``False``; also on
                   **linkedin** and **bluesky**, each set on its own): a post with no photo, video or document
-                  shows a link card for the first link in its text, and ``True`` leaves that card off so the
-                  link is published as text only. No effect on a post with media. X, Threads, Mastodon and
+                  shows a link card for the first link in its text, and ``True`` stops BulkPublish attaching
+                  that card: on LinkedIn and Bluesky the link is then published as text only, while on
+                  Facebook, Facebook may still build a card from a link in the text by itself. No effect on
+                  a post with media. X, Threads, Mastodon and
                   Discord build their own card and offer no way to turn it off. ``isAiGenerated`` (bool) shows Facebook's "AI info" label on a text,
                   link or photo post, a Reel or a video Story (including a video shared to Story);
                   Facebook offers no label on regular video posts or photo Stories, where it is ignored.
@@ -777,6 +779,13 @@ class PostsResource:
         Publishing a pending/rejected post as an approver implicitly approves
         it.
 
+        A channel the post would be sent to that is disconnected refuses the
+        request with a 400 ``CHANNEL_INACTIVE`` (``error.channelIds`` lists
+        them) and leaves the post untouched: reconnect those accounts, or
+        remove them from the post with :meth:`update`. A channel the post has
+        already gone out on (a partial post being re-sent for its failed
+        channels) is never refused.
+
         Args:
             post_id: The post's unique identifier.
 
@@ -997,7 +1006,9 @@ class PostsResource:
                 queue and that names a disconnected channel refuses the whole
                 request with 400 ``CHANNEL_INACTIVE`` (``error.channelIds`` and
                 ``error.postIds`` list them) and nothing is changed; posts
-                already scheduled keep their channels.
+                already scheduled keep their channels, and a channel a draft
+                has already gone out on (a partial post saved back as a draft)
+                is never refused.
 
         Returns:
             Result dict with ``success``, ``action`` and ``affected`` (the

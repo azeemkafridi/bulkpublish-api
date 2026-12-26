@@ -66,7 +66,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
   that Facebook rejects leaves the video published with Facebook's own chosen
   frame rather than failing the post. Omit to let Facebook choose
 - `isAiGenerated` — boolean, `true` shows Facebook's "AI info" label (text, link and photo posts, Reels and video Stories; Facebook offers none on regular video posts or photo Stories, where it is ignored). On text, link and photo posts it is added a moment after publishing, and a refused label leaves the post published without it. Set it only when the user says the content was made with AI
-- `disablePreview` — boolean, `true` leaves off the link card a post with no media shows for its first link (default false). LinkedIn and Bluesky take it too, each set on its own
+- `disablePreview` — boolean, `true` stops BulkPublish attaching the link card a post with no media shows for its first link (default false). Facebook may still build a card from a link in the text by itself, so do not promise the user a post without one. LinkedIn and Bluesky take it too, each set on its own, and there the link is published as text only
 
 **Mentions:** write `@[Acme Corp](facebook:page:PAGE_ID)` in `content` to mention a Page; it publishes as a real mention in the post text and in a first comment, and links only if that Page allows tagging. Ask the user for the Page ID if they want a real mention token; this connector cannot look one up. Other channels on the same post get plain `@Acme Corp`.
 

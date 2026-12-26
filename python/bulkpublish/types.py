@@ -248,9 +248,9 @@ class Channel(TypedDict, total=False):
     #: music to a Reel (``platformSpecific.instagram.audio``).
     #: On any channel, ``missingPermissions`` (when present) lists the features
     #: the account cannot use until it is reconnected: a dict keyed by feature
-    #: (``comments``, ``insights`` for analytics, ``messages``, ``mentions``, or
-    #: ``pages`` for publishing to a Page), each value the ISO 8601 time a
-    #: request first showed that permission was not granted. Everything else
+    #: (``comments``, ``insights`` for analytics, ``messages`` or
+    #: ``mentions``), each value the ISO 8601 time a request first showed that
+    #: permission was not granted. Everything else
     #: keeps working. Reconnecting and approving every permission clears it; a
     #: feature also drops off once a later request for it succeeds.
     metadata: Optional[Dict[str, Any]]

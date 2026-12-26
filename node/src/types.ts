@@ -286,7 +286,7 @@ export interface GetMediaResponse {
  * A feature a channel cannot use until it is reconnected, as listed in
  * `Channel.metadata.missingPermissions`.
  */
-export type MissingPermissionFeature = 'comments' | 'insights' | 'messages' | 'mentions' | 'pages';
+export type MissingPermissionFeature = 'comments' | 'insights' | 'messages' | 'mentions';
 
 /** A connected social media channel/account. */
 export interface Channel {
@@ -323,11 +323,11 @@ export interface Channel {
    * Reel (`platformSpecific.instagram.audio`).
    * On any channel, `missingPermissions` (when present) lists the features the
    * account cannot use until it is reconnected, keyed by feature (`comments`,
-   * `insights` for analytics, `messages`, `mentions`, or `pages` for publishing
-   * to a Page), each value the ISO 8601 time a request first showed that
-   * permission was not granted. Everything else keeps working. Reconnecting
-   * and approving every permission clears it; a feature also drops off once a
-   * later request for it succeeds.
+   * `insights` for analytics, `messages` or `mentions`), each value the ISO
+   * 8601 time a request first showed that permission was not granted.
+   * Everything else keeps working. Reconnecting and approving every
+   * permission clears it; a feature also drops off once a later request for
+   * it succeeds.
    */
   metadata:
     | (Record<string, unknown> & {
@@ -895,7 +895,8 @@ export interface CreatePostParams {
    *   picture is unchanged) so the music can be applied; if that is not possible the post fails with a message saying so.
    * - **facebook**: Optional: `shareToStory`, `thumbnailUrl`, `textFormatPresetId`, `isAiGenerated`, `disablePreview`. `disablePreview`
    *   (boolean, default `false`; also on **linkedin** and **bluesky**, each set on its own): a post with no photo, video or document shows a
-   *   link card for the first link in its text, and `true` leaves that card off so the link is published as text only. No effect on a post
+   *   link card for the first link in its text, and `true` stops BulkPublish attaching that card: on LinkedIn and Bluesky the link is then
+   *   published as text only, while on Facebook, Facebook may still build a card from a link in the text by itself. No effect on a post
    *   with media. X, Threads, Mastodon and Discord build their own card and offer no way to turn it off. `isAiGenerated` (boolean) shows
    *   Facebook's "AI info" label on a text, link or photo post, a Reel or a video Story (including a video shared to Story); Facebook offers
    *   no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after
@@ -1291,7 +1292,8 @@ export interface BulkPostParams {
    * would move into the queue and that names a disconnected channel makes the
    * whole request a 400 `CHANNEL_INACTIVE` (`error.channelIds` and
    * `error.postIds` list them) and nothing is changed; posts already
-   * scheduled keep their channels.
+   * scheduled keep their channels, and a channel a draft has already gone out
+   * on (a partial post saved back as a draft) is never refused.
    */
   scheduledAt?: string;
 }

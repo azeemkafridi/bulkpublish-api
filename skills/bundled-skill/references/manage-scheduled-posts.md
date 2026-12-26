@@ -68,4 +68,8 @@ line) and get an explicit yes.
 ## Publishing now
 
 `publish_post` sends a draft or scheduled post immediately. A role that cannot
-publish gets **403** `APPROVAL_REQUIRED`: submit it for approval instead.
+publish gets **403** `APPROVAL_REQUIRED`: submit it for approval instead. A
+disconnected account the post would be sent to refuses it with 400
+`CHANNEL_INACTIVE` (`error.channelIds`) and leaves the post untouched: ask the
+user to reconnect it or drop it from `channels`. An account the post has
+already gone out on is never refused.

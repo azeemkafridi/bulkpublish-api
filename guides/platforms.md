@@ -836,11 +836,13 @@ Both apply to the root post of a thread, never to its replies.
 | `thumbnailUrl` | string | Cover image for a video or Reel, as a public image URL. Omit to let Facebook choose a frame |
 | `textFormatPresetId` | string | Digits only (a Facebook background ID). Shows a short text post on a coloured background. See below |
 | `isAiGenerated` | boolean | `true` shows Facebook's "AI info" label, disclosing that the post contains AI-generated content. See below |
-| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`). See below |
+| `disablePreview` | boolean | `true` stops BulkPublish attaching a link card on a post with no media (default `false`). See below |
 
 **`disablePreview`.** A post with no photo, video or document shows a link card
 for the first link in its text (title, description and image read from the
-linked page). `true` leaves that card off, so the link is published as text
+linked page). `true` stops BulkPublish attaching that card. Facebook may still
+build a card from a link in the text by itself, so the field cannot promise a
+post without one; on LinkedIn and Bluesky the link is then published as text
 only. It has no effect on a post with media, which never gets a card. Only
 `true` turns the card off; a non-boolean is rejected with `400 VALIDATION_ERROR`.
 LinkedIn and Bluesky take the same field, each set on its own, and Telegram has
@@ -916,7 +918,7 @@ Override via `postTypeOverrides.linkedin`:
 | `thumbnailUrl` | string | Cover for a `post` that carries a video: a public `http(s)` link to an image of up to 10 MB. A cover that cannot be fetched, is not an image or is too large is skipped and the video publishes with the frame LinkedIn picks |
 | `visibility` | string | `PUBLIC` (default), `CONNECTIONS` (your first-degree connections; personal profiles only, on a Page it is published as `PUBLIC`) or `LOGGED_IN` (signed-in LinkedIn members). Every post type |
 | `disableReshare` | boolean | `true` stops other members resharing the post (default `false`). Every post type |
-| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`), as on [Facebook](#facebook) |
+| `disablePreview` | boolean | `true` leaves off the link card on a post with no media, so the link is published as text only (default `false`). See [Facebook](#facebook) |
 
 Each field is optional on its own; what a post type needs is checked when the post
 is scheduled or published, so a draft may be incomplete. Off-spec values are
@@ -979,7 +981,7 @@ Standard post creation with text and images. Optional `platformSpecific.bluesky`
 | `quoteId` | string | The post to quote: a `https://bsky.app/profile/<handle>/post/<id>` link or an `at://` URI (a bare ID is read as one of your own posts). A quote replaces a link card; with images or a video attached both appear together. If the post cannot be found, publishing fails before anything is posted |
 | `langs` | string[] | Up to 3 language codes, such as `en` or `pt-BR` |
 | `contentLabel` | string | A content warning: `sexual`, `nudity`, `porn` or `graphic-media` |
-| `disablePreview` | boolean | `true` leaves off the link card on a post with no media (default `false`), as on [Facebook](#facebook) |
+| `disablePreview` | boolean | `true` leaves off the link card on a post with no media, so the link is published as text only (default `false`). See [Facebook](#facebook) |
 
 On a thread, `replyAllow`, `allowQuotes` and `quoteId` apply to the first post;
 `langs` and `contentLabel` apply to every part. None applies to a `repost`. Bad

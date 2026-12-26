@@ -56,7 +56,8 @@ be removed. Check the media rules for any platform you add.
   `scheduledAt`, up to 100 IDs. It counts against the same daily and pending
   limits as creating posts (403 `QUOTA_EXCEEDED` changes nothing). The time must
   be in the future, and a draft naming a disconnected account refuses the whole
-  request (400 `CHANNEL_INACTIVE`, with `error.channelIds` and `error.postIds`).
+  request (400 `CHANNEL_INACTIVE`, with `error.channelIds` and `error.postIds`);
+  an account the draft has already gone out on is not counted.
 >>>
 
 ## Unscheduling
@@ -77,4 +78,8 @@ line) and get an explicit yes. <<<full: For many, `bulk_posts` with `action: "de
 ## Publishing now
 
 `publish_post` sends a draft or scheduled post immediately. A role that cannot
-publish gets **403** `APPROVAL_REQUIRED`: submit it for approval instead.
+publish gets **403** `APPROVAL_REQUIRED`: submit it for approval instead. A
+disconnected account the post would be sent to refuses it with 400
+`CHANNEL_INACTIVE` (`error.channelIds`) and leaves the post untouched: ask the
+user to reconnect it or drop it from `channels`. An account the post has
+already gone out on is never refused.

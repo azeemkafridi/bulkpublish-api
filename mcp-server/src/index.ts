@@ -617,7 +617,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           .describe(
             "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own."
           ),
-        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -753,7 +753,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         thumbnailUrl: z.string().optional().describe("Cover for a `post` that carries a video: a public http(s) link to an image of up to 10MB. A cover that cannot be fetched is skipped and LinkedIn picks the frame."),
         visibility: z.enum(["PUBLIC", "CONNECTIONS", "LOGGED_IN"]).optional().describe("Who can see the post (default PUBLIC). CONNECTIONS applies to personal profiles only; on a Page it is published as PUBLIC."),
         disableReshare: z.boolean().optional().describe("true stops other members resharing the post (default false)."),
-        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -769,7 +769,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         quoteId: z.string().optional().describe("The post to quote: a bsky.app post link or an at:// URI (a bare ID is read as one of your own posts). Replaces a link card; with media attached both appear together. Publishing fails before anything is posted if the post cannot be found."),
         langs: z.array(z.string()).optional().describe("Up to 3 language codes such as 'en' or 'pt-BR'. Applies to every part of a thread."),
         contentLabel: z.enum(["sexual", "nudity", "porn", "graphic-media"]).optional().describe("Adds a content warning. Applies to every part of a thread."),
-        disablePreview: z.boolean().optional().describe("true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -2107,7 +2107,7 @@ function buildServer(
 server.registerTool(
   "list_channels",
   {
-    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages`, `mentions` or `pages` (publishing to a Page), each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
+    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
     inputSchema: {
       active: z
         .boolean()
@@ -2625,7 +2625,8 @@ server.registerTool(
   {
     description: "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. " +
       "Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. " +
-      "Publishing a pending/rejected post as an approver implicitly approves it.",
+      "Publishing a pending/rejected post as an approver implicitly approves it. " +
+      "If a channel the post would be sent to is disconnected, the request is refused with 400 CHANNEL_INACTIVE (error.channelIds names them) and the post is left untouched: ask the user to reconnect those accounts, or remove them from the post with update_post. A channel the post has already gone out on (a partial post being re-sent for its failed channels) is never refused.",
     inputSchema: {
       postId: z.number().describe("The post ID to publish, from create_post or list_posts."),
     },
@@ -3858,7 +3859,7 @@ server.registerTool(
     description: "Run one action on up to 100 posts at once. " +
       "delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. " +
       "retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. " +
-      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels. To give posts different times, call update_post for each one.",
+      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels, and a channel a draft has already gone out on is not counted. To give posts different times, call update_post for each one.",
     inputSchema: {
       action: z
         .enum(["delete", "retry", "reschedule"])

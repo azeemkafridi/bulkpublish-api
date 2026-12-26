@@ -59,6 +59,8 @@ curl -X POST https://app.bulkpublish.com/api/posts/POST_ID/publish \
   -H "Authorization: Bearer bp_your_key_here"
 ```
 
+If a channel the post would be sent to is disconnected, publishing is refused with `400 CHANNEL_INACTIVE` (`error.channelIds` lists them) and the post is left untouched. Reconnect those accounts, or remove them from the post with `PUT /api/posts/:id`. A channel the post has already gone out on (a `partial` post being re-sent for its failed channels) is never refused.
+
 ### Moving a Post Between Draft and Scheduled
 
 You can move an existing post between the two states with `PUT /api/posts/:id` by sending a `status` field:
@@ -83,7 +85,7 @@ A post that stays scheduled is held to the same rules when only `scheduledAt` (o
 
 Scheduling onto a disconnected channel is refused with `400 CHANNEL_INACTIVE`, and `error.channelIds` lists the channels concerned. This applies to a channel that is new to the post, or to any channel when a draft is being scheduled; a scheduled post may keep a channel that disconnected after it was scheduled, and a draft may name one. Reconnect the account, or leave it out.
 
-`POST /api/posts/bulk` with `"action": "reschedule"` refuses a `scheduledAt` that is not in the future (`400`). If it would move a draft that names a disconnected channel into the queue, the whole request is refused with `400 CHANNEL_INACTIVE` (`error.channelIds` and `error.postIds` list them) and nothing is changed; posts already scheduled keep their channels.
+`POST /api/posts/bulk` with `"action": "reschedule"` refuses a `scheduledAt` that is not in the future (`400`). If it would move a draft that names a disconnected channel into the queue, the whole request is refused with `400 CHANNEL_INACTIVE` (`error.channelIds` and `error.postIds` list them) and nothing is changed; posts already scheduled keep their channels, and a channel a draft has already gone out on (a `partial` post saved back as a draft) is never refused.
 
 ### Reading the Queue
 

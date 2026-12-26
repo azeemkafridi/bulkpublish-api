@@ -31,7 +31,7 @@
     {
       "name": "list_channels",
       "title": "List channels",
-      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages`, `mentions` or `pages` (publishing to a Page), each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\"). Use this when the user wants to see which social accounts are connected.",
+      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\"). Use this when the user wants to see which social accounts are connected.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -578,7 +578,7 @@
                     "type": "boolean"
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -824,7 +824,7 @@
                     "type": "boolean"
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -877,7 +877,7 @@
                     ]
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -4289,7 +4289,7 @@
     {
       "name": "publish_post",
       "title": "Publish post now",
-      "description": "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. Publishing a pending/rejected post as an approver implicitly approves it. Use this when the user wants to publish an existing draft or scheduled post right now.",
+      "description": "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. Publishing a pending/rejected post as an approver implicitly approves it. If a channel the post would be sent to is disconnected, the request is refused with 400 CHANNEL_INACTIVE (error.channelIds names them) and the post is left untouched: ask the user to reconnect those accounts, or remove them from the post with update_post. A channel the post has already gone out on (a partial post being re-sent for its failed channels) is never refused. Use this when the user wants to publish an existing draft or scheduled post right now.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -11068,7 +11068,7 @@
                     "type": "boolean"
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -11314,7 +11314,7 @@
                     "type": "boolean"
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -11367,7 +11367,7 @@
                     ]
                   },
                   "disablePreview": {
-                    "description": "true leaves off the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
                     "type": "boolean"
                   }
                 },
@@ -13478,7 +13478,7 @@
     {
       "name": "bulk_posts",
       "title": "Bulk post actions",
-      "description": "Run one action on up to 100 posts at once. delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
+      "description": "Run one action on up to 100 posts at once. delete: removes them permanently; a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels, and a channel a draft has already gone out on is not counted. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
       "inputSchema": {
         "type": "object",
         "properties": {
