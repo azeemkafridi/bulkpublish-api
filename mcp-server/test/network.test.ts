@@ -256,6 +256,33 @@ test("a missing post is answered with the API's own error", async () => {
   assert.ok(!requests.some((r) => r.startsWith("DELETE")));
 });
 
+test("an id that is not a whole number above zero is refused before anything is read", async () => {
+  // The API reads ids as integers, so post 12.5 would act on post 12 (LinkedIn
+  // only) if the check let it through. Every such id fails closed.
+  const cases: Array<[string, Record<string, unknown>, RegExp]> = [
+    ["publish_post", { postId: 12.5 }, /postId must be a whole number/],
+    ["publish_post", { postId: 0 }, /postId must be a whole number/],
+    ["publish_post", { postId: -12 }, /postId must be a whole number/],
+    ["publish_post", { postId: 1e21 }, /postId must be a whole number/],
+    ["delete_post", { postId: 12.5 }, /postId must be a whole number/],
+    ["approve_post", { postId: 12.5 }, /postId must be a whole number/],
+    ["retry_post", { postId: 12.5 }, /postId must be a whole number/],
+    ["update_post", { postId: 12.5, content: "x" }, /postId must be a whole number/],
+    ["get_post", { postId: 12.5 }, /postId must be a whole number/],
+    ["reply_to_comment", { postId: 11, postPlatformId: 111.5, commentId: "c1", text: "hi" }, /postPlatformId must be a whole number/],
+    ["list_posts", { channelId: 2.5 }, /channel ID .*2\.5.* is not a valid ID/i],
+    ["create_post", { content: "hi", channels: [{ channelId: 2.5, platform: "instagram" }] }, /channel ID .*2\.5.* is not a valid ID/i],
+    ["get_analytics", { from: "2026-12-01", to: "2026-12-10", channelIds: "1,2.5" }, /channel ID .*2\.5.* is not a valid ID/i],
+    ["get_analytics", { from: "2026-12-01", to: "2026-12-10", channelIds: "2x" }, /channel ID .*2x.* is not a valid ID/i],
+  ];
+  for (const [tool, args, message] of cases) {
+    const res = await call(ig, tool, args);
+    assert.equal(res.isError, true, `${tool} ${JSON.stringify(args)}: ${text(res)}`);
+    assert.match(text(res), message, tool);
+    assert.deepEqual(requests, [], `${tool} ${JSON.stringify(args)}`);
+  }
+});
+
 test("reading a post on several networks shows only this network's figures", async () => {
   const res = await call(ig, "get_post_metrics", { postId: 11 });
   const data = json(res);

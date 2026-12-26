@@ -242,7 +242,9 @@ export type NetworkDeps = {
 
 const toId = (v: unknown): number | null => {
   const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
-  return Number.isInteger(n) && n > 0 ? n : null;
+  // Safe integers only: a larger number is written into a request path in
+  // exponent form (1e+21), which the API would read as a different id.
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
 };
 
 function nameOf(platform: unknown): string {
@@ -252,7 +254,13 @@ function nameOf(platform: unknown): string {
 /**
  * The refusal for a call that reaches outside the network, as the tool's own
  * "Error: …" text, or null when the call may run. Costs one channel list read
- * when the call names channels, and one post read when it names a post.
+ * when the call names channels (plus one read per channel that list does not
+ * hold), and one post read when it names a post.
+ *
+ * Fails closed: an id the check acts on that is not a whole number above zero
+ * is refused before anything is read. The schemas accept any number, and the
+ * API reads ids as integers, so post 12.5 would otherwise skip the check here
+ * and then act on post 12.
  */
 export async function networkRefusal(
   tool: string,
@@ -265,21 +273,30 @@ export async function networkRefusal(
   const a = (args && typeof args === "object" ? args : {}) as Args;
   const N = NETWORK_NAMES[network];
 
+  // Every id first, so a malformed one is refused before any read.
+  const postId = rule.post ? toId(a.postId) : null;
+  if (rule.post && postId === null) return badId("postId", a.postId);
+  const dest = rule.destination ? toId(a.postPlatformId) : null;
+  if (rule.destination && dest === null) return badId("postPlatformId", a.postPlatformId);
+  const channelIds = rule.channels?.(a) ?? [];
+  for (const v of channelIds) {
+    if (toId(v) === null) {
+      return `Error: Channel ID ${shown(v)} is not a valid ID. Channel IDs are whole numbers above zero; list_channels gives your ${N} accounts' IDs.`;
+    }
+  }
+
   for (const p of rule.platforms?.(a) ?? []) {
     if (p !== network) {
       return `Error: This connection only works with ${N}, so platform "${String(p)}" cannot be used here. Use "${network}".`;
     }
   }
 
-  const channelIds = rule.channels?.(a) ?? [];
   if (channelIds.length > 0) {
-    const refused = await channelRefusal(channelIds, network, deps);
+    const refused = await channelRefusal(channelIds.map((v) => toId(v)!), network, deps);
     if (refused) return refused;
   }
 
-  if (rule.post) {
-    const postId = toId(a.postId);
-    if (postId === null) return null; // the API answers a missing or malformed id itself
+  if (rule.post && postId !== null) {
     const res = await deps.api("GET", `/api/posts/${postId}`);
     if (!res.ok) return deps.formatError(res);
     const rows = destinations(res.data);
@@ -294,8 +311,7 @@ export async function networkRefusal(
       }
     }
     if (rule.destination) {
-      const dest = toId(a.postPlatformId);
-      if (dest !== null && !here.some((r) => r.id === dest)) {
+      if (!here.some((r) => r.id === dest)) {
         return `Error: postPlatformId ${dest} is not one of post ${postId}'s ${N} destinations. list_post_comments gives the right one.`;
       }
     }
@@ -303,15 +319,17 @@ export async function networkRefusal(
   return null;
 }
 
-async function channelRefusal(raw: unknown[], network: Network, deps: NetworkDeps): Promise<string | null> {
+function shown(v: unknown): string {
+  return JSON.stringify(v) ?? String(v);
+}
+
+function badId(field: string, v: unknown): string {
+  return `Error: ${field} must be a whole number above zero, such as 123${v === undefined ? "" : ` (got ${shown(v)})`}.`;
+}
+
+/** ids: already checked to be whole numbers above zero. */
+async function channelRefusal(ids: number[], network: Network, deps: NetworkDeps): Promise<string | null> {
   const N = NETWORK_NAMES[network];
-  const ids: number[] = [];
-  for (const v of raw) {
-    const id = toId(v);
-    // Leave a malformed id to the API's own validation, which names the field.
-    if (id !== null) ids.push(id);
-  }
-  if (ids.length === 0) return null;
   // One read covers every active channel and the most recently disconnected
   // ones; a channel outside that is looked up on its own.
   const list = await deps.api("GET", "/api/channels?active=false");
