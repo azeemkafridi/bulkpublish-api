@@ -25,6 +25,7 @@ import { createHmac } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { isMetadataDocumentClientId } from "./cimd.js";
 import { ACCESS_TTL, clientsStore, managedAuthEnabled, sealAccessToken } from "./oauth.js";
+import { NETWORKS, networkPath } from "./network.js";
 
 export const JWT_BEARER_GRANT = "urn:ietf:params:oauth:grant-type:jwt-bearer";
 
@@ -69,14 +70,15 @@ export function signedHeaders(secret: string, body: string, now = Date.now()): R
 }
 
 /**
- * The resource identifiers that name this server: either MCP endpoint, or the
- * origin itself (Claude sends the protected-resource `resource` when it is our
- * URL or a parent of it). Tokens here are not bound to one endpoint, so this
- * only refuses a token meant for somebody else.
+ * The resource identifiers that name this server: any MCP endpoint (the
+ * general ones and every single-network one), or the origin itself (Claude
+ * sends the protected-resource `resource` when it is our URL or a parent of
+ * it). Tokens here are not bound to one endpoint, so this only refuses a token
+ * meant for somebody else.
  */
 export function isOwnResource(resource: string, publicBase: string): boolean {
   const base = publicBase.replace(/\/+$/, "");
-  return [base, `${base}/`, `${base}/mcp`, `${base}/mcp/full`].includes(resource);
+  return [base, `${base}/`, `${base}/mcp`, `${base}/mcp/full`, ...NETWORKS.map((n) => `${base}${networkPath(n)}`)].includes(resource);
 }
 
 export function managedAuthTokenHandler(publicBase: string) {

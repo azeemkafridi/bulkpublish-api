@@ -2,13 +2,42 @@
 
 ## 2026-12-26 — Schedule captions and labels, post type filter
 
-Node SDK **1.59.0** · Python **0.59.0** · MCP **1.70.0** · spec + Postman + guides + skills
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** · spec + Postman + guides + skills
 
 - **Recurring schedules take `platformContent` and `labelIds`.** A platform's own caption, and post labels, for every post the schedule creates. Both come back on schedule reads. On update each one replaces what is stored (`{}` / `[]` clears). A label that is not a post label of your organization is refused with 403.
 - **`postTypes` filter on the analytics summary, engagement and links.** A comma list such as `reel,story`, matched against what each destination was published as. Not on account analytics. SDKs: `postTypes` / `post_types`; MCP: `postTypes` on those tools and on best times.
 - **`action: "alt_text"` on `POST /api/ai/caption`** (spec and Postman): describes an image from your library. It costs 2 units, and the result is returned, not saved.
 - Deleting a post removes it from BulkPublish only: anything already published stays live on its network.
 - **A repeat starts after its first post.** Creating a post with both `scheduledAt` and `repeatSchedule` could run the schedule at the same time as that post, or before it. Fixed on the server; the docs now say when a schedule starts.
+- **Recurring schedules take the link tracking choice, the auto-comment and the auto-repost.** `linkTrackingOverride`, `autoPlugEnabled`, `autoPlugText`, `autoPlugThreshold`, `autoRepostEnabled` and `autoRepostThreshold`, with the same names and meaning as on posts, apply to every post the schedule creates and come back on schedule reads.
+- **A repeat made by someone who cannot publish is always held for approval**, also when the post it starts from is saved as a draft.
+- Every partner and webhook operation in the spec now says it is not open yet, not only the two group headings.
+
+## 2026-12-26 — Paid partnership label, link cards off, and stricter rescheduling
+
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
+
+- **Instagram: `platformSpecific.instagram.isPaidPartnership`** (boolean) shows Instagram's "Paid partnership" label without naming a brand, on feed photos, videos, Reels, Stories and carousels (on a carousel, on the carousel itself). Only accounts connected through Facebook (`metadata.connectionMethod: "facebook"`) can show it; for an account connected with Instagram sign-in it is accepted but ignored.
+- **Instagram music: `audio.audioVolume` is now 1 to 100.** `0` is rejected with 400 `VALIDATION_ERROR`, because Instagram refuses a Reel whose music volume is 0; to mute the music, remove it. A post or repeat schedule saved with 0 earlier publishes at 1. `videoVolume` is unchanged (0 to 100).
+- **`disablePreview` on Facebook, LinkedIn and Bluesky** (boolean, default `false`): `true` stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text. On LinkedIn and Bluesky the link is then published as text only; on Facebook, Facebook may still build a card from a link in the text by itself. No effect on a post with media; each network is set on its own. Telegram already had it. X, Threads, Mastodon and Discord offer no way to turn their card off.
+- **Channels: `metadata.missingPermissions`** lists the features an account cannot use until it is reconnected (`comments`, `insights`, `messages`, `mentions`), each with the time it was found missing. Reconnecting and approving every permission clears it. The SDK types and the MCP `list_channels` description now describe it, so an assistant can say "reconnect this account to enable comments".
+- **`PUT /api/posts/{id}` holds a scheduled post to the scheduling rules even when `status` is omitted**: a past or cleared `scheduledAt` is refused with 400, and a move onto another day counts against that day's limit (403 `QUOTA_EXCEEDED`). Scheduling onto a disconnected channel new to the post (any channel, for a draft being scheduled) is refused with 400 `CHANNEL_INACTIVE` and `error.channelIds`.
+- **`POST /api/posts/bulk` `reschedule`** refuses a `scheduledAt` that is not in the future, and returns 400 `CHANNEL_INACTIVE` (`error.channelIds`, `error.postIds`) when it would queue a draft that names a disconnected channel; nothing is changed.
+- **`POST /api/posts/{id}/publish` refuses a disconnected channel** with 400 `CHANNEL_INACTIVE` and `error.channelIds`, leaving the post untouched: reconnect the account or remove it from the post.
+- A channel the post has already gone out on is never refused with `CHANNEL_INACTIVE`, on update, publish or bulk reschedule (so a `partial` post can be re-queued or re-sent after one of its published accounts was disconnected), and the 403 on `PUT /api/posts/{id}` now also names `QUOTA_EXCEEDED` for moving a scheduled post onto a day already at its limit.
+- MCP: the new options are in `create_post` and `update_post` (and in the option list each single-network endpoint's `create_post` opens with); `update_post`, `publish_post`, `bulk_posts` and the scheduling skill describe the stricter rules.
+
+## 2026-12-26 — An MCP endpoint for each network
+
+MCP **1.70.0**
+
+- **Single-network endpoints: `https://mcp.bulkpublish.com/mcp/<network>`**, one per platform (`/mcp/instagram`, `/mcp/linkedin`, `/mcp/gmb`, …, all 17). Each is BulkPublish for that network: it lists only that network's accounts, refuses channels and posts of other networks with a message saying why, shows only posts that include the network, and returns that network's figures and comments only. Changing or publishing a post from one needs a post that goes to that network alone. `create_post` there lists only the network and opens with its post types and options.
+- Same sign-in as `/mcp` (OAuth or a key); each endpoint has its own protected-resource document, server card and setup page. The sign-in page names the network and says that the connection gives access to the whole workspace, as any BulkPublish connection does; the endpoint only focuses what the assistant does.
+- A channel, post or destination ID that is not a whole number above zero (for example `12.5`) is refused before anything is read or changed.
+- Media, labels, hashtag groups and templates are the workspace's and work as on `/mcp`; the connection's instructions say so. Deleting media is left to `/mcp`, since it breaks every unpublished post that uses the file, on any network.
+- Each check is one more API request: one for a post, and for channels one for the channel list plus one per named channel that list does not hold. A `publish_post` run as a task does not check the post again each time it reads it back.
+- Left off these endpoints: Inbox conversations and saved replies, repeat-post schedules, bulk post actions, `delete_media`, the platform list, plan usage and prompts; tools that do nothing on a network (for example `update_channel` outside X) are left off that network's endpoint.
+- `/mcp` and `/mcp/full` are unchanged: same tools, descriptions, documents and pages.
 
 ## 2026-12-25 — Articles to Shopify Blog and Webflow CMS
 

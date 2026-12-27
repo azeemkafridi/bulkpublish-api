@@ -33,6 +33,7 @@ import type {
   OAuthTokens,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { getMetadataDocumentClient } from "./cimd.js";
+import { NETWORK_NAMES, networkFromResource } from "./network.js";
 
 const BASE_URL = (
   process.env.BULKPUBLISH_BASE_URL || "https://app.bulkpublish.com"
@@ -252,13 +253,25 @@ export function consentPage(params: {
   const who = params.clientName
     ? `<strong>${escapeHtml(params.clientName)}</strong>`
     : "this app";
+  // Signing in to a single-network endpoint (/mcp/instagram, …) names that
+  // network, and leaves out the Inbox line: those endpoints do not serve it.
+  // The token is the same kind either way (tokens are not bound to an endpoint),
+  // so the page says plainly that the connection reaches the whole workspace
+  // and the endpoint only focuses what the assistant does.
+  const network = networkFromResource(params.resource, ISSUER);
+  const heading = network ? `Connect BulkPublish for ${NETWORK_NAMES[network]}` : "Connect BulkPublish";
+  const scope = network
+    ? `<p class="sub">${who} wants to manage your ${NETWORK_NAMES[network]} posts, channels, media, and analytics through BulkPublish.</p>
+  <p class="sub" style="margin-top:-20px">Like any BulkPublish connection, this one gives access to your whole BulkPublish workspace. This address only focuses what the assistant does on ${NETWORK_NAMES[network]}.</p>`
+    : `<p class="sub">${who} wants to manage your social posts, channels, media, and analytics through BulkPublish.</p>
+  <p class="sub" style="margin-top:-20px">Where your workspace has the Inbox, it can also read your Inbox messages and reply to them.</p>`;
   // Mirrors the webapp's AuthLayout + sign-in page: same fonts, tokens, card
   // geometry and ambient gradients. Values are copied from
   // webapp/src/styles/global.css (:root, .auth-*, .input, .label, .btn) — keep
   // them in sync when the webapp tokens change.
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Connect BulkPublish</title>
+<title>${heading}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -387,9 +400,8 @@ export function consentPage(params: {
 </style></head><body>
 <form class="card" method="POST" action="/oauth/consent">
   <a class="logo" href="https://www.bulkpublish.com" target="_blank" rel="noopener"><img src="${BASE_URL}/assets/logo.svg" alt="BulkPublish" width="36" height="22" style="display:block;" /></a>
-  <h1>Connect BulkPublish</h1>
-  <p class="sub">${who} wants to manage your social posts, channels, media, and analytics through BulkPublish.</p>
-  <p class="sub" style="margin-top:-20px">Where your workspace has the Inbox, it can also read your Inbox messages and reply to them.</p>
+  <h1>${heading}</h1>
+  ${scope}
   ${params.error ? `<div class="err">${escapeHtml(params.error)}</div>` : ""}
   <label for="apiKey">Your BulkPublish API key</label>
   <input id="apiKey" name="apiKey" type="password" placeholder="bp_..." autocomplete="off" autofocus required />

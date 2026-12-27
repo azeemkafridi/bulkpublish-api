@@ -26,6 +26,12 @@
  * older, home-made card), GET /mcp/server-card and /mcp/full/server-card (MCP
  * Server Cards, SEP-2127), GET /.well-known/ai-catalog.json (points at both),
  * and a setup page for a browser that opens /mcp or /mcp/full.
+ *
+ * Single-network endpoints: /mcp/<network> for every published platform
+ * (/mcp/instagram, /mcp/linkedin, …; the list is NETWORKS in src/network.ts).
+ * Each serves this server's profile narrowed to that network and has its own
+ * protected-resource document, server card and setup page. Same OAuth server,
+ * same tokens and the same ?key= forms as /mcp.
  * Env: PORT (default 8080), PUBLIC_BASE_URL (the external https URL of THIS
  * server, default https://mcp.bulkpublish.com), OAUTH_SIGNING_SECRET,
  * BULKPUBLISH_BASE_URL (the API, inherited by src/index.ts), MCP_TASKS_REDIS_URL
@@ -44,6 +50,7 @@ import { Client } from "@modelcontextprotocol/client";
 // either port them or move sign-in to a separate authorization server.
 import { mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
 import { createServer, createServerFactory, requestContext, resolveToolProfile, type ToolProfile } from "./index.js";
+import { NETWORKS, NETWORK_NAMES, networkPath, networkTitle, type Network } from "./network.js";
 
 // The hosted server is the one the directories review, so it defaults to the
 // trimmed `core` profile (see CORE_TOOLS in index.ts). BULKPUBLISH_TOOL_PROFILE=inbox
@@ -72,6 +79,8 @@ const PUBLIC_BASE = (
 // RFC 9728 path-suffixes the resource path onto the well-known metadata URL.
 const RESOURCE_METADATA_URL = `${PUBLIC_BASE}/.well-known/oauth-protected-resource${MCP_PATH}`;
 const FULL_RESOURCE_METADATA_URL = `${PUBLIC_BASE}/.well-known/oauth-protected-resource${MCP_FULL_PATH}`;
+const networkResourceMetadataUrl = (network: Network) =>
+  `${PUBLIC_BASE}/.well-known/oauth-protected-resource${networkPath(network)}`;
 
 // ---------------------------------------------------------------------------
 // Per-request key resolution: OAuth Bearer → bp_ key, else key-in-URL/header
@@ -221,10 +230,25 @@ const FULL_VARIANT = {
     "Every BulkPublish tool: posts, media, schedules, templates, feeds, analytics and inbox.",
 };
 
+// One card per single-network endpoint. Not in the AI catalog below, which
+// keeps naming the two general endpoints only.
+function networkVariant(network: Network) {
+  return {
+    name: network,
+    title: networkTitle(network),
+    // The card schema caps description at 100 characters; the longest name
+    // ("Google Business Profile") keeps this at 79.
+    description: `Schedule and publish ${NETWORK_NAMES[network]} posts and read their analytics.`,
+  };
+}
+
 // Fallbacks until the live handshake has been read (see the .then() at the
 // bottom); same idea as serverCardJson above.
 let officialCardJson = officialCard(MCP_PATH, { version: "1.0.0" });
 let officialFullCardJson = officialCard(MCP_FULL_PATH, { version: "1.0.0" }, FULL_VARIANT);
+const networkCardJson = new Map<Network, string>(
+  NETWORKS.map((n) => [n, officialCard(networkPath(n), { version: "1.0.0" }, networkVariant(n))])
+);
 
 const AI_CATALOG_JSON = JSON.stringify(
   {
@@ -320,8 +344,44 @@ function setupPage(path: string, full: boolean): string {
 </html>`;
 }
 
-function setupPageHandler(path: string, full: boolean) {
-  const html = setupPage(path, full);
+// The same page for a single-network endpoint, about that network. A separate
+// function so the two general pages stay exactly as they were.
+function networkSetupPage(network: Network): string {
+  const N = NETWORK_NAMES[network];
+  const url = `${PUBLIC_BASE}${networkPath(network)}`;
+  const general = setupPage(MCP_PATH, false);
+  const head = general.slice(0, general.indexOf("<body>"))
+    .replace("<title>Connect BulkPublish to your AI assistant</title>", `<title>Connect BulkPublish for ${N} to your AI assistant</title>`)
+    .replace(
+      'content="How to add the BulkPublish MCP server to Claude, ChatGPT, Cursor, Grok and other assistants."',
+      `content="How to add the BulkPublish MCP server for ${N} to Claude, ChatGPT, Cursor, Grok and other assistants."`
+    )
+    .replace(`href="${PUBLIC_BASE}${MCP_PATH}/server-card"`, `href="${url}/server-card"`);
+  return `${head}<body>
+<h1>Connect BulkPublish for ${N} to your AI assistant</h1>
+<p class="muted">BulkPublish schedules and publishes posts to your connected ${N} accounts. This address is its MCP server for ${N}: add it to an assistant and you can draft, schedule and publish ${N} posts, manage media, and read ${N} analytics by asking. It only works with your ${N} accounts.</p>
+
+<h2>Server address</h2>
+<code class="url">${url}</code>
+<p class="muted">Remote MCP server (Streamable HTTP). For every network in one place, use <code>${PUBLIC_BASE}${MCP_PATH}</code>.</p>
+
+<h2>Sign in</h2>
+<p>Your assistant opens a BulkPublish sign-in page the first time it connects (OAuth). Paste an API key from <a href="https://app.bulkpublish.com/developer">your BulkPublish account</a> there and approve. You need a BulkPublish account with at least one ${N} account connected.</p>
+
+<h2>Add it to your assistant</h2>
+<p>In Claude, ChatGPT, Cursor, Grok or any other MCP client, add a custom connector (a remote MCP server) with the address above and sign in when asked. Step-by-step guides for each assistant are at <a href="https://www.bulkpublish.com/integrations/">bulkpublish.com/integrations</a>.</p>
+
+<h2>Check that it works</h2>
+<p>Ask your assistant: <em>&ldquo;List my connected ${N} accounts in BulkPublish.&rdquo;</em> It should answer with your ${N} accounts only. Then try <em>&ldquo;Draft a ${N} post about our launch&rdquo;</em>. Posts are saved as drafts unless you ask for a time, and the assistant asks before publishing anything.</p>
+
+<h2>Help</h2>
+<p><a href="https://help.bulkpublish.com">Help center</a> &middot; <a href="https://www.bulkpublish.com/privacy/">Privacy</a> &middot; <a href="https://www.bulkpublish.com/terms/">Terms</a> &middot; <a href="https://www.bulkpublish.com">bulkpublish.com</a></p>
+</body>
+</html>`;
+}
+
+function setupPageHandler(path: string, full: boolean, network?: Network) {
+  const html = network ? networkSetupPage(network) : setupPage(path, full);
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!wantsSetupPage(req)) return next();
     res
@@ -356,6 +416,7 @@ async function buildServerCard(): Promise<string> {
     const instructions = client.getInstructions();
     officialCardJson = officialCard(MCP_PATH, info as CardIdentity);
     officialFullCardJson = officialCard(MCP_FULL_PATH, info as CardIdentity, FULL_VARIANT);
+    for (const n of NETWORKS) networkCardJson.set(n, officialCard(networkPath(n), info as CardIdentity, networkVariant(n)));
     return JSON.stringify(
       {
         name: info.name,
@@ -398,34 +459,45 @@ const serverFactories: Record<ToolProfile, ReturnType<typeof createServerFactory
   full: createServerFactory({ profile: "full", hosted: true }),
 };
 
-// One strict 2026-07-28 handler per profile. `legacy: "reject"` because older
+// What an MCP route serves: a profile, or a profile narrowed to one network
+// (the /mcp/<network> endpoints, built on the same profile as /mcp).
+type Endpoint = { key: string; build: ReturnType<typeof createServerFactory> };
+const profileEndpoint = (profile: ToolProfile): Endpoint => ({ key: profile, build: serverFactories[profile] });
+const networkEndpoints = new Map<Network, Endpoint>(
+  NETWORKS.map((network) => [
+    network,
+    { key: `${TOOL_PROFILE}:${network}`, build: createServerFactory({ profile: TOOL_PROFILE, hosted: true, network }) },
+  ])
+);
+
+// One strict 2026-07-28 handler per endpoint. `legacy: "reject"` because older
 // requests never reach it (handleMcp routes them to the wiring below); a fresh
 // server is still built per request by the factory, as on the legacy path.
-const modernHandlers = new Map<ToolProfile, ReturnType<typeof toNodeHandler>>();
-function modernHandler(profile: ToolProfile): ReturnType<typeof toNodeHandler> {
-  let h = modernHandlers.get(profile);
+const modernHandlers = new Map<string, ReturnType<typeof toNodeHandler>>();
+function modernHandler(endpoint: Endpoint): ReturnType<typeof toNodeHandler> {
+  let h = modernHandlers.get(endpoint.key);
   if (!h) {
     // Tasks need a store every request can reach (MCP_TASKS_REDIS_URL); with
     // none configured the server simply never answers with a task.
     const tasks = hostedTaskStore() ?? undefined;
-    const mcp: McpHttpHandler = createMcpHandler(() => serverFactories[profile]({ tasks }), {
+    const mcp: McpHttpHandler = createMcpHandler(() => endpoint.build({ tasks }), {
       legacy: "reject",
       onerror: (err) => console.error("MCP 2026-07-28 handler error:", err),
     });
     h = toNodeHandler(mcp);
-    modernHandlers.set(profile, h);
+    modernHandlers.set(endpoint.key, h);
   }
   return h;
 }
 
-function mcpHandler(profile: ToolProfile, resourceMetadataUrl: string) {
-  return (req: Request, res: Response) => handleMcp(req, res, profile, resourceMetadataUrl);
+function mcpHandler(endpoint: Endpoint, resourceMetadataUrl: string) {
+  return (req: Request, res: Response) => handleMcp(req, res, endpoint, resourceMetadataUrl);
 }
 
 async function handleMcp(
   req: Request,
   res: Response,
-  profile: ToolProfile,
+  endpoint: Endpoint,
   resourceMetadataUrl: string
 ): Promise<void> {
   const body = req.method === "POST" ? req.body : undefined;
@@ -462,7 +534,7 @@ async function handleMcp(
   }
   if (!legacy) {
     try {
-      await requestContext.run({ apiKey }, () => modernHandler(profile)(req, res, body));
+      await requestContext.run({ apiKey }, () => modernHandler(endpoint)(req, res, body));
     } catch (err) {
       console.error("MCP request error (2026-07-28):", err);
       if (!res.headersSent) res.status(500).end();
@@ -470,7 +542,7 @@ async function handleMcp(
     return;
   }
 
-  const server = serverFactories[profile]();
+  const server = endpoint.build();
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -632,6 +704,25 @@ app.get(`/.well-known/oauth-protected-resource${MCP_FULL_PATH}`, (req: Request, 
   next();
 });
 
+// Each single-network endpoint gets the same treatment: the /mcp document with
+// its own `resource` (a client checks that it names the URL it connected to)
+// and a resource_name naming the network. Registered BEFORE mcpAuthRouter.
+for (const network of NETWORKS) {
+  const path = networkPath(network);
+  app.get(`/.well-known/oauth-protected-resource${path}`, (req: Request, res: Response, next: NextFunction) => {
+    const json = res.json.bind(res);
+    res.json = (body: unknown) => {
+      // A copy, never an edit (see the /mcp/full route above).
+      if (body && typeof body === "object" && "resource" in body) {
+        return json({ ...(body as Record<string, unknown>), resource: `${PUBLIC_BASE}${path}`, resource_name: networkTitle(network) });
+      }
+      return json(body);
+    };
+    req.url = `/.well-known/oauth-protected-resource${MCP_PATH}`;
+    next();
+  });
+}
+
 // Enterprise-managed authorization: the jwt-bearer grant on /token. Every other
 // grant falls through to the SDK's token handler below, and so does this one
 // while MANAGED_AUTH is off. Registered BEFORE mcpAuthRouter.
@@ -667,6 +758,9 @@ function sendCard(get: () => string) {
 }
 app.get([`${MCP_PATH}/server-card`, "/.well-known/mcp-server-card"], sendCard(() => officialCardJson));
 app.get(`${MCP_FULL_PATH}/server-card`, sendCard(() => officialFullCardJson));
+for (const network of NETWORKS) {
+  app.get(`${networkPath(network)}/server-card`, sendCard(() => networkCardJson.get(network)!));
+}
 
 app.get("/.well-known/ai-catalog.json", (_req: Request, res: Response) => {
   res.set("Cache-Control", "public, max-age=300").type("application/ai-catalog+json").send(AI_CATALOG_JSON);
@@ -694,8 +788,8 @@ app.get(["/favicon.ico", "/favicon.png"], (_req: Request, res: Response) => {
 
 // Links get pasted with junk stuck to the end ("/mcp`" arrived as /mcp%60,
 // also "/mcp)", "/mcp."). Anything glued straight onto /mcp, with no slash,
-// goes to the real endpoint. /mcp/... is left alone: /mcp/full and
-// /mcp/server-card are real routes. 308 keeps a POST a POST.
+// goes to the real endpoint. /mcp/... is left alone: /mcp/full,
+// /mcp/server-card and /mcp/<network> are real routes. 308 keeps a POST a POST.
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (!/^\/mcp[^/]+$/i.test(req.path)) return next();
   const qs = req.originalUrl.indexOf("?");
@@ -753,9 +847,18 @@ function normalizeMcpAccept(req: Request, _res: Response, next: NextFunction): v
   next();
 }
 
-app.all(MCP_PATH, setupPageHandler(MCP_PATH, false), normalizeMcpAccept, mcpHandler(TOOL_PROFILE, RESOURCE_METADATA_URL));
-app.all(MCP_FULL_PATH, setupPageHandler(MCP_FULL_PATH, true), normalizeMcpAccept, mcpHandler("full", FULL_RESOURCE_METADATA_URL));
-app.post("/", normalizeMcpAccept, mcpHandler(TOOL_PROFILE, RESOURCE_METADATA_URL));
+app.all(MCP_PATH, setupPageHandler(MCP_PATH, false), normalizeMcpAccept, mcpHandler(profileEndpoint(TOOL_PROFILE), RESOURCE_METADATA_URL));
+app.all(MCP_FULL_PATH, setupPageHandler(MCP_FULL_PATH, true), normalizeMcpAccept, mcpHandler(profileEndpoint("full"), FULL_RESOURCE_METADATA_URL));
+for (const network of NETWORKS) {
+  const path = networkPath(network);
+  app.all(
+    path,
+    setupPageHandler(path, false, network),
+    normalizeMcpAccept,
+    mcpHandler(networkEndpoints.get(network)!, networkResourceMetadataUrl(network))
+  );
+}
+app.post("/", normalizeMcpAccept, mcpHandler(profileEndpoint(TOOL_PROFILE), RESOURCE_METADATA_URL));
 
 buildServerCard()
   .then((json) => {

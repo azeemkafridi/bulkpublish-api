@@ -10,6 +10,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer, CORE_TOOLS, INBOX_TOOLS, TOOL_ANNOTATIONS, TOOL_OUTPUT_SCHEMAS, withoutUnservedRefs } from "../dist/index.js";
+import { NETWORKS } from "../dist/network.js";
 import { z } from "zod";
 
 const HINTS = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"];
@@ -19,8 +20,8 @@ const WIDGET_CALLBACKS = [
   "list_channels", "list_media", "create_media_upload", "finalize_media_upload",
 ];
 
-async function listTools(profile) {
-  const server = createServer({ profile });
+async function listTools(profile, network) {
+  const server = createServer({ profile, network });
   const [ct, st] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "check", version: "0" });
   await Promise.all([client.connect(ct), server.connect(st)]);
@@ -146,6 +147,40 @@ for (const profile of ["core", "inbox", "full"]) {
     for (const n of INBOX_TOOLS) if (!names.has(n)) fail(`${profile}: inbox tool ${n} missing`);
   }
   console.log(`${profile}: ${tools.length} tools, all annotated`);
+}
+
+// Single-network endpoints (/mcp/<network>) serve the hosted profiles narrowed
+// to one network. Same review rules: annotated, nothing outside the profile,
+// and no pointer to a tool that endpoint does not serve.
+for (const profile of ["core", "inbox"]) {
+  const profileNames = new Set(byProfile[profile].map((t) => t.name));
+  const known = Object.keys(TOOL_ANNOTATIONS);
+  let total = 0;
+  for (const network of NETWORKS) {
+    const tools = await listTools(profile, network);
+    total += tools.length;
+    const names = new Set(tools.map((t) => t.name));
+    for (const t of tools) {
+      const where = `${profile}/${network}/${t.name}`;
+      if (!profileNames.has(t.name)) fail(`${where}: not in the ${profile} profile`);
+      if (!t.title) fail(`${where}: no title`);
+      for (const h of HINTS) {
+        if (typeof t.annotations?.[h] !== "boolean") fail(`${where}: ${h} is ${t.annotations?.[h]} (must be true|false)`);
+      }
+      if (!t.outputSchema) fail(`${where}: no outputSchema`);
+      const text = JSON.stringify(t);
+      for (const other of known) {
+        if (other !== t.name && !names.has(other) && new RegExp(`\\b${other}\\b`).test(text)) {
+          fail(`${where}: refers to ${other}, which this endpoint does not serve`);
+        }
+      }
+    }
+    for (const n of ["list_channels", "create_post", "get_post", "publish_post", "upload_media", "get_channel_options", "get_post_metrics", "get_analytics"]) {
+      // The endpoint's instructions name these.
+      if (!names.has(n)) fail(`${profile}/${network}: ${n} missing, but the instructions name it`);
+    }
+  }
+  console.log(`${profile}: ${NETWORKS.length} network endpoints, ${total} tools, all annotated`);
 }
 
 if (process.argv.includes("--table")) {

@@ -29,6 +29,21 @@ import { WIDGET_HTML } from "./ui/widgets.generated.js";
 import { installTasks, MemoryTaskStore, type TaskStore } from "./tasks.js";
 import { registerPrompts } from "./prompts.js";
 import { rememberMediaTypes, knownMediaTypes } from "./media-types.js";
+import {
+  NETWORKS,
+  NETWORK_NAMES,
+  networkDescription,
+  networkInstructions,
+  networkRefusal,
+  networkTitle,
+  networkToolNote,
+  scopeData,
+  scopeListing,
+  scopePath,
+  servesOnNetwork,
+  type Network,
+  type PostDestinations,
+} from "./network.js";
 
 const MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -178,6 +193,15 @@ const BASE_URL = (
 // requestContext.run({ apiKey }), so every tool call uses that caller's key and
 // the process never holds a shared key.
 export const requestContext = new AsyncLocalStorage<{ apiKey?: string }>();
+// The network of the single-network endpoint a tool call arrived on
+// (/mcp/instagram, …). Set around tools/call by the servers networkServerFactory
+// builds; the tool wrappers read it to refuse other networks' channels and
+// posts, and api() to narrow what the call reads (scopePath / scopeData in
+// src/network.ts). Never set for /mcp, /mcp/full or the stdio server.
+const networkScope = new AsyncLocalStorage<Network>();
+// The posts the network checks have read during one client tools/call, its
+// task included (see checkOncePerCall). Only set on network servers.
+const checkedPostsScope = new AsyncLocalStorage<Map<number, PostDestinations>>();
 function activeApiKey(): string | undefined {
   return requestContext.getStore()?.apiKey ?? API_KEY;
 }
@@ -222,6 +246,16 @@ const PLATFORM_ENUM = z.enum([
   "shopify",
   "webflow",
 ]);
+
+// Every published platform has a single-network endpoint (src/network.ts), and
+// only those: the two lists must name the same platforms, or the server does not
+// start (a health check then keeps the previous version serving).
+if (
+  PLATFORM_ENUM.options.length !== NETWORKS.length ||
+  PLATFORM_ENUM.options.some((p) => !NETWORKS.includes(p as Network))
+) {
+  throw new Error("NETWORK_NAMES in src/network.ts must list exactly the platforms of PLATFORM_ENUM.");
+}
 
 /**
  * A poll on one thread part. Same rules as the REST API (2-4 options of 1-25
@@ -583,6 +617,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           .describe(
             "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own."
           ),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -639,13 +674,19 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           .describe(
             "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own."
           ),
+        isPaidPartnership: z
+          .boolean()
+          .optional()
+          .describe(
+            "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label."
+          ),
         audio: z
           .object({
             audioId: z
               .union([z.string(), z.number()])
               .optional()
               .describe("Required for music. Digits only: the track's id from get_channel_options on the Instagram channel (type 'audio'). A number is accepted and read as its digits. Any other field sent without it is refused with 400."),
-            audioVolume: z.number().int().min(0).max(100).optional().describe("How loud the music is, a whole number 0 to 100. Instagram's default is 100."),
+            audioVolume: z.number().int().min(1).max(100).optional().describe("How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out."),
             videoVolume: z.number().int().min(0).max(100).optional().describe("How loud the video's own sound is, a whole number 0 to 100. Instagram's default is 100."),
             title: z.string().max(200).optional().describe("Display only: the track title, so the post can show the chosen track again. Not sent to Instagram."),
             artist: z.string().max(200).optional().describe("Display only: the artist. Not sent to Instagram."),
@@ -712,6 +753,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         thumbnailUrl: z.string().optional().describe("Cover for a `post` that carries a video: a public http(s) link to an image of up to 10MB. A cover that cannot be fetched is skipped and LinkedIn picks the frame."),
         visibility: z.enum(["PUBLIC", "CONNECTIONS", "LOGGED_IN"]).optional().describe("Who can see the post (default PUBLIC). CONNECTIONS applies to personal profiles only; on a Page it is published as PUBLIC."),
         disableReshare: z.boolean().optional().describe("true stops other members resharing the post (default false)."),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -727,6 +769,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         quoteId: z.string().optional().describe("The post to quote: a bsky.app post link or an at:// URI (a bare ID is read as one of your own posts). Replaces a link card; with media attached both appear together. Publishing fails before anything is posted if the post cannot be found."),
         langs: z.array(z.string()).optional().describe("Up to 3 language codes such as 'en' or 'pt-BR'. Applies to every part of a thread."),
         contentLabel: z.enum(["sexual", "nudity", "porn", "graphic-media"]).optional().describe("Adds a content warning. Applies to every part of a thread."),
+        disablePreview: z.boolean().optional().describe("true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately."),
       })
       .passthrough()
       .optional()
@@ -801,6 +844,17 @@ const POST_TYPES_FILTER_SCHEMA = z
   );
 
 /** A schedule's per-platform captions. Open keys: the server takes any platform. */
+/** What a schedule copies onto every post besides its text, files and channels. */
+const SCHEDULE_REPLAYED_OPTIONS = {
+  linkTrackingOverride: z.boolean().nullable().optional().describe("Optional. Link tracking for every post the schedule creates: true shortens and counts links, false publishes them as written, null follows the organization's setting. On an update, omit to keep the stored value."),
+  autoPlugEnabled: z.boolean().optional().describe("Optional (default false). Comment autoPlugText on each post the schedule creates once it reaches autoPlugThreshold likes."),
+  autoPlugText: z.string().nullable().optional().describe("Optional. The comment autoPlugEnabled posts. Without it nothing is posted."),
+  autoPlugThreshold: z.number().int().min(0).optional().describe("Optional (default 50). Likes that trigger the comment."),
+  autoRepostEnabled: z.boolean().optional().describe("Optional (default false). Repost each post the schedule creates once it reaches autoRepostThreshold likes."),
+  autoRepostThreshold: z.number().int().min(0).optional().describe("Optional (default 100). Likes that trigger the repost."),
+};
+const SCHEDULE_REPLAYED_KEYS = Object.keys(SCHEDULE_REPLAYED_OPTIONS) as Array<keyof typeof SCHEDULE_REPLAYED_OPTIONS>;
+
 const SCHEDULE_PLATFORM_CONTENT_SCHEMA = z.record(z.string(), z.string()).optional();
 
 const PLATFORM_CONTENT_SCHEMA = z
@@ -859,6 +913,8 @@ async function api<T = unknown>(
   path: string,
   body?: unknown
 ): Promise<ApiResponse<T>> {
+  const network = networkScope.getStore();
+  if (network) path = scopePath(network, method, path);
   const url = `${BASE_URL}${path}`;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${activeApiKey()}`,
@@ -871,8 +927,9 @@ async function api<T = unknown>(
     body: body ? JSON.stringify(body) : undefined,
   });
 
-  const data = (await res.json().catch(() => ({}))) as T;
+  let data = (await res.json().catch(() => ({}))) as T;
   if (res.ok && path.startsWith("/api/media")) rememberMediaTypes(activeApiKey(), data);
+  if (res.ok && network) data = scopeData(network, method, path, data) as T;
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -1357,6 +1414,12 @@ export const TOOL_OUTPUT_SCHEMAS: Record<string, Record<string, z.ZodTypeAny>> =
       contentTemplate: sStr().describe("The text each run posts."),
       platformContent: sMap().describe("Captions used instead of contentTemplate, keyed by platform; {} when none."),
       labelIds: z.array(z.any()).nullish().describe("Post label IDs put on every post it creates; [] when none."),
+      linkTrackingOverride: sBool().describe("Link tracking on every post it creates; null follows the organization's setting."),
+      autoPlugEnabled: sBool().describe("Whether each post gets a comment once it reaches autoPlugThreshold likes."),
+      autoPlugText: sStr().describe("That comment."),
+      autoPlugThreshold: sNum().describe("Likes that trigger the comment."),
+      autoRepostEnabled: sBool().describe("Whether each post is reposted once it reaches autoRepostThreshold likes."),
+      autoRepostThreshold: sNum().describe("Likes that trigger the repost."),
       isActive: sBool().describe("false when the schedule is paused."),
       nextRunAt: sStr().describe("When it next posts, or null."),
       lastRunAt: sStr().describe("When it last posted, or null."),
@@ -1777,14 +1840,67 @@ const SERVER_INFO: ConstructorParameters<typeof McpServer>[0] = {
   ],
 };
 
+// A single-network endpoint introduces itself as that network's: its own name
+// (so a client holding several connections can tell them apart), title,
+// description and instructions. Everything else is the general server's.
+function serverInfoFor(network?: Network): ConstructorParameters<typeof McpServer>[0] {
+  if (!network) return SERVER_INFO;
+  return { ...SERVER_INFO, name: `bulkpublish-${network}`, title: networkTitle(network), description: networkDescription(network) };
+}
+function instructionsFor(network?: Network): string {
+  return network ? networkInstructions(network) : SERVER_INSTRUCTIONS;
+}
+
+// The network's own post types and options, read from the same schemas
+// create_post validates with, so the sentence cannot drift from them. Put at the
+// front of create_post's description on that network's endpoint.
+type ZodLike = { unwrap?: () => ZodLike; shape?: Record<string, unknown>; options?: unknown[] };
+function bare(s: unknown): ZodLike | undefined {
+  let cur = s as ZodLike | undefined;
+  for (let i = 0; cur && typeof cur.unwrap === "function" && i < 5; i++) cur = cur.unwrap();
+  return cur;
+}
+function networkOptionsSummary(network: Network): string {
+  const N = NETWORK_NAMES[network];
+  const parts: string[] = [];
+  const types = bare(bare(POST_TYPE_OVERRIDES_SCHEMA)?.shape?.[network])?.options;
+  if (Array.isArray(types) && types.length) {
+    parts.push(`${N} post types (postTypeOverrides.${network}): ${types.join(", ")}.`);
+  }
+  let opts = bare(bare(PLATFORM_SPECIFIC_SCHEMA)?.shape?.[network]);
+  // Discord, Telegram, Tumblr, Snapchat and the article destinations accept the
+  // options flat or keyed by channel id; the flat object carries the keys.
+  if (opts && !opts.shape && Array.isArray(opts.options)) {
+    opts = opts.options.map(bare).find((o) => o?.shape);
+  }
+  const keys = opts?.shape ? Object.keys(opts.shape) : [];
+  if (keys.length) parts.push(`${N} options (platformSpecific.${network}): ${keys.join(", ")}.`);
+  return parts.join(" ");
+}
+
 // Build a fully-registered MCP server instance. Called once for stdio (below)
 // and once per profile by the hosted HTTP server, which gives each request its
 // own server over those definitions (createServerFactory) and its caller's API
-// key via requestContext.
+// key via requestContext. With `network`, the server of that network's endpoint
+// (see networkServerFactory).
 export function createServer(
-  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore } = {}
+  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore; network?: Network } = {}
+): McpServer {
+  if (opts.network) return createServerFactory(opts)({ tasks: opts.tasks });
+  return buildServer(opts);
+}
+
+// `forNetworks` builds the one registry every single-network endpoint of a
+// profile shares: the profile's tools that any network serves, each wrapped to
+// act on the network of the call (networkScope). Without it, the general server,
+// exactly as it has always been.
+function buildServer(
+  opts: { profile?: ToolProfile; hosted?: boolean; tasks?: TaskStore; forNetworks?: boolean }
 ): McpServer {
   const profile: ToolProfile = opts.profile ?? "full";
+  const forNetworks = opts.forNetworks === true;
+  const serves = (name: string): boolean =>
+    toolInProfile(name, profile) && (!forNetworks || NETWORKS.some((n) => servesOnNetwork(name, n)));
   // Hosted (src/http.ts): the tools run on OUR machine, not the caller's, so
   // anything that reads the local filesystem must refuse rather than hand a
   // remote caller the server's own files.
@@ -1953,12 +2069,32 @@ export function createServer(
         // review justification live. Unannotated tools do not ship.
         throw new Error(`Tool "${name}" has no TOOL_ANNOTATIONS entry.`);
       }
-      if (!toolInProfile(name, profile)) {
-        // Outside the active profile: skip registration entirely. Callers
-        // ignore the returned handle, so a disabled stub is enough.
+      if (!serves(name)) {
+        // Outside the active profile (or not served on this network): skip
+        // registration entirely. Callers ignore the returned handle, so a
+        // disabled stub is enough.
         return { enabled: false, disable() {}, enable() {}, update() {}, remove() {} };
       }
       servedTools.add(name);
+      if (forNetworks) {
+        // Refuse a channel, post or destination of another network before the
+        // call runs; the call itself then runs with its reads narrowed to the
+        // network (api() reads networkScope). The lookups the refusal makes run
+        // outside the scope, so they see which network a foreign channel is on.
+        // Wrapped before the structuredContent wrapper below, so a refusal is
+        // flagged isError like any other "Error: …" answer.
+        const run = args[TOOL_SLOT.handler] as (...a: unknown[]) => unknown;
+        args[TOOL_SLOT.handler] = async (...cbArgs: unknown[]) => {
+          const network = networkScope.getStore();
+          if (!network) return run(...cbArgs);
+          const checkedPosts = checkedPostsScope.getStore();
+          const refused = await networkScope.exit(() =>
+            networkRefusal(name, network, cbArgs[0], { api, formatError: formatResponse, checkedPosts })
+          );
+          if (refused) return { content: [{ type: "text" as const, text: refused }], isError: true };
+          return run(...cbArgs);
+        };
+      }
       if (!args[TOOL_SLOT.title]) args[TOOL_SLOT.title] = ann.title; // plain tools have none
       // Output schema + structuredContent for the plain tools. The widgets set
       // both themselves, so only fill an empty slot. Both halves must land
@@ -2001,7 +2137,7 @@ export function createServer(
 server.registerTool(
   "list_channels",
   {
-    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing).",
+    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
     inputSchema: {
       active: z
         .boolean()
@@ -2519,7 +2655,8 @@ server.registerTool(
   {
     description: "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. " +
       "Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. " +
-      "Publishing a pending/rejected post as an approver implicitly approves it.",
+      "Publishing a pending/rejected post as an approver implicitly approves it. " +
+      "If a channel the post would be sent to is disconnected, the request is refused with 400 CHANNEL_INACTIVE (error.channelIds names them) and the post is left untouched: ask the user to reconnect those accounts, or remove them from the post with update_post. A channel the post has already gone out on (a partial post being re-sent for its failed channels) is never refused.",
     inputSchema: {
       postId: z.number().describe("The post ID to publish, from create_post or list_posts."),
     },
@@ -3502,6 +3639,8 @@ server.registerTool(
     description: "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. " +
       "Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. " +
       "Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. " +
+      "A scheduled post stays held to the scheduling rules even when status is omitted: a new scheduledAt must be in the future (a past time is refused with 400), and moving it to another day counts against that day's limit (403 QUOTA_EXCEEDED). " +
+      "Scheduling onto a disconnected channel that is new to the post (any channel, for a draft being scheduled) is refused with 400 CHANNEL_INACTIVE, and error.channelIds names them: ask the user to reconnect those accounts or leave them out. " +
       "To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state.",
     inputSchema: {
       postId: z.number().describe("The post ID to update."),
@@ -3573,12 +3712,12 @@ server.registerTool(
         .enum(["draft", "scheduled"])
         .optional()
         .describe(
-          "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged. To publish immediately, use publish_post instead."
+          "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged; a scheduled post then stays scheduled and is still held to the scheduling rules (see scheduledAt). To publish immediately, use publish_post instead."
         ),
       scheduledAt: z
         .string()
         .optional()
-        .describe("New ISO 8601 scheduled datetime."),
+        .describe("New ISO 8601 scheduled datetime. On a post that is or becomes scheduled it must be in the future, whether or not status is sent, and a move to another day counts against that day's posting limit (403 QUOTA_EXCEEDED). An edit that leaves the time alone is not refused for it."),
       timezone: z.string().optional().describe("Timezone for scheduling."),
       mediaFileIds: z
         .array(z.number())
@@ -3758,7 +3897,7 @@ server.registerTool(
     description: "Run one action on up to 100 posts at once. " +
       "delete: removes them permanently from BulkPublish only (anything already published stays live on its network); a post being published at that moment is left alone and counted in skippedInProgress. " +
       "retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. " +
-      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one.",
+      "reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels, and a channel a draft has already gone out on is not counted. To give posts different times, call update_post for each one.",
     inputSchema: {
       action: z
         .enum(["delete", "retry", "reschedule"])
@@ -3771,7 +3910,7 @@ server.registerTool(
       scheduledAt: z
         .string()
         .optional()
-        .describe('New ISO 8601 datetime. Required when action is "reschedule".'),
+        .describe('New ISO 8601 datetime, in the future. Required when action is "reschedule".'),
     },
   },
   async ({ action, postIds, scheduledAt }) => {
@@ -4096,6 +4235,7 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("Whether the schedule starts active. Defaults to true."),
+      ...SCHEDULE_REPLAYED_OPTIONS,
       requireApproval: z
         .boolean()
         .optional()
@@ -4104,7 +4244,7 @@ server.registerTool(
         ),
     },
   },
-  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, platformContent, labelIds, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
+  async ({ name, channelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, contentTemplate, platformContent, labelIds, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval, ...rest }) => {
     const body: Record<string, unknown> = {
       name,
       channelIds,
@@ -4125,6 +4265,7 @@ server.registerTool(
     if (timezone) body.timezone = timezone;
     if (isActive !== undefined) body.isActive = isActive;
     if (requireApproval !== undefined) body.requireApproval = requireApproval;
+    for (const key of SCHEDULE_REPLAYED_KEYS) if (rest[key] !== undefined) body[key] = rest[key];
     const res = await api("POST", "/api/schedules", body);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
   }
@@ -4198,6 +4339,7 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("Enable or disable the schedule."),
+      ...SCHEDULE_REPLAYED_OPTIONS,
       requireApproval: z
         .boolean()
         .optional()
@@ -4206,7 +4348,7 @@ server.registerTool(
         ),
     },
   },
-  async ({ scheduleId, name, contentTemplate, platformContent, labelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval }) => {
+  async ({ scheduleId, name, contentTemplate, platformContent, labelIds, frequency, timeOfDay, dayOfWeek, dayOfMonth, mediaFileIds, platformMediaFileIds, postFormat, threadParts, postTypeOverrides, platformSpecific, timezone, isActive, requireApproval, ...rest }) => {
     const body: Record<string, unknown> = {};
     if (name !== undefined) body.name = name;
     if (contentTemplate !== undefined) body.contentTemplate = contentTemplate;
@@ -4225,6 +4367,7 @@ server.registerTool(
     if (timezone !== undefined) body.timezone = timezone;
     if (isActive !== undefined) body.isActive = isActive;
     if (requireApproval !== undefined) body.requireApproval = requireApproval;
+    for (const key of SCHEDULE_REPLAYED_KEYS) if (rest[key] !== undefined) body[key] = rest[key];
     const res = await api("PUT", `/api/schedules/${scheduleId}`, body);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
   }
@@ -4661,7 +4804,7 @@ function registerWidget(config: {
     args: Record<string, any>
   ) => Promise<{ text: string; data: Record<string, unknown> }>;
 }): void {
-  if (!toolInProfile(config.tool, profile)) return; // resource + tool both stay out
+  if (!serves(config.tool)) return; // resource + tool both stay out
   const uri = `ui://bulkpublish/${config.widget}`;
   // Widgets render in a sandboxed iframe with no same-origin server, and the
   // host blocks any origin we don't declare. The composer + view_media show
@@ -5517,8 +5660,11 @@ if (!HIDE_BILLING_TOOLS) {
     }
   );
 
-  // Prompts: each is listed only when every tool it needs is served here.
-  registerPrompts(server, { has: (t) => servedTools.has(t), hosted });
+  // Prompts: each is listed only when every tool it needs is served here. A
+  // single-network endpoint lists none: the briefs are written for posting
+  // across networks, and a brief that names other networks would contradict a
+  // connection that refuses them.
+  if (!forNetworks) registerPrompts(server, { has: (t) => servedTools.has(t), hosted });
 
   // A trimmed profile must not point the model at a tool it does not serve:
   // the ChatGPT directory scan flags that as claiming a capability the server
@@ -5526,13 +5672,15 @@ if (!HIDE_BILLING_TOOLS) {
   // so the listing is rewritten here instead, phrase by phrase; the full
   // profile keeps every pointer. check:annotations fails on any reference
   // left over, so a new one cannot ship unnoticed.
-  if (profile !== "full") {
+  // The shared registry of the single-network endpoints is listed per network
+  // instead (networkListing), from the definitions as registered.
+  if (profile !== "full" && !forNetworks) {
     const low = server.server as unknown as { _requestHandlers?: Map<string, (...a: unknown[]) => Promise<unknown>> };
     const list = low._requestHandlers?.get("tools/list");
     if (typeof list !== "function") {
       throw new Error("tools/list handler not found — update the reference rewrite for this SDK version.");
     }
-    const served = new Set(Object.keys(TOOL_ANNOTATIONS).filter((n) => toolInProfile(n, profile)));
+    const served = new Set(Object.keys(TOOL_ANNOTATIONS).filter(serves));
     low._requestHandlers!.set("tools/list", async (...a: unknown[]) => {
       const result = (await list(...a)) as { tools: unknown[] };
       return { ...result, tools: result.tools.map((t) => withoutUnservedRefs(t, served)) };
@@ -5563,9 +5711,64 @@ if (!HIDE_BILLING_TOOLS) {
  * would let one caller's state reach the next.
  */
 export function createServerFactory(
-  opts: { profile?: ToolProfile; hosted?: boolean } = {}
+  opts: { profile?: ToolProfile; hosted?: boolean; network?: Network } = {}
 ): (perServer?: { tasks?: TaskStore }) => McpServer {
-  const template = createServer(opts);
+  if (opts.network) return networkServerFactory(opts.profile ?? "full", opts.hosted ?? false, opts.network);
+  return factoryOver(buildServer(opts), SERVER_INFO, SERVER_INSTRUCTIONS);
+}
+
+/**
+ * The servers of one single-network endpoint (/mcp/instagram, …).
+ *
+ * Every network of a profile shares ONE registry (buildServer with
+ * forNetworks), built the first time any of them is asked for: seventeen
+ * registries of their own cost about 130 MB and three seconds of start-up. What
+ * differs per network is applied per server instead: the name, title and
+ * instructions it introduces itself with, its listing (networkListing), and the
+ * network every tools/call runs under (networkScope), which the shared tool
+ * wrappers read.
+ */
+function networkServerFactory(
+  profile: ToolProfile,
+  hosted: boolean,
+  network: Network
+): (perServer?: { tasks?: TaskStore }) => McpServer {
+  const key = `${profile}:${hosted}`;
+  let shared = networkRegistries.get(key);
+  if (!shared) {
+    shared = buildServer({ profile, hosted, forNetworks: true });
+    networkRegistries.set(key, shared);
+  }
+  return factoryOver(shared, serverInfoFor(network), instructionsFor(network), network);
+}
+const networkRegistries = new Map<string, McpServer>();
+
+/**
+ * A tool definition as a network's endpoint lists it: only the tools served
+ * there, each description opening with what this connection limits (and, for
+ * create_post, the network's own post types and options), no pointer to a tool
+ * that is not served, and platform enums and option objects narrowed to the
+ * network (scopeListing).
+ */
+function networkListing(tools: readonly Tool[], network: Network): Tool[] {
+  const served = new Set(tools.map((t) => t.name).filter((n) => servesOnNetwork(n, network)));
+  return tools
+    .filter((t) => served.has(t.name))
+    .map((t) => {
+      const note = [networkToolNote(t.name, network), t.name === "create_post" ? networkOptionsSummary(network) : ""]
+        .filter(Boolean)
+        .join(" ");
+      const described = note && typeof t.description === "string" ? { ...t, description: `${note} ${t.description}` } : t;
+      return scopeListing(withoutUnservedRefs(described, served), network);
+    });
+}
+
+function factoryOver(
+  template: McpServer,
+  info: ConstructorParameters<typeof McpServer>[0],
+  instructions: string,
+  network?: Network
+): (perServer?: { tasks?: TaskStore }) => McpServer {
   const source = template as unknown as Record<string, unknown>;
   for (const field of SHARED_REGISTRIES) {
     if (!source[field] || typeof source[field] !== "object") {
@@ -5593,7 +5796,8 @@ export function createServerFactory(
       if (typeof list !== "function") {
         throw new Error("tools/list handler not found — update createServerFactory for this SDK version.");
       }
-      return deepFreeze((await list({ method: "tools/list" }, undefined)).tools);
+      const tools = (await list({ method: "tools/list" }, undefined)).tools;
+      return deepFreeze(network ? networkListing(tools, network) : tools);
     })().catch((err) => {
       listed = undefined; // a failure must not be what everyone gets from now on
       throw err;
@@ -5602,14 +5806,63 @@ export function createServerFactory(
   return ({ tasks } = {}) => {
     // Declaring the capabilities makes the constructor install the tools,
     // resources and prompts handlers, which look things up in these fields.
-    const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS, capabilities });
+    const server = new McpServer(info, { instructions, capabilities });
     const target = server as unknown as Record<string, unknown>;
     for (const field of SHARED_REGISTRIES) target[field] = source[field];
     server.server.setRequestHandler("tools/list", async () => ({ tools: await listTools() }));
+    if (network) runCallsOnNetwork(server, network, listTools);
     // Tasks wrap this instance's own handlers, so they cannot be shared.
     if (tasks) installTasks(server, { store: tasks, caller: activeApiKey });
+    if (network) checkOncePerCall(server);
     return server;
   };
+}
+
+/**
+ * Every tools/call on a network's server runs under that network, and a tool
+ * the shared registry holds but this network does not serve (update_channel
+ * anywhere but X) is answered as unavailable. Installed before tasks, which
+ * wrap this handler, so a call run as a task keeps its network too.
+ */
+function runCallsOnNetwork(server: McpServer, network: Network, listTools: () => Promise<Tool[]>): void {
+  const low = server.server as unknown as {
+    _requestHandlers?: Map<string, (request: { params?: { name?: unknown } }, ctx: unknown) => Promise<unknown>>;
+  };
+  const call = low._requestHandlers?.get("tools/call");
+  if (typeof call !== "function") {
+    throw new Error("tools/call handler not found — update runCallsOnNetwork for this SDK version.");
+  }
+  low._requestHandlers!.set("tools/call", async (request, ctx) => {
+    const name = request?.params?.name;
+    if (typeof name === "string" && !(await listTools()).some((t) => t.name === name)) {
+      return {
+        content: [{ type: "text", text: `Error: ${name} is not available on this ${NETWORK_NAMES[network]} connection.` }],
+        isError: true,
+      };
+    }
+    return networkScope.run(network, () => call(request, ctx));
+  });
+}
+
+/**
+ * Gives every client tools/call on a network's server, and the task it may
+ * start, one record of the posts its checks have read (checkedPostsScope).
+ * Installed after tasks, outermost, so the record reaches the task's detached
+ * run: a publish run as a task reads the post back every few seconds through
+ * get_post, and the post's network was settled by the check publish_post
+ * passed at the start, so those polls do not read it again for the check. A
+ * check that changes a post (retry_post's second attempt in a task) still
+ * reads afresh; see NetworkDeps.checkedPosts.
+ */
+function checkOncePerCall(server: McpServer): void {
+  const low = server.server as unknown as {
+    _requestHandlers?: Map<string, (request: unknown, ctx: unknown) => Promise<unknown>>;
+  };
+  const call = low._requestHandlers?.get("tools/call");
+  if (typeof call !== "function") {
+    throw new Error("tools/call handler not found — update checkOncePerCall for this SDK version.");
+  }
+  low._requestHandlers!.set("tools/call", (request, ctx) => checkedPostsScope.run(new Map(), () => call(request, ctx)));
 }
 
 /** Where McpServer keeps what was registered on it; its handlers read these. */

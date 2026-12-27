@@ -282,6 +282,12 @@ export interface GetMediaResponse {
 
 // ---------- Channels ----------
 
+/**
+ * A feature a channel cannot use until it is reconnected, as listed in
+ * `Channel.metadata.missingPermissions`.
+ */
+export type MissingPermissionFeature = 'comments' | 'insights' | 'messages' | 'mentions';
+
 /** A connected social media channel/account. */
 export interface Channel {
   id: number;
@@ -315,12 +321,20 @@ export interface Channel {
    * On an Instagram channel, `connectionMethod` is `facebook` when the account
    * was connected through Facebook, which is the only way to add music to a
    * Reel (`platformSpecific.instagram.audio`).
+   * On any channel, `missingPermissions` (when present) lists the features the
+   * account cannot use until it is reconnected, keyed by feature (`comments`,
+   * `insights` for analytics, `messages` or `mentions`), each value the ISO
+   * 8601 time a request first showed that permission was not granted.
+   * Everything else keeps working. Reconnecting and approving every
+   * permission clears it; a feature also drops off once a later request for
+   * it succeeds.
    */
   metadata:
     | (Record<string, unknown> & {
         xSubscription?: string;
         xSubscriptionCheckedAt?: string;
         connectionMethod?: string;
+        missingPermissions?: Partial<Record<MissingPermissionFeature, string>>;
       })
     | null;
   createdAt: string;
@@ -853,7 +867,7 @@ export interface CreatePostParams {
    *   `GET /api/channels/{id}/options?boardId=<boardId>`; ignored when no board was chosen), `coverKeyFrameTime` (`video_pin` only: whole seconds, 0 or more, used as the cover frame; `coverImageUrl` wins when both are sent),
    *   `isAiGenerated` (boolean: shows Pinterest's "AI modified" label on a `pin`, `video_pin` or `carousel`; only `true` is sent, and Pinterest may still label a pin on its own)
    * - **instagram**: Optional: `collaborators`, `shareToStory`, `trialReel`, `graduationStrategy`
-   *   (`'manual'|'auto'`), `thumbnailTimestamp`, `coverUrl`, `userTags`, `shareToFeed`, `locationId`, `isAiGenerated`, `audio`. `collaborators` is a comma-separated
+   *   (`'manual'|'auto'`), `thumbnailTimestamp`, `coverUrl`, `userTags`, `shareToFeed`, `locationId`, `isAiGenerated`, `isPaidPartnership`, `audio`. `collaborators` is a comma-separated
    *   list of usernames (no leading @) tagged as co-authors; it applies to post types
    *   `feed_photo`, `feed_video`, `reel` and `carousel` — on a carousel the co-authors go on the
    *   carousel itself, not on its individual items — and is ignored on `story`, which has no
@@ -866,15 +880,24 @@ export interface CreatePostParams {
    *   shows the Reel only in the Reels tab, `true` also in the main feed; omitted keeps Instagram's default. `locationId` (digits) is the numeric
    *   ID of a Facebook Page that has a location (photos, videos, Reels, carousels; not Stories). `isAiGenerated` (boolean) shows Instagram's
    *   "AI info" label on a feed photo, video, Reel or carousel, not a Story (on a carousel, on the carousel itself); only `true` is sent, and Instagram may still label a post on its own.
+   *   `isPaidPartnership` (boolean) shows Instagram's "Paid partnership" label without naming a brand, on a feed photo, video, Reel, Story
+   *   or carousel (on a carousel, on the carousel itself). Only accounts connected through Facebook (`metadata.connectionMethod: 'facebook'`)
+   *   can show it: for an Instagram sign-in account it is accepted but ignored. Only `true` is sent; a non-boolean is a 400 `VALIDATION_ERROR`.
    *   `audio` adds licensed music to a Reel (post types `reel` and `feed_video`; ignored on others): `{ audioId, audioVolume?, videoVolume?, title?, artist?, coverUrl? }`.
    *   `audioId` is the digits-only `id` of a track from `channels.options(id)` on the Instagram channel (a number is accepted); `audioVolume`
-   *   and `videoVolume` are whole numbers 0 to 100 (Instagram's default 100) for the music and the video's own sound; `title`, `artist` and
+   *   (the music) is a whole number 1 to 100 and `videoVolume` (the video's own sound) 0 to 100, both defaulting to Instagram's 100. An
+   *   `audioVolume` of 0 is a 400 `VALIDATION_ERROR`, because Instagram refuses a Reel whose music volume is 0 (to mute the music, leave
+   *   `audio` out); a post or repeat schedule saved with 0 before this minimum publishes at 1; `title`, `artist` and
    *   `coverUrl` (https only, anything else dropped) are display only and not sent to Instagram. Absent, `null` or `{}` means no music; a
    *   non-numeric `audioId`, a bad volume, or a non-empty object without `audioId` is a 400 `VALIDATION_ERROR`. Only accounts connected
    *   through Facebook (`metadata.connectionMethod: 'facebook'`) get music: on an account connected with Instagram sign-in the field is
    *   accepted but dropped and the Reel publishes without music. A video with no sound gets a silent sound track added to a copy (the
    *   picture is unchanged) so the music can be applied; if that is not possible the post fails with a message saying so.
-   * - **facebook**: Optional: `shareToStory`, `thumbnailUrl`, `textFormatPresetId`, `isAiGenerated`. `isAiGenerated` (boolean) shows
+   * - **facebook**: Optional: `shareToStory`, `thumbnailUrl`, `textFormatPresetId`, `isAiGenerated`, `disablePreview`. `disablePreview`
+   *   (boolean, default `false`; also on **linkedin** and **bluesky**, each set on its own): a post with no photo, video or document shows a
+   *   link card for the first link in its text, and `true` stops BulkPublish attaching that card: on LinkedIn and Bluesky the link is then
+   *   published as text only, while on Facebook, Facebook may still build a card from a link in the text by itself. No effect on a post
+   *   with media. X, Threads, Mastodon and Discord build their own card and offer no way to turn it off. `isAiGenerated` (boolean) shows
    *   Facebook's "AI info" label on a text, link or photo post, a Reel or a video Story (including a video shared to Story); Facebook offers
    *   no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after
    *   publishing (Facebook takes it only as an edit of the published post); if Facebook refuses it the post stays published without the
@@ -900,14 +923,14 @@ export interface CreatePostParams {
    *   On a thread, `poll`, `quoteId` and `communityId` apply to the first post only; none applies to a repost
    * - **bluesky**: Optional: `repostId` (with post type `repost`: bsky.app post URL or at:// URI), `replyAllow` (array: omitted or `[]` = everyone,
    *   else `['nobody']` or any mix of `'mention'`, `'following'`, `'follower'`), `allowQuotes` (default `true`), `quoteId` (bsky.app link or at:// URI),
-   *   `langs` (up to 3 language codes), `contentLabel` (`'sexual'|'nudity'|'porn'|'graphic-media'`). `replyAllow`, `allowQuotes` and `quoteId` apply to the
+   *   `langs` (up to 3 language codes), `contentLabel` (`'sexual'|'nudity'|'porn'|'graphic-media'`), `disablePreview` (boolean, default `false`; see facebook). `replyAllow`, `allowQuotes` and `quoteId` apply to the
    *   first post of a thread; `langs` and `contentLabel` to every part
    * - **linkedin**: Optional: `title`, `description`, `url` (required for article type), `carouselTitle`, `documentTitle` (`document` posts; defaults to the
    *   file's name), `poll` (`{ question: up to 140 chars, options: 2-4 strings of up to 30 chars, duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS' }`,
    *   default `THREE_DAYS`; required for `poll` posts), `reshareId` (LinkedIn post link or `urn:li:share:`/`urn:li:ugcPost:` ID; required for `reshare` posts;
    *   activity links are rejected), `thumbnailUrl` (public image URL up to 10MB, cover for a `post` with a video; skipped if it cannot be fetched),
-   *   `visibility` (`'PUBLIC'|'CONNECTIONS'|'LOGGED_IN'`, default `PUBLIC`; `CONNECTIONS` on a Page is published as `PUBLIC`), `disableReshare` (boolean, default `false`).
-   *   A `document` post needs exactly one PDF, Word or PowerPoint file in `mediaIds`; documents can be published only to LinkedIn
+   *   `visibility` (`'PUBLIC'|'CONNECTIONS'|'LOGGED_IN'`, default `PUBLIC`; `CONNECTIONS` on a Page is published as `PUBLIC`), `disableReshare` (boolean, default `false`),
+   *   `disablePreview` (boolean, default `false`; see facebook). A `document` post needs exactly one PDF, Word or PowerPoint file in `mediaIds`; documents can be published only to LinkedIn
    * - **gmb**: Optional: `ctaType`, `ctaUrl`, `eventTitle`, `startDate`, `endDate`, `startTime`, `endTime`, `couponCode`, `redeemOnlineUrl`
    * - **mastodon**: Optional: `visibility` (public|unlisted|private|direct), `spoilerText`, `language`, `repostId` (with post type `repost`: status URL or ID to boost),
    *   `poll` (`{ options: 2-4 strings of 1-50 chars, expiresIn: 300-2629746 seconds, multiple?, hideTotals? }`; not with media), `sensitive` (hides attached media), `quoteId`
@@ -1116,6 +1139,17 @@ export interface UpdatePostParams {
    * re-sent. To publish immediately, use posts.publish() instead.
    */
   status?: 'draft' | 'scheduled';
+  /**
+   * A post that stays scheduled is held to the scheduling rules even when
+   * `status` is omitted: a new time must be in the future (a past or cleared
+   * time on a scheduled post is a 400 `VALIDATION_ERROR`), and moving it onto
+   * another day counts against that day's limit (403 `QUOTA_EXCEEDED`). An
+   * edit that leaves the time alone is not refused for it. Scheduling onto a
+   * disconnected channel that is new to the post (any channel, for a draft
+   * being scheduled) is a 400 `CHANNEL_INACTIVE` naming the channels in
+   * `error.channelIds`; a scheduled post may keep a channel that disconnected
+   * after it was scheduled.
+   */
   scheduledAt?: string | null;
   timezone?: string;
   /**
@@ -1255,7 +1289,15 @@ export interface BulkPostParams {
    * selection in batches of 100.
    */
   postIds: number[];
-  /** New scheduled time (required for 'reschedule' action). */
+  /**
+   * New scheduled time (required for 'reschedule' action). It must be in the
+   * future, or the request is refused with 400. A draft that `reschedule`
+   * would move into the queue and that names a disconnected channel makes the
+   * whole request a 400 `CHANNEL_INACTIVE` (`error.channelIds` and
+   * `error.postIds` list them) and nothing is changed; posts already
+   * scheduled keep their channels, and a channel a draft has already gone out
+   * on (a partial post saved back as a draft) is never refused.
+   */
   scheduledAt?: string;
 }
 
@@ -1789,6 +1831,15 @@ export interface RecurringSchedule {
    * a label deleted since, which is ignored. `[]` when none is set.
    */
   labelIds: number[];
+  /** Link tracking for every post the schedule creates; null follows the organization's setting. */
+  linkTrackingOverride: boolean | null;
+  /** Whether each post gets a comment once it reaches `autoPlugThreshold` likes. */
+  autoPlugEnabled: boolean | null;
+  autoPlugText: string | null;
+  autoPlugThreshold: number | null;
+  /** Whether each post is reposted once it reaches `autoRepostThreshold` likes. */
+  autoRepostEnabled: boolean | null;
+  autoRepostThreshold: number | null;
   postTypeOverrides: Record<string, string>;
   platformSpecific: Record<string, Record<string, unknown>>;
   postFormat: string | null;
@@ -1848,6 +1899,21 @@ export interface CreateScheduleParams {
    * organization is refused with 403. A label deleted later is left off.
    */
   labelIds?: number[];
+  /**
+   * Link tracking for every post the schedule creates: true shortens and counts
+   * links, false publishes them as written, null follows the organization's setting.
+   */
+  linkTrackingOverride?: boolean | null;
+  /** Comment on each post the schedule creates once it reaches `autoPlugThreshold` likes. */
+  autoPlugEnabled?: boolean;
+  /** The comment `autoPlugEnabled` posts. Without it nothing is posted. */
+  autoPlugText?: string | null;
+  /** Likes that trigger the comment (default: 50). */
+  autoPlugThreshold?: number;
+  /** Repost each post the schedule creates once it reaches `autoRepostThreshold` likes. */
+  autoRepostEnabled?: boolean;
+  /** Likes that trigger the repost (default: 100). */
+  autoRepostThreshold?: number;
   /** Per-platform post type overrides. */
   postTypeOverrides?: Record<string, string>;
   /** Per-platform specific settings. */
@@ -1913,6 +1979,21 @@ export interface UpdateScheduleParams {
    * keep it.
    */
   labelIds?: number[];
+  /**
+   * Link tracking for every post the schedule creates: true shortens and counts
+   * links, false publishes them as written, null follows the organization's setting. Omit to keep the stored value.
+   */
+  linkTrackingOverride?: boolean | null;
+  /** Comment on each post the schedule creates once it reaches `autoPlugThreshold` likes. Omit to keep the stored value. */
+  autoPlugEnabled?: boolean;
+  /** The comment `autoPlugEnabled` posts. Without it nothing is posted. Omit to keep the stored value. */
+  autoPlugText?: string | null;
+  /** Likes that trigger the comment. Omit to keep the stored value. */
+  autoPlugThreshold?: number;
+  /** Repost each post the schedule creates once it reaches `autoRepostThreshold` likes. Omit to keep the stored value. */
+  autoRepostEnabled?: boolean;
+  /** Likes that trigger the repost. Omit to keep the stored value. */
+  autoRepostThreshold?: number;
   postTypeOverrides?: Record<string, string>;
   platformSpecific?: PlatformSpecificInput;
   /**

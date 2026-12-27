@@ -250,9 +250,13 @@ class PostsResource:
                   ``carousel``; only ``True`` is sent, and Pinterest may still label a pin on its own)
                 - **instagram**: Optional: ``collaborators``, ``shareToStory``, ``trialReel``,
                   ``graduationStrategy`` (``"manual"``/``"auto"``), ``thumbnailTimestamp``,
-                  ``coverUrl``, ``userTags``, ``shareToFeed``, ``locationId``, ``isAiGenerated``, ``audio``.
+                  ``coverUrl``, ``userTags``, ``shareToFeed``, ``locationId``, ``isAiGenerated``, ``isPaidPartnership``, ``audio``.
                   ``isAiGenerated`` (bool) shows Instagram's "AI info" label on a feed photo, video, Reel or carousel, not a Story (on a
-                  carousel, on the carousel itself); only ``True`` is sent. ``collaborators`` is a comma-separated list of usernames (no
+                  carousel, on the carousel itself); only ``True`` is sent. ``isPaidPartnership`` (bool) shows Instagram's
+                  "Paid partnership" label without naming a brand, on a feed photo, video, Reel, Story or carousel (on a carousel,
+                  on the carousel itself). Only accounts connected through Facebook
+                  (``metadata["connectionMethod"] == "facebook"``) can show it: for an Instagram sign-in account it is accepted
+                  but ignored. Only ``True`` is sent; a non-bool is a 400 ``VALIDATION_ERROR``. ``collaborators`` is a comma-separated list of usernames (no
                   leading @) tagged as co-authors; it applies to post types ``feed_photo``,
                   ``feed_video``, ``reel`` and ``carousel`` -- on a carousel the co-authors go
                   on the carousel itself, not on its individual items -- and is ignored on
@@ -274,8 +278,11 @@ class PostsResource:
                   on others): ``{"audioId", "audioVolume", "videoVolume", "title", "artist", "coverUrl"}``.
                   ``audioId`` (required) is the digits-only ``id`` of a track from
                   ``bp.channels.options(channel_id)`` on the Instagram channel (a number is accepted);
-                  ``audioVolume`` and ``videoVolume`` are whole numbers 0 to 100 (Instagram's default 100)
-                  for the music and the video's own sound; ``title``, ``artist`` and ``coverUrl`` (https
+                  ``audioVolume`` (the music) is a whole number 1 to 100 and ``videoVolume`` (the video's
+                  own sound) 0 to 100, both defaulting to Instagram's 100. An ``audioVolume`` of 0 is a 400
+                  ``VALIDATION_ERROR``, because Instagram refuses a Reel whose music volume is 0 (to mute the
+                  music, leave ``audio`` out); a post or repeat schedule saved with 0 before this minimum
+                  publishes at 1; ``title``, ``artist`` and ``coverUrl`` (https
                   only, anything else dropped) are display only and not sent to Instagram. Absent,
                   ``None`` or ``{}`` means no music; a non-numeric ``audioId``, a bad volume, or a
                   non-empty dict without ``audioId`` is a 400 ``VALIDATION_ERROR``. Only accounts
@@ -285,7 +292,13 @@ class PostsResource:
                   added to a copy (the picture is unchanged) so the music can be applied; if that is not
                   possible the post fails with a message saying so.
                 - **facebook**: Optional: ``shareToStory``, ``thumbnailUrl``, ``textFormatPresetId``,
-                  ``isAiGenerated``. ``isAiGenerated`` (bool) shows Facebook's "AI info" label on a text,
+                  ``isAiGenerated``, ``disablePreview``. ``disablePreview`` (bool, default ``False``; also on
+                  **linkedin** and **bluesky**, each set on its own): a post with no photo, video or document
+                  shows a link card for the first link in its text, and ``True`` stops BulkPublish attaching
+                  that card: on LinkedIn and Bluesky the link is then published as text only, while on
+                  Facebook, Facebook may still build a card from a link in the text by itself. No effect on
+                  a post with media. X, Threads, Mastodon and
+                  Discord build their own card and offer no way to turn it off. ``isAiGenerated`` (bool) shows Facebook's "AI info" label on a text,
                   link or photo post, a Reel or a video Story (including a video shared to Story);
                   Facebook offers no label on regular video posts or photo Stories, where it is ignored.
                   On text, link and photo posts it is added a moment after publishing (Facebook takes it
@@ -322,7 +335,8 @@ class PostsResource:
                   ``["nobody"]`` or any mix of ``"mention"``, ``"following"``, ``"follower"``),
                   ``allowQuotes`` (default ``True``), ``quoteId`` (bsky.app link or at:// URI), ``langs``
                   (up to 3 language codes), ``contentLabel`` (``"sexual"``/``"nudity"``/``"porn"``/
-                  ``"graphic-media"``). ``replyAllow``, ``allowQuotes`` and ``quoteId`` apply to the first
+                  ``"graphic-media"``), ``disablePreview`` (bool, default ``False``; see facebook).
+                  ``replyAllow``, ``allowQuotes`` and ``quoteId`` apply to the first
                   post of a thread; ``langs`` and ``contentLabel`` to every part
                 - **linkedin**: Optional: ``title``, ``description``, ``url`` (required for article type),
                   ``documentTitle`` (``document`` posts; defaults to the file's name), ``poll``
@@ -333,7 +347,8 @@ class PostsResource:
                   are rejected), ``thumbnailUrl`` (public image URL up to 10MB, cover for a ``post`` with a
                   video; skipped if it cannot be fetched), ``visibility`` (``"PUBLIC"``/``"CONNECTIONS"``/
                   ``"LOGGED_IN"``, default ``PUBLIC``; ``CONNECTIONS`` on a Page is published as ``PUBLIC``),
-                  ``disableReshare`` (default ``False``). A ``document`` post needs exactly one PDF, Word
+                  ``disableReshare`` (default ``False``), ``disablePreview`` (bool, default ``False``; see
+                  facebook). A ``document`` post needs exactly one PDF, Word
                   or PowerPoint file in ``media_files``; documents can be published only to LinkedIn
                 - **gmb**: Optional: ``ctaType``, ``ctaUrl``, ``eventTitle``, ``startDate``, ``endDate``
                 - **mastodon**: Optional: ``visibility``, ``spoilerText``, ``language``, ``poll``
@@ -640,6 +655,17 @@ class PostsResource:
                 failed channels.  To publish immediately, use :meth:`publish`
                 instead.
 
+                A post that stays scheduled is held to the scheduling rules
+                even when ``status`` is omitted: a new ``scheduled_at`` must be
+                in the future (a past or cleared time on a scheduled post is a
+                400 ``VALIDATION_ERROR``), and moving it onto another day counts
+                against that day's limit (403 ``QUOTA_EXCEEDED``).  An edit that
+                leaves the time alone is not refused for it.  Scheduling onto a
+                disconnected channel that is new to the post (any channel, for
+                a draft being scheduled) is a 400 ``CHANNEL_INACTIVE`` naming
+                the channels in ``error.channelIds``; a scheduled post may keep
+                a channel that disconnected after it was scheduled.
+
                 ``channels`` is the full list after the update, not a diff:
                 channels left out are removed.  A channel the post has already
                 gone out on (published, publishing, processing or
@@ -757,6 +783,13 @@ class PostsResource:
         (create/update with ``request_approval``, then a teammate approves).
         Publishing a pending/rejected post as an approver implicitly approves
         it.
+
+        A channel the post would be sent to that is disconnected refuses the
+        request with a 400 ``CHANNEL_INACTIVE`` (``error.channelIds`` lists
+        them) and leaves the post untouched: reconnect those accounts, or
+        remove them from the post with :meth:`update`. A channel the post has
+        already gone out on (a partial post being re-sent for its failed
+        channels) is never refused.
 
         Args:
             post_id: The post's unique identifier.
@@ -975,7 +1008,14 @@ class PostsResource:
                 More than 100 raises :class:`ValidationError` (400) and
                 nothing is changed; send a larger selection in batches of 100.
             scheduled_at: Required when ``action`` is ``"reschedule"`` — the
-                new ISO-8601 datetime.
+                new ISO-8601 datetime, which must be in the future (400
+                otherwise).  A draft that ``reschedule`` would move into the
+                queue and that names a disconnected channel refuses the whole
+                request with 400 ``CHANNEL_INACTIVE`` (``error.channelIds`` and
+                ``error.postIds`` list them) and nothing is changed; posts
+                already scheduled keep their channels, and a channel a draft
+                has already gone out on (a partial post saved back as a draft)
+                is never refused.
 
         Returns:
             Result dict with ``success``, ``action`` and ``affected`` (the

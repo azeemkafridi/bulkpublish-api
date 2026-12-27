@@ -16,7 +16,7 @@ process.env.MANAGED_AUTH_SECRET = "test-managed-secret";
 process.env.BULKPUBLISH_BASE_URL = "https://app.test";
 
 const { isBlockedAddress, isMetadataDocumentClientId, parseMetadataDocument } = await import("../src/cimd.ts");
-const { isAllowedRedirectUri, clientsStore, oauthProvider, managedAuthEnabled } = await import("../src/oauth.ts");
+const { isAllowedRedirectUri, clientsStore, oauthProvider, managedAuthEnabled, consentPage } = await import("../src/oauth.ts");
 const { managedAuthTokenHandler, managedAuthMetadata, isOwnResource, signedHeaders, JWT_BEARER_GRANT } = await import(
   "../src/managed-auth.ts"
 );
@@ -138,6 +138,11 @@ describe("authorization-server metadata", () => {
   test("resource identifiers that name this server", () => {
     for (const r of [BASE, `${BASE}/`, `${BASE}/mcp`, `${BASE}/mcp/full`]) assert.equal(isOwnResource(r, BASE), true, r);
     for (const r of ["https://evil.example/mcp", `${BASE}/other`, `${BASE}.evil.example/mcp`]) assert.equal(isOwnResource(r, BASE), false, r);
+  });
+
+  test("every single-network endpoint names this server too", () => {
+    for (const n of ["instagram", "linkedin", "gmb", "webflow"]) assert.equal(isOwnResource(`${BASE}/mcp/${n}`, BASE), true, n);
+    for (const r of [`${BASE}/mcp/whatsapp`, `${BASE}/mcp/nope`, `https://evil.example/mcp/instagram`]) assert.equal(isOwnResource(r, BASE), false, r);
   });
 });
 
@@ -271,4 +276,29 @@ describe("POST /token jwt-bearer", () => {
 process.on("exit", () => {
   globalThis.fetch = realFetch;
   (clientsStore as any).getClient = realGetClient;
+});
+
+// ---------------------------------------------------------------- consent page
+
+describe("consent page", () => {
+  const params = { clientId: "c", clientName: "Claude", redirectUri: "https://claude.ai/cb", codeChallenge: "x" };
+
+  test("signing in to a network endpoint names the network and leaves out the Inbox", () => {
+    const html = consentPage({ ...params, resource: `${BASE}/mcp/instagram` });
+    assert.match(html, /<title>Connect BulkPublish for Instagram<\/title>/);
+    assert.match(html, /<h1>Connect BulkPublish for Instagram<\/h1>/);
+    assert.match(html, /wants to manage your Instagram posts, channels, media, and analytics/);
+    // The connection is not bound to the endpoint, so the page must not imply it is.
+    assert.match(html, /gives access to your whole BulkPublish workspace/);
+    assert.match(html, /focuses what the assistant does on Instagram/);
+    assert.doesNotMatch(html, /Inbox/);
+  });
+
+  test("the general endpoints keep the page as it was", () => {
+    for (const resource of [undefined, `${BASE}/mcp`, `${BASE}/mcp/full`, `${BASE}/mcp/whatsapp`]) {
+      const html = consentPage({ ...params, resource });
+      assert.match(html, /<title>Connect BulkPublish<\/title>/);
+      assert.match(html, /wants to manage your social posts, channels, media, and analytics through BulkPublish\.<\/p>\n  <p class="sub" style="margin-top:-20px">Where your workspace has the Inbox/);
+    }
+  });
 });

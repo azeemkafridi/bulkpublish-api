@@ -81,7 +81,10 @@ class SchedulesResource:
                 when the post publishes), ``labelIds`` (IDs of post labels put
                 on every post; an ID that is not a post label of your
                 organization is refused with 403, and a label deleted later is
-                left off),
+                left off), ``linkTrackingOverride``, ``autoPlugEnabled``,
+                ``autoPlugText``, ``autoPlugThreshold``, ``autoRepostEnabled``
+                and ``autoRepostThreshold`` (as on posts, applied to every post
+                the schedule creates),
                 ``mediaFileIds``, ``platformMediaFileIds`` (which of
                 ``mediaFileIds`` each platform gets on every run, e.g.
                 ``{"instagram": [12], "linkedin": []}``; a platform not listed

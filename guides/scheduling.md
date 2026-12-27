@@ -59,6 +59,8 @@ curl -X POST https://app.bulkpublish.com/api/posts/POST_ID/publish \
   -H "Authorization: Bearer bp_your_key_here"
 ```
 
+If a channel the post would be sent to is disconnected, publishing is refused with `400 CHANNEL_INACTIVE` (`error.channelIds` lists them) and the post is left untouched. Reconnect those accounts, or remove them from the post with `PUT /api/posts/:id`. A channel the post has already gone out on (a `partial` post being re-sent for its failed channels) is never refused.
+
 ### Moving a Post Between Draft and Scheduled
 
 You can move an existing post between the two states with `PUT /api/posts/:id` by sending a `status` field:
@@ -78,6 +80,12 @@ curl -X PUT https://app.bulkpublish.com/api/posts/POST_ID \
 ```
 
 `status` accepts only `"draft"` or `"scheduled"` (any other value is rejected). Setting `"scheduled"` requires a future `scheduledAt` (in the request or already stored) and at least one channel. Omit `status` to leave it unchanged. To publish immediately, use `POST /api/posts/:id/publish` instead.
+
+A post that stays scheduled is held to the same rules when only `scheduledAt` (or `timezone`) is sent: a new time must be in the future (a past or cleared time on a scheduled post is rejected with `400 VALIDATION_ERROR`, whether or not `status` is sent), and moving it onto another day counts against that day's limit (`403 QUOTA_EXCEEDED`). An edit that leaves the time alone is not refused for it.
+
+Scheduling onto a disconnected channel is refused with `400 CHANNEL_INACTIVE`, and `error.channelIds` lists the channels concerned. This applies to a channel that is new to the post, or to any channel when a draft is being scheduled; a scheduled post may keep a channel that disconnected after it was scheduled, and a draft may name one. Reconnect the account, or leave it out.
+
+`POST /api/posts/bulk` with `"action": "reschedule"` refuses a `scheduledAt` that is not in the future (`400`). If it would move a draft that names a disconnected channel into the queue, the whole request is refused with `400 CHANNEL_INACTIVE` (`error.channelIds` and `error.postIds` list them) and nothing is changed; posts already scheduled keep their channels, and a channel a draft has already gone out on (a `partial` post saved back as a draft) is never refused.
 
 ### Reading the Queue
 
@@ -199,6 +207,9 @@ The post at `scheduledAt` is the first one, and the schedule starts with the nex
 | `contentTemplate` | string | Post content |
 | `platformContent` | object | Optional. A platform's own caption for every post the schedule creates, e.g. `{"x": "Short version"}`. A platform not listed gets `contentTemplate`. Not used by a thread. Lengths are not checked when you save: a caption over its platform's limit fails when the post publishes. On update it replaces the stored object (not merged); `{}` removes every caption; omit to keep it |
 | `labelIds` | number[] | Optional. IDs of post labels (`GET /api/labels?type=post`) put on every post the schedule creates. A label that is not a post label of your organization is refused with 403. A label deleted later is left off. On update it replaces the stored list; `[]` removes every label; omit to keep it |
+| `linkTrackingOverride` | boolean \| null | Optional. Link tracking for every post the schedule creates: `true` shortens and counts links, `false` publishes them as written, `null` (default) follows your organization's setting |
+| `autoPlugEnabled`, `autoPlugText`, `autoPlugThreshold` | boolean, string, integer | Optional. Comment `autoPlugText` on each post once it reaches `autoPlugThreshold` likes (default: 50) |
+| `autoRepostEnabled`, `autoRepostThreshold` | boolean, integer | Optional. Repost each post once it reaches `autoRepostThreshold` likes (default: 100) |
 | `mediaFileIds` | number[] | Optional media to attach |
 | `platformMediaFileIds` | object | Optional. Which of `mediaFileIds` each platform gets on every run, e.g. `{"x": [12], "linkedin": []}`. A platform not listed gets all of them; an empty list posts it without media; every id must also be in `mediaFileIds`. See [Per-Platform Media](platforms.md#per-platform-media) |
 | `isActive` | boolean | Whether the schedule is active (default: `true`) |

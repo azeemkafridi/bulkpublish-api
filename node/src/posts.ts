@@ -129,6 +129,12 @@ export class PostsResource {
   /**
    * Update an existing post. Only draft, scheduled, failed, or partial posts can be edited.
    *
+   * A scheduled post stays held to the scheduling rules when only
+   * `scheduledAt` (or `timezone`) is sent: the new time must be in the future,
+   * and a move onto another day counts against that day's limit (403
+   * `QUOTA_EXCEEDED`). Scheduling onto a disconnected channel new to the post
+   * is refused with 400 `CHANNEL_INACTIVE`.
+   *
    * @param id - The post ID.
    * @param params - Fields to update. Only provided fields are changed.
    * @returns The updated post with platform entries and labels.
@@ -203,6 +209,12 @@ export class PostsResource {
    * and must submit the post for approval instead (create/update with
    * `requestApproval`, then a teammate approves). Publishing a pending/rejected
    * post as an approver implicitly approves it.
+   *
+   * A channel the post would be sent to that is disconnected refuses the
+   * request with 400 `CHANNEL_INACTIVE` (`error.channelIds` lists them) and
+   * leaves the post untouched: reconnect those accounts, or remove them from
+   * the post with `update()`. A channel the post has already gone out on (a
+   * partial post being re-sent for its failed channels) is never refused.
    *
    * @param id - The post ID.
    * @returns The post with updated status and platform entries.
@@ -364,7 +376,10 @@ export class PostsResource {
    *
    * - `delete` — Delete selected posts.
    * - `retry` — Retry failed/partial posts.
-   * - `reschedule` — Reschedule draft/scheduled posts to a new time.
+   * - `reschedule` — Reschedule draft/scheduled posts to a new time, which
+   *   must be in the future. A draft it would queue that names a disconnected
+   *   channel refuses the whole request with 400 `CHANNEL_INACTIVE`; a
+   *   channel the draft has already gone out on is not counted.
    *
    * At most 100 `postIds` per call; more is refused with 400
    * `VALIDATION_ERROR`, so send a larger selection in batches of 100.

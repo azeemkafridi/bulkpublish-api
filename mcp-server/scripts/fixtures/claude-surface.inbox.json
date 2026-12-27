@@ -31,7 +31,7 @@
     {
       "name": "list_channels",
       "title": "List channels",
-      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). Use this when the user wants to see which social accounts are connected.",
+      "description": "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\"). Use this when the user wants to see which social accounts are connected.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -576,6 +576,10 @@
                   "isAiGenerated": {
                     "description": "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own.",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -652,6 +656,10 @@
                     "description": "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own.",
                     "type": "boolean"
                   },
+                  "isPaidPartnership": {
+                    "description": "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label.",
+                    "type": "boolean"
+                  },
                   "audio": {
                     "description": "Licensed music for a Reel, from Instagram's audio library: find tracks with get_channel_options on the Instagram channel (q to search, empty for trending) and pass the item's id as audioId. Takes effect with postTypeOverrides.instagram of 'reel' or 'feed_video'; ignored on other post types. Omitted, null or {} means no music. Only accounts connected through Facebook can add music (metadata.connectionMethod 'facebook' in list_channels). On an account connected with Instagram sign-in it is accepted but dropped, and the Reel publishes without music: tell the user to reconnect the account with Facebook rather than promising music. A video with no sound gets a silent sound track added to a copy so the music can be applied; if that is not possible the post fails with a message saying to use a video with sound or remove the music.",
                     "anyOf": [
@@ -670,9 +678,9 @@
                             ]
                           },
                           "audioVolume": {
-                            "description": "How loud the music is, a whole number 0 to 100. Instagram's default is 100.",
+                            "description": "How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out.",
                             "type": "integer",
-                            "minimum": 0,
+                            "minimum": 1,
                             "maximum": 100
                           },
                           "videoVolume": {
@@ -814,6 +822,10 @@
                   "disableReshare": {
                     "description": "true stops other members resharing the post (default false).",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -863,6 +875,10 @@
                       "porn",
                       "graphic-media"
                     ]
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -2313,7 +2329,7 @@
             "type": "boolean"
           },
           "repeatSchedule": {
-            "description": "Optional. Make this a repeating post: it is re-published on this cadence. Media on a repeating post is always kept (deleteMediaAfterPublish is forced to false), and its platformMediaFileIds choice is copied onto the schedule, so every run carries it.",
+            "description": "Optional. Make this a repeating post: it is re-published on this cadence. With a scheduledAt, that is the first post and the repeats start with the next occurrence after it. Media on a repeating post is always kept (deleteMediaAfterPublish is forced to false), and its platformMediaFileIds choice is copied onto the schedule, so every run carries it.",
             "type": "object",
             "properties": {
               "frequency": {
@@ -4273,7 +4289,7 @@
     {
       "name": "publish_post",
       "title": "Publish post now",
-      "description": "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. Publishing a pending/rejected post as an approver implicitly approves it. Use this when the user wants to publish an existing draft or scheduled post right now.",
+      "description": "Publish a draft or scheduled post immediately. The post will be queued for publishing to all its target channels. Requires a role with post:publish — contributors get 403 APPROVAL_REQUIRED and must submit the post for approval instead (create/update with requestApproval, then a teammate approves). To 'publish now' with approval, create_post with status 'scheduled', scheduledAt = now, requestApproval true and publishWhenApproved true, so it goes out the moment it is approved. Publishing a pending/rejected post as an approver implicitly approves it. If a channel the post would be sent to is disconnected, the request is refused with 400 CHANNEL_INACTIVE (error.channelIds names them) and the post is left untouched: ask the user to reconnect those accounts, or remove them from the post with update_post. A channel the post has already gone out on (a partial post being re-sent for its failed channels) is never refused. Use this when the user wants to publish an existing draft or scheduled post right now.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10137,7 +10153,7 @@
     {
       "name": "update_post",
       "title": "Update post",
-      "description": "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state. Use this when the user wants to edit an existing post.",
+      "description": "Update an existing post. Can change content, schedule, media, labels, status, target channels, per-platform text, thread parts, assignee, recurring schedule, and platform-specific settings. Only draft, scheduled, failed, or partial posts can be edited; editing a failed post resets it to draft, a partial post stays partial. Set status to 'draft' or 'scheduled' to move the post between those states — scheduling a partial post re-queues only its failed channels; use publish_post to publish immediately. A scheduled post stays held to the scheduling rules even when status is omitted: a new scheduledAt must be in the future (a past time is refused with 400), and moving it to another day counts against that day's limit (403 QUOTA_EXCEEDED). Scheduling onto a disconnected channel that is new to the post (any channel, for a draft being scheduled) is refused with 400 CHANNEL_INACTIVE, and error.channelIds names them: ask the user to reconnect those accounts or leave them out. To add or remove a channel, send `channels` with the COMPLETE list the post should keep (read it from get_post first): channels left out are dropped from the post, new ones are added as pending, and the ones kept keep their publish state. Use this when the user wants to edit an existing post.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10589,7 +10605,7 @@
             ]
           },
           "status": {
-            "description": "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged. To publish immediately, use publish_post instead.",
+            "description": "Move the post between draft and scheduled. 'scheduled' requires a future scheduledAt (in this call or already stored) and at least one channel; 'draft' unschedules it. Any other value is rejected. Omit to leave the status unchanged; a scheduled post then stays scheduled and is still held to the scheduling rules (see scheduledAt). To publish immediately, use publish_post instead.",
             "type": "string",
             "enum": [
               "draft",
@@ -10597,7 +10613,7 @@
             ]
           },
           "scheduledAt": {
-            "description": "New ISO 8601 scheduled datetime.",
+            "description": "New ISO 8601 scheduled datetime. On a post that is or becomes scheduled it must be in the future, whether or not status is sent, and a move to another day counts against that day's posting limit (403 QUOTA_EXCEEDED). An edit that leaves the time alone is not refused for it.",
             "type": "string"
           },
           "timezone": {
@@ -11066,6 +11082,10 @@
                   "isAiGenerated": {
                     "description": "true shows Facebook's \"AI info\" label, disclosing that the post contains AI-generated content. Text, link and photo posts, Reels and video Stories (including a video shared to Story); Facebook offers no label on regular video posts or photo Stories, where it is ignored. On text, link and photo posts it is added a moment after publishing, and if Facebook refuses it the post stays published without the label; on a Reel or video Story a refused label also leaves the post published without it. Only set it when the user says the content was made with AI. false or omitted adds no label, though Facebook may still label a post on its own.",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text (default false). Facebook may still build a card from a link in the text by itself. No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -11142,6 +11162,10 @@
                     "description": "true shows Instagram's \"AI info\" label, disclosing that the post contains AI-generated content. Feed photos, videos, Reels and carousels, not Stories; on a carousel it goes on the carousel itself. Only set it when the user says the content was made with AI. false or omitted adds no label, though Instagram may still label a post on its own.",
                     "type": "boolean"
                   },
+                  "isPaidPartnership": {
+                    "description": "true shows Instagram's \"Paid partnership\" label without naming a brand, disclosing a post made in exchange for payment or something of value. Feed photos, videos, Reels, Stories and carousels; on a carousel it goes on the carousel itself. Only accounts connected through Facebook can show it (metadata.connectionMethod 'facebook' in list_channels): on an account connected with Instagram sign-in it is accepted but ignored and the post publishes without the label, so tell the user rather than promising it. Only set it when the user says the post is a paid partnership. false or omitted adds no label.",
+                    "type": "boolean"
+                  },
                   "audio": {
                     "description": "Licensed music for a Reel, from Instagram's audio library: find tracks with get_channel_options on the Instagram channel (q to search, empty for trending) and pass the item's id as audioId. Takes effect with postTypeOverrides.instagram of 'reel' or 'feed_video'; ignored on other post types. Omitted, null or {} means no music. Only accounts connected through Facebook can add music (metadata.connectionMethod 'facebook' in list_channels). On an account connected with Instagram sign-in it is accepted but dropped, and the Reel publishes without music: tell the user to reconnect the account with Facebook rather than promising music. A video with no sound gets a silent sound track added to a copy so the music can be applied; if that is not possible the post fails with a message saying to use a video with sound or remove the music.",
                     "anyOf": [
@@ -11160,9 +11184,9 @@
                             ]
                           },
                           "audioVolume": {
-                            "description": "How loud the music is, a whole number 0 to 100. Instagram's default is 100.",
+                            "description": "How loud the music is, a whole number 1 to 100. Instagram's default is 100. 0 is refused with 400, because Instagram refuses a Reel whose music volume is 0: to mute the music, leave audio out.",
                             "type": "integer",
-                            "minimum": 0,
+                            "minimum": 1,
                             "maximum": 100
                           },
                           "videoVolume": {
@@ -11304,6 +11328,10 @@
                   "disableReshare": {
                     "description": "true stops other members resharing the post (default false).",
                     "type": "boolean"
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -11353,6 +11381,10 @@
                       "porn",
                       "graphic-media"
                     ]
+                  },
+                  "disablePreview": {
+                    "description": "true stops BulkPublish attaching the link card a post with no photo, video or document shows for the first link in its text, so the link is published as text only (default false). No effect on a post with media. Set on each network separately.",
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": {}
@@ -13462,7 +13494,7 @@
     {
       "name": "bulk_posts",
       "title": "Bulk post actions",
-      "description": "Run one action on up to 100 posts at once. delete: removes them permanently from BulkPublish only (anything already published stays live on its network); a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
+      "description": "Run one action on up to 100 posts at once. delete: removes them permanently from BulkPublish only (anything already published stays live on its network); a post being published at that moment is left alone and counted in skippedInProgress. retry: re-publishes only the failed destinations of failed or partial posts, never unconfirmed ones (use retry_post with republish for those); needs a role that can publish. reschedule: moves every draft and scheduled post in the list to the SAME scheduledAt and skips other statuses. A draft in the list becomes scheduled and will publish at that time, so confirm with the user first; for a role that cannot publish, the posts go to approval instead. scheduledAt must be in the future (400 otherwise). If a draft it would schedule names a disconnected channel, the whole request is refused with 400 CHANNEL_INACTIVE (error.channelIds and error.postIds name them) and nothing changes; posts already scheduled keep their channels, and a channel a draft has already gone out on is not counted. To give posts different times, call update_post for each one. Use this when the user wants to delete, retry, or reschedule many posts in a single request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13485,7 +13517,7 @@
             "description": "Array of post IDs to perform the action on, at most 100 per call. Split a larger selection into batches of 100."
           },
           "scheduledAt": {
-            "description": "New ISO 8601 datetime. Required when action is \"reschedule\".",
+            "description": "New ISO 8601 datetime, in the future. Required when action is \"reschedule\".",
             "type": "string"
           }
         },
@@ -14500,6 +14532,86 @@
                         }
                       ]
                     },
+                    "linkTrackingOverride": {
+                      "description": "Link tracking on every post it creates; null follows the organization's setting.",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "autoPlugEnabled": {
+                      "description": "Whether each post gets a comment once it reaches autoPlugThreshold likes.",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "autoPlugText": {
+                      "description": "That comment.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "autoPlugThreshold": {
+                      "description": "Likes that trigger the comment.",
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "autoRepostEnabled": {
+                      "description": "Whether each post is reposted once it reaches autoRepostThreshold likes.",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "autoRepostThreshold": {
+                      "description": "Likes that trigger the repost.",
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "isActive": {
                       "description": "false when the schedule is paused.",
                       "anyOf": [
@@ -15023,6 +15135,48 @@
           "isActive": {
             "description": "Whether the schedule starts active. Defaults to true.",
             "type": "boolean"
+          },
+          "linkTrackingOverride": {
+            "description": "Optional. Link tracking for every post the schedule creates: true shortens and counts links, false publishes them as written, null follows the organization's setting. On an update, omit to keep the stored value.",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPlugEnabled": {
+            "description": "Optional (default false). Comment autoPlugText on each post the schedule creates once it reaches autoPlugThreshold likes.",
+            "type": "boolean"
+          },
+          "autoPlugText": {
+            "description": "Optional. The comment autoPlugEnabled posts. Without it nothing is posted.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPlugThreshold": {
+            "description": "Optional (default 50). Likes that trigger the comment.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "autoRepostEnabled": {
+            "description": "Optional (default false). Repost each post the schedule creates once it reaches autoRepostThreshold likes.",
+            "type": "boolean"
+          },
+          "autoRepostThreshold": {
+            "description": "Optional (default 100). Likes that trigger the repost.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "requireApproval": {
             "description": "Hold every occurrence this schedule generates for team approval — each generated post lands with approvalStatus 'pending' and does not publish until an approver releases it via approve_post. Defaults to false. Forced to true for API keys whose role cannot publish (contributors), regardless of what is sent here and on every update, so reporting it as off would be wrong.",
@@ -15602,6 +15756,48 @@
           "isActive": {
             "description": "Enable or disable the schedule.",
             "type": "boolean"
+          },
+          "linkTrackingOverride": {
+            "description": "Optional. Link tracking for every post the schedule creates: true shortens and counts links, false publishes them as written, null follows the organization's setting. On an update, omit to keep the stored value.",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPlugEnabled": {
+            "description": "Optional (default false). Comment autoPlugText on each post the schedule creates once it reaches autoPlugThreshold likes.",
+            "type": "boolean"
+          },
+          "autoPlugText": {
+            "description": "Optional. The comment autoPlugEnabled posts. Without it nothing is posted.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPlugThreshold": {
+            "description": "Optional (default 50). Likes that trigger the comment.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "autoRepostEnabled": {
+            "description": "Optional (default false). Repost each post the schedule creates once it reaches autoRepostThreshold likes.",
+            "type": "boolean"
+          },
+          "autoRepostThreshold": {
+            "description": "Optional (default 100). Likes that trigger the repost.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "requireApproval": {
             "description": "Hold every future occurrence this schedule generates for team approval — each generated post lands with approvalStatus 'pending' and does not publish until an approver releases it via approve_post. Defaults to false. Forced to true for API keys whose role cannot publish (contributors), regardless of what is sent here and on every update, so reporting it as off would be wrong.",
