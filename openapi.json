@@ -2547,7 +2547,7 @@
                   },
                   "repeatSchedule": {
                     "type": "object",
-                    "description": "Optional. Recurring schedule config",
+                    "description": "Optional. Recurring schedule config. When the request also has a scheduledAt, that is the first post and the schedule starts with the next occurrence after it; without one it starts at the next occurrence from now.",
                     "properties": {
                       "frequency": {
                         "type": "string",

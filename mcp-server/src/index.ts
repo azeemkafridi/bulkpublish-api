@@ -2271,7 +2271,7 @@ server.registerTool(
         })
         .optional()
         .describe(
-          "Optional. Make this a repeating post: it is re-published on this cadence. Media on a repeating post is always kept (deleteMediaAfterPublish is forced to false), and its platformMediaFileIds choice is copied onto the schedule, so every run carries it."
+          "Optional. Make this a repeating post: it is re-published on this cadence. With a scheduledAt, that is the first post and the repeats start with the next occurrence after it. Media on a repeating post is always kept (deleteMediaAfterPublish is forced to false), and its platformMediaFileIds choice is copied onto the schedule, so every run carries it."
         ),
       autoPlugEnabled: z
         .boolean()

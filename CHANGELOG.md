@@ -8,6 +8,7 @@ Node SDK **1.59.0** · Python **0.59.0** · MCP **1.70.0** · spec + Postman + g
 - **`postTypes` filter on the analytics summary, engagement and links.** A comma list such as `reel,story`, matched against what each destination was published as. Not on account analytics. SDKs: `postTypes` / `post_types`; MCP: `postTypes` on those tools and on best times.
 - **`action: "alt_text"` on `POST /api/ai/caption`** (spec and Postman): describes an image from your library. It costs 2 units, and the result is returned, not saved.
 - Deleting a post removes it from BulkPublish only: anything already published stays live on its network.
+- **A repeat starts after its first post.** Creating a post with both `scheduledAt` and `repeatSchedule` could run the schedule at the same time as that post, or before it. Fixed on the server; the docs now say when a schedule starts.
 
 ## 2026-12-25 — Articles to Shopify Blog and Webflow CMS
 

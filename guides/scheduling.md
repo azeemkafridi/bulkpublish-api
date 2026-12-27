@@ -183,6 +183,8 @@ You can attach a recurring schedule when creating a post by including `repeatSch
 }
 ```
 
+The post at `scheduledAt` is the first one, and the schedule starts with the next occurrence after it. Without a `scheduledAt`, it starts at the next occurrence from now.
+
 ### Schedule Parameters
 
 | Field | Type | Description |

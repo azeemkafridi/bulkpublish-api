@@ -989,7 +989,10 @@ export interface CreatePostParams {
    * cannot be attached to a new post.
    */
   deleteMediaAfterPublish?: boolean;
-  /** Recurring schedule configuration. */
+  /**
+   * Recurring schedule configuration. With a `scheduledAt`, that is the first
+   * post and the schedule starts with the next occurrence after it.
+   */
   repeatSchedule?: RepeatScheduleConfig;
   /**
    * Thread parts for thread format. Requires at least 2 parts.

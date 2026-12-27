@@ -517,7 +517,9 @@ class PostsResource:
             repeat_schedule: Make the post recurring: ``{"frequency":
                 "daily"|"weekly"|"biweekly"|"monthly", "daysOfWeek": [0-6]
                 (0 = Sunday), "dayOfMonth": 1-31, "timeOfDay": "HH:MM",
-                "timezone": "<IANA>"}``.
+                "timezone": "<IANA>"}``. With ``scheduled_at``, that is the
+                first post and the repeats start with the next occurrence
+                after it.
 
             auto_plug_enabled: Post a promotional comment once the post
                 reaches ``auto_plug_threshold`` likes (default ``False``).
