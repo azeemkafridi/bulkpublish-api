@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28: Discord replies sent in the channel
+
+Spec + Postman, no package change
+
+- `GET /api/posts/{id}/engagement` and the Inbox now include replies to a Discord message sent in the channel with Discord's Reply, as well as those in its thread. An answer goes to wherever the reply was written. Before, a message with no thread always returned empty `comments`.
+- When reading replies is turned off for a Discord server on the Channels page, `comments` is empty and `commentsNotice` says so.
+
 ## 2026-12-28: Posts on your own website
 
 Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
