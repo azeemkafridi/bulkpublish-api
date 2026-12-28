@@ -1,6 +1,6 @@
 # BulkPublish Node.js SDK
 
-Official TypeScript/Node.js SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 social platforms, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages) — built for developers, scripts, AI agents, LLMs, and agentic workflows.
+Official TypeScript/Node.js SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 social platforms, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages), and to a block on your own website — built for developers, scripts, AI agents, LLMs, and agentic workflows.
 
 ## Installation
 
@@ -139,6 +139,7 @@ See the [Partners guide](../guides/partners.md) for the whole flow.
 | DEV | `article` | Optional (up to 20 images) | — (`title` defaults to the first line) | 100,000 |
 | Blogger | `article` | Optional (up to 20 images) | — (`blogId` when the account has several blogs and no default; `title` defaults to the first line) | 100,000 |
 | Lemmy | `post` | Optional (first image only) | — (`title` defaults to the first line) | 10,000 |
+| Website | `article` | Optional (up to 20 images) | None (`title` defaults to the first line when there is more than one) | 100,000 |
 | Discord | `post` | Optional (up to 10 files) | **`platformSpecific.discord.channelId`** | 2,000 |
 | Telegram | `post` | Optional (up to 10 files) | — | 4,096 |
 

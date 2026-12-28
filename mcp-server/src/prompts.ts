@@ -62,7 +62,7 @@ function mediaSources(ctx: PromptCtx): string {
 export const MEDIA_RULES =
   "Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. " +
   "Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. " +
-  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger and Lemmy take images only; WordPress also takes up to 5 videos. " +
+  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger, Lemmy and Website take images only; WordPress also takes up to 5 videos. " +
   "Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.";
 
 const THREAD_RULES =
@@ -254,6 +254,12 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: () =>
       "The post goes to one Lemmy community, with a title, text and either a link or one image. The text is Markdown, up to 10,000 characters. Only the first image is used (up to 10 MB), and there is no video. " +
       "Options go under the BulkPublish channel id: platformSpecific.lemmy = { \"<channelId>\": { title, community, url, nsfw } } (or flat). Without `title` the first line of the text becomes it. `community` is a name, or name@server for one on another server; without it the post goes to the community chosen when connecting. `url` is an https link, and the image is then not sent. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  website: {
+    label: "Website",
+    guide: () =>
+      "The post is added to a block on my own site (Google Sites, Weebly, Jimdo Creator or any site that takes HTML), which shows the channel's newest 20 posts. Plain text up to 100,000 characters: blank lines make paragraphs. Up to 20 images (20 MB each), no video. The first goes above the text, the rest follow it; deleting a file from the media library later removes it from the site. " +
+      "Options go under the BulkPublish channel id: platformSpecific.website = { \"<channelId>\": { title } } (or flat). Without `title` the first line of a post with more than one line becomes it, and a one-line post has none. No threads, first comment, comments or metrics beyond link clicks.",
   },
 };
 
@@ -939,7 +945,7 @@ const PROMPTS: PromptDef[] = [
       given("Post", a.postId) +
       "\nCall list_post_comments" +
       (ctx.has("list_posts") ? " (find the post with list_posts first if I described it)" : "") +
-      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
+      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
       (ctx.has("reply_to_comment") ? " Offer to draft replies (I will approve each one)." : " Change nothing."),
   },
   {

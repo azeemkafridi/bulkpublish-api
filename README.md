@@ -38,6 +38,7 @@
     <img alt="DEV" src=".github/assets/platforms/badges/devto.svg" width="36">
     <img alt="Blogger" src=".github/assets/platforms/badges/blogger.svg" width="36">
     <img alt="Lemmy" src=".github/assets/platforms/badges/lemmy.svg" width="36">
+    <img alt="Website" src=".github/assets/platforms/badges/website.svg" width="36">
   </p>
 
   <p>
@@ -55,7 +56,7 @@
   <br/>
 </div>
 
-Programmatically publish to 15 social platforms, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages), from a single API call. Built for developers, AI agents, LLMs, and agentic workflows that need reliable social media automation without browser sessions or manual interaction.
+Programmatically publish to 15 social platforms, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages), and to a block on your own website, from a single API call. Built for developers, AI agents, LLMs, and agentic workflows that need reliable social media automation without browser sessions or manual interaction.
 
 ```python
 from bulkpublish import BulkPublish
@@ -76,7 +77,7 @@ Most social media tools are built for humans clicking buttons. BulkPublish is bu
 - **Headless by design** — No browser, no UI, no OAuth pop-ups at runtime. Connect accounts once in the dashboard, then automate everything via API.
 - **AI-native** — MCP server for Claude, tool definitions for GPT and LangChain, structured JSON responses that LLMs parse reliably.
 - **Agentic-ready** — Deterministic API with clear error codes. AI agents can create posts, check status, retry failures, and read analytics autonomously.
-- **15 platforms, one endpoint** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages).
+- **15 platforms, one endpoint** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages), and to a block on your own website.
 
 ## Use Cases
 
@@ -272,7 +273,7 @@ More examples in [`examples/`](examples/) — including [Python automation scrip
 
 ## Features
 
-- **15 platforms** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages)
+- **15 platforms** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV and Blogger, design shots to Dribbble and posts to Lemmy communities (all opening in stages), and to a block on your own website
 - **Scheduling** — Schedule posts for any future time with timezone support, or let queue slots pick optimal times
 - **Media uploads** — Images (JPEG, PNG, WebP, GIF) up to 100 MB, and videos (MP4, MOV, WebM) up to 1 GB through resumable multipart uploads
 - **Recurring schedules** — Repeat posts daily, weekly, biweekly, or monthly at a set time of day
@@ -394,6 +395,7 @@ See the [OpenAPI spec](openapi.json) for the complete endpoint list.
 | **DEV** | Article | Images (JPG, PNG, WebP, GIF, max 20MB, up to 20) |
 | **Blogger** | Article | Images (JPG, PNG, WebP, GIF, max 20MB, up to 20) |
 | **Lemmy** | Post | One image (JPG, PNG, WebP, GIF, max 10MB; only the first is used) |
+| **Website** | Article | Images (JPG, PNG, WebP, GIF, max 20MB, up to 20) |
 
 ## SDKs
 

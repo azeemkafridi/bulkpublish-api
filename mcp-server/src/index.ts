@@ -252,6 +252,7 @@ const PLATFORM_ENUM = z.enum([
   "devto",
   "blogger",
   "lemmy",
+  "website",
 ]);
 
 // Every published platform has a single-network endpoint (src/network.ts), and
@@ -315,6 +316,7 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
     devto: z.enum(["article"]).optional().describe("Post type for the post's DEV destinations."),
     blogger: z.enum(["article"]).optional().describe("Post type for the post's Blogger destinations."),
     lemmy: z.enum(["post"]).optional().describe("Post type for the post's Lemmy destinations."),
+    website: z.enum(["article"]).optional().describe("Post type for the post's Website destinations."),
   })
   .optional()
   .describe(
@@ -550,6 +552,12 @@ const LEMMY_OPTIONS = z
   })
   .passthrough();
 
+const WEBSITE_OPTIONS = z
+  .object({
+    title: z.string().max(200).optional().describe("Heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title."),
+  })
+  .passthrough();
+
 /** Accept both the channel-id-keyed form and the flat form. */
 const channelKeyedOrFlat = <T extends z.ZodTypeAny>(inner: T) =>
   z.union([z.record(z.string(), inner), inner]);
@@ -563,7 +571,7 @@ const FIRST_COMMENT_SCHEMA = z
   .string()
   .optional()
   .describe(
-    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy, Website) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
   );
 
 export const PLATFORM_SPECIFIC_SCHEMA = z
@@ -941,10 +949,15 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
       .describe(
         'Lemmy (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "We open-sourced our backup tool", "community": "selfhosted@lemmy.world" } }. A flat object applies to every Lemmy channel on the post. The post goes to one community: a title, Markdown text up to 10,000 characters, and either a link or one image (up to 10 MB; only the first is used). No video, no first comments.'
       ),
+    website: channelKeyedOrFlat(WEBSITE_OPTIONS)
+      .optional()
+      .describe(
+        'Website options, nested under the BulkPublish channel id: { "12": { "title": "Open day on Saturday" } }. A flat object applies to every Website channel on the post. The post is added to a block on the customer\'s own site (Google Sites, Weebly, Jimdo Creator or any site that takes HTML), which shows the newest 20: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. The block shows the images from BulkPublish, so deleting a file from the media library removes it from the site. No first comments.'
+      ),
   })
   .optional()
   .describe(
-    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
+    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
   );
 
 // Schedules take the same platformSpecific with looser checking. Values are
@@ -1002,6 +1015,7 @@ const PLATFORM_CONTENT_SCHEMA = z
     devto: z.string().optional().describe("Article text published on DEV in place of content."),
     blogger: z.string().optional().describe("Article text published on Blogger in place of content."),
     lemmy: z.string().optional().describe("Text published on Lemmy in place of content."),
+    website: z.string().optional().describe("Text published on the user's own website in place of content."),
   })
   .optional()
   .describe(
@@ -2004,7 +2018,7 @@ function networkOptionsSummary(network: Network): string {
     parts.push(`${N} post types (postTypeOverrides.${network}): ${types.join(", ")}.`);
   }
   let opts = bare(bare(PLATFORM_SPECIFIC_SCHEMA)?.shape?.[network]);
-  // Discord, Telegram, Tumblr, Snapchat, Dribbble, Lemmy and the article destinations accept the
+  // Discord, Telegram, Tumblr, Snapchat, Dribbble, Lemmy, Website and the article destinations accept the
   // options flat or keyed by channel id; the flat object carries the keys.
   if (opts && !opts.shape && Array.isArray(opts.options)) {
     opts = opts.options.map(bare).find((o) => o?.shape);
@@ -2308,6 +2322,7 @@ server.registerTool(
       "accountType for sub-platforms gated on their own: LinkedIn reports variants.organization for " +
       "company pages (a separate LinkedIn app with its own review), while the platform-level state " +
       "covers personal profiles — so pages can be paused while personal-profile posting is live. " +
+      "Website reports one variant per site builder (google_sites, weebly, jimdo, strikingly). " +
       "A variant is never more permissive than its parent, and when a variant blocks a write the 403 " +
       "PLATFORM_DISABLED error carries an accountType field naming it.",
     inputSchema: {},
@@ -2531,7 +2546,7 @@ server.registerTool(
         .boolean()
         .optional()
         .describe(
-          "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set."
+          "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish."
         ),
       repeatSchedule: z
         .object({
@@ -5761,7 +5776,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "list_post_comments",
     {
-      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access and say so in a notice.",
+      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website have no comment access and say so in a notice.",
       inputSchema: {
         postId: z.number().describe("The post id."),
         commentsLimit: z.number().optional().describe("Max comments per channel (default 25, max 100)."),

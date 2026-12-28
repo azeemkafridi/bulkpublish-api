@@ -34,7 +34,9 @@ every change is refused. Tell the user they need a Full access key instead of re
 Platform keys: `facebook`, `instagram`, `x`, `linkedin`, `tiktok`, `youtube`,
 `pinterest`, `threads`, `bluesky`, `gmb`, `mastodon`, `discord`, `telegram`,
 `tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS), `dribbble`,
-`wordpress`, `wpcom` (WordPress.com), `ghost`, `devto` (DEV), `blogger`, `lemmy`.
+`wordpress`, `wpcom` (WordPress.com), `ghost`, `devto` (DEV), `blogger`, `lemmy`,
+`website` (a block of posts on the user's own site; `accountType` says which site
+builder: `google_sites`, `weebly`, `jimdo`, `strikingly`, or `website` for any other).
 
 ## get_channel_options
 

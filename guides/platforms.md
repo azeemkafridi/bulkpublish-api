@@ -83,11 +83,15 @@ covers, with the same fields as the platform itself:
 }
 ```
 
-Today the only variant is `linkedin.organization` — company pages run on a
+`linkedin.organization` covers company pages, which run on a
 separate LinkedIn app (Community Management API) with its own review, so pages
 can be paused while personal-profile posting is fully live. The platform-level
 state describes personal profiles; check the variant before offering a
 company-page connect.
+
+`website` has one variant per site builder: `google_sites`, `weebly`, `jimdo`
+(Jimdo Creator) and `strikingly`. Any other site follows the platform-level
+state. Strikingly is not open for new connections yet.
 
 A variant is never more permissive than its parent: a platform in state `off`
 means every variant is off too. When a variant is what blocks a write, the 403
@@ -145,6 +149,7 @@ Use the `postTypeOverrides` field to set a specific post type per platform:
 | DEV | `article` |
 | Blogger | `article` |
 | Lemmy | `post` |
+| Website | `article` |
 | Discord | `post` |
 | Telegram | `post` |
 
@@ -301,7 +306,7 @@ This is commonly used on Instagram to keep the caption clean while adding hashta
 **Not every platform can post one.** Supported on X, Instagram, Facebook,
 LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord.
 **Not supported on Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble,
-WordPress, WordPress.com, Ghost, DEV, Blogger or Lemmy**, which
+WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy or Website**, which
 offer no way to comment.
 
 Sending `_firstComment` to an unsupported platform does **not** fail the post.
@@ -1367,6 +1372,28 @@ Keyed by **channel ID** (a flat object applies to every Lemmy channel).
 
 ---
 
+## Website
+
+For a site with no other way to add a post from outside. The post is added to a block on the customer's own site, which shows the channel's newest 20 posts, newest first. The user names the site on the Channels page and pastes the code they get into it once.
+
+`accountType` says which site builder the channel was set up for: `google_sites`, `weebly`, `jimdo` (Jimdo Creator), `strikingly`, or `website` for any other site that takes HTML. Posting is the same on all of them. Strikingly is not open for new connections yet.
+
+```json
+{"platformSpecific": {"website": {"12": {"title": "Open day on Saturday"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Website channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 200 characters. The heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image goes above the text and the others follow it. No video. A post needs text or an image.
+
+**Gotchas:** the block shows the images from BulkPublish, so deleting a file from the media library removes it from the site. `platformUrl` is the post's place in the block, not the address of the page the block is on. Options sent outside `platformSpecific.website` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
 ## Discord
 
 ```json
@@ -1550,7 +1577,7 @@ fields — so **never present a `0` as a measurement without checking them first
 | Mastodon | likes, comments, shares | everything else |
 | Discord | likes (reaction counts), comments (thread replies) | everything else |
 | Snapchat | impressions, reach, likes, comments, shares, clicks, video views | saves |
-| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy | *nothing* | — |
+| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy, Website | *nothing* | — |
 | LinkedIn personal profiles | *nothing* | — |
 
 ¹ Facebook's `impressions`, `reach` and `clicks` come from the Page Insights
@@ -1601,7 +1628,7 @@ Each platform enforces its own character limit on the `content` field:
 | Discord | 2,000 |
 | Telegram | 4,096 (1,024 when the text rides as a media caption) |
 | Snapchat | 160 (used only as the Spotlight description / Saved Story title fallback — plain stories send no text) |
-| Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger | 100,000 |
+| Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger, Website | 100,000 |
 | Dribbble | 5,000 |
 | Lemmy | 10,000 |
 

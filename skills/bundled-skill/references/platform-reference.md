@@ -1,6 +1,6 @@
 <!-- Generated from skills/src in the bulkpublish-api repository. Edit the source there, not this copy. -->
 
-> Complete reference for the 15 BulkPublish social platforms, the seven article destinations (Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger), Dribbble and Lemmy — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
+> Complete reference for the 15 BulkPublish social platforms, the seven article destinations (Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger), Dribbble, Lemmy and Website (a block on the user's own site) — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
 
 # BulkPublish — Platform Reference
 
@@ -44,6 +44,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | DEV | `devto` | `article` |
 | Blogger | `blogger` | `article` |
 | Lemmy | `lemmy` | `post` |
+| Website | `website` | `article` |
 
 ---
 
@@ -818,3 +819,33 @@ Keyed by **channel ID** (a flat object applies to every Lemmy channel).
 **Text:** Markdown, up to 10,000 characters. **Media:** optional, one image (jpg, png, webp, gif, max 10MB). Extra images are ignored, not refused. No video.
 
 **Gotchas:** Options sent outside `platformSpecific.lemmy` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Website
+
+| Field | Value |
+|---|---|
+| Platform key | `website` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line when there is more than one) |
+
+**Post types:** `article` (the only type).
+
+For a site with no other way to add a post from outside. The post is added to a block on the customer's own site, which shows the channel's newest 20 posts, newest first. The user names the site on the Channels page and pastes the code they get into it once.
+
+`accountType` says which site builder the channel was set up for: `google_sites`, `weebly`, `jimdo` (Jimdo Creator), `strikingly`, or `website` for any other site that takes HTML. Posting is the same on all of them. Strikingly is not open for new connections yet.
+
+```json
+{"platformSpecific": {"website": {"12": {"title": "Open day on Saturday"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Website channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 200 characters. The heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image goes above the text and the others follow it. No video. A post needs text or an image.
+
+**Gotchas:** the block shows the images from BulkPublish, so deleting a file from the media library removes it from the site. `platformUrl` is the post's place in the block, not the address of the page the block is on. Options sent outside `platformSpecific.website` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.

@@ -49,7 +49,7 @@ class PlatformsResource:
         because the vendor reviews them as a separate app. LinkedIn reports
         ``variants["organization"]`` for company pages, while the platform-level
         state describes personal profiles; check the variant before offering a
-        company-page connect.
+        company-page connect. ``website`` reports one per site builder.
 
         Example::
 

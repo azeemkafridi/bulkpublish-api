@@ -253,7 +253,8 @@
                     "ghost",
                     "devto",
                     "blogger",
-                    "lemmy"
+                    "lemmy",
+                    "website"
                   ],
                   "description": "Platform name. One of the supported BulkPublish platforms."
                 }
@@ -296,11 +297,11 @@
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy, Website) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -2560,6 +2561,39 @@
                     "additionalProperties": {}
                   }
                 ]
+              },
+              "website": {
+                "description": "Website options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Open day on Saturday\" } }. A flat object applies to every Website channel on the post. The post is added to a block on the customer's own site (Google Sites, Weebly, Jimdo Creator or any site that takes HTML), which shows the newest 20: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. The block shows the images from BulkPublish, so deleting a file from the media library removes it from the site. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title.",
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title.",
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
               }
             }
           },
@@ -2661,6 +2695,10 @@
               },
               "lemmy": {
                 "description": "Text published on Lemmy in place of content.",
+                "type": "string"
+              },
+              "website": {
+                "description": "Text published on the user's own website in place of content.",
                 "type": "string"
               }
             }
@@ -2901,6 +2939,16 @@
               },
               "lemmy": {
                 "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "website": {
+                "description": "Media file IDs published on website, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -3185,6 +3233,13 @@
                 "enum": [
                   "post"
                 ]
+              },
+              "website": {
+                "description": "Post type for the post's Website destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
               }
             }
           },
@@ -3270,7 +3325,7 @@
             }
           },
           "deleteMediaAfterPublish": {
-            "description": "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set.",
+            "description": "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish.",
             "type": "boolean"
           },
           "repeatSchedule": {
@@ -11147,7 +11202,8 @@
                     "ghost",
                     "devto",
                     "blogger",
-                    "lemmy"
+                    "lemmy",
+                    "website"
                   ],
                   "description": "The channel's platform."
                 }
@@ -11256,6 +11312,10 @@
               },
               "lemmy": {
                 "description": "Text published on Lemmy in place of content.",
+                "type": "string"
+              },
+              "website": {
+                "description": "Text published on the user's own website in place of content.",
                 "type": "string"
               }
             }
@@ -11496,6 +11556,16 @@
               },
               "lemmy": {
                 "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "website": {
+                "description": "Media file IDs published on website, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -11890,15 +11960,22 @@
                 "enum": [
                   "post"
                 ]
+              },
+              "website": {
+                "description": "Post type for the post's Website destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
               }
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy, Website) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -14153,6 +14230,39 @@
                       "nsfw": {
                         "description": "true marks the post as NSFW.",
                         "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "website": {
+                "description": "Website options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Open day on Saturday\" } }. A flat object applies to every Website channel on the post. The post is added to a block on the customer's own site (Google Sites, Weebly, Jimdo Creator or any site that takes HTML), which shows the newest 20: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. The block shows the images from BulkPublish, so deleting a file from the media library removes it from the site. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title.",
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Heading above the post. When omitted, the first line of a post with more than one line becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A one-line post has no title.",
+                        "type": "string",
+                        "maxLength": 200
                       }
                     },
                     "additionalProperties": {}
@@ -17014,6 +17124,16 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "website": {
+                "description": "Media file IDs published on website, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -17257,6 +17377,13 @@
                 "type": "string",
                 "enum": [
                   "post"
+                ]
+              },
+              "website": {
+                "description": "Post type for the post's Website destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
                 ]
               }
             }
@@ -17754,6 +17881,16 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "website": {
+                "description": "Media file IDs published on website, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -17997,6 +18134,13 @@
                 "type": "string",
                 "enum": [
                   "post"
+                ]
+              },
+              "website": {
+                "description": "Post type for the post's Website destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
                 ]
               }
             }
@@ -20756,7 +20900,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy and Website have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -22416,6 +22560,23 @@
       "name": "post_to_lemmy",
       "title": "Post to Lemmy",
       "description": "Write and schedule a post for Lemmy, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_website",
+      "title": "Post to Website",
+      "description": "Write and schedule a post for Website, with its post types, settings and limits.",
       "arguments": [
         {
           "name": "topic",

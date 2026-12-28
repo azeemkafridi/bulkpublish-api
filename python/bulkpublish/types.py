@@ -223,7 +223,7 @@ class Channel(TypedDict, total=False):
 
     id: int
     platform: str
-    accountType: Optional[str]  # e.g. "personal" / "organization" (LinkedIn); None where a platform has one kind
+    accountType: Optional[str]  # e.g. "personal" / "organization" (LinkedIn), or a website channel's site builder; None where a platform has one kind
     accountName: str
     accountId: str
     profileImage: Optional[str]
@@ -299,7 +299,9 @@ class PlatformAvailability(TypedDict, total=False):
     # Sub-platforms gated independently of their parent, keyed by the channel
     # ``accountType`` they cover. Present only for platforms that have one —
     # today ``linkedin.organization`` (company pages), which run on a separate
-    # LinkedIn app reviewed separately from personal profiles. A variant is
+    # LinkedIn app reviewed separately from personal profiles, and one per site
+    # builder on ``website`` (``google_sites``, ``weebly``, ``jimdo``,
+    # ``strikingly``). A variant is
     # never more permissive than its parent. When a variant blocks a write, the
     # 403 ``PLATFORM_DISABLED`` error carries an ``accountType`` naming it.
     variants: Dict[str, "PlatformVariantAvailability"]

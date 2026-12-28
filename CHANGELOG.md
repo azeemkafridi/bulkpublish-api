@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28: Posts on your own website
+
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
+
+- **New platform: `website`**, a block on the customer's own site that shows the posts published to the channel, the newest 20 first. For sites with no other way to add a post from outside: Google Sites, Weebly, Jimdo Creator, or any site that takes HTML. It is open to every organization now; connect it on the Channels page.
+- Post type `article`, plain text up to 100,000 characters, up to 20 images of 20 MB each, no video. **`platformSpecific.website`** takes `title` (up to 200 characters), keyed by channel id or flat. Without one, the first line of a post with more than one line becomes the title; a one-line post has none.
+- **`accountType`** on a `website` channel says which site builder it is for: `google_sites`, `weebly`, `jimdo`, `strikingly`, or `website` for any other site. `variants` in `GET /api/platforms` reports each builder's availability; Strikingly is not open for new connections yet.
+- First comments, threads, comments and metrics other than link clicks are not available on it. `platformUrl` is the post's place in the block.
+- MCP: `website` in the tool inputs, a `post_to_website` prompt, and `https://mcp.bulkpublish.com/mcp/website`, 25 single-network endpoints in all.
+- `deleteMediaAfterPublish` now says that media on a post that went to Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish. Behaviour unchanged.
+
 ## 2026-12-28 — Articles to WordPress, WordPress.com, Ghost, DEV and Blogger, posts to Lemmy
 
 Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills

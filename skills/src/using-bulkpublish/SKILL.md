@@ -203,7 +203,7 @@ approver passes `whenLate: "publish"` to `approve_post` (`"hold"` forces draft).
 | Telegram | 4,096 | no |
 | Tumblr | 32,768 | no |
 | Snapchat | 160 | no |
-| Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger | 100,000 | no |
+| Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger, Website | 100,000 | no |
 | Dribbble | 5,000 | no |
 | Lemmy | 10,000 | no |
 

@@ -10,7 +10,7 @@
  * once the organization can connect it. `dribbble` (design shots) is opening the same way, and
  * so are `wordpress` (a self-hosted WordPress site), `wpcom` (WordPress.com), `ghost`, `devto`
  * (DEV) and `blogger`, article destinations on an account of their own, and `lemmy` (posts to
- * a Lemmy community).
+ * a Lemmy community). `website` is a block of posts on the customer's own site.
  */
 export type Platform =
   | 'facebook'
@@ -36,7 +36,8 @@ export type Platform =
   | 'ghost'
   | 'devto'
   | 'blogger'
-  | 'lemmy';
+  | 'lemmy'
+  | 'website';
 
 /**
  * Availability of a platform, controlled server-side.
@@ -84,7 +85,8 @@ export interface PlatformAvailability {
    * `accountType` they cover. Present only for platforms that have one — today
    * `linkedin.organization` (company pages), which run on a separate LinkedIn
    * app reviewed separately from personal profiles, so pages can be paused
-   * while personal-profile posting stays live.
+   * while personal-profile posting stays live; and `website.google_sites`,
+   * `website.weebly`, `website.jimdo` and `website.strikingly`, one per site builder.
    *
    * A variant is never more permissive than its parent: a platform in state
    * `off` means every variant is off too. When a variant blocks a write, the
@@ -304,6 +306,11 @@ export interface Channel {
   platform: Platform;
   accountName: string;
   accountId: string;
+  /**
+   * The kind of account, for example `organization` for a LinkedIn company page. On a `website`
+   * channel, the site builder: `google_sites`, `weebly`, `jimdo` (Jimdo Creator), `strikingly`, or
+   * `website` for any other site.
+   */
   accountType: string | null;
   profileImage: string | null;
   isActive: boolean | null;
@@ -922,6 +929,7 @@ export interface CreatePostParams {
    * - dribbble: `shot` (`post` is not accepted)
    * - wordpress, wpcom, ghost, devto, blogger: `article`
    * - lemmy: `post`
+   * - website: `article`
    *
    * Video length is checked per type when the post is scheduled or published; a video outside the range is
    * rejected with a 400 `VALIDATION_ERROR`: instagram `reel`/`feed_video` 3s–15min, `story` 3–60s; facebook
@@ -1075,8 +1083,11 @@ export interface CreatePostParams {
    *   On these six, `title` defaults to the first line of the text, which is then left out of the body unless it is too long
    *   for a title. A draft still reports `published`. On DEV and Blogger, deleting a file from the media library removes its
    *   image from the published post. First comments are not supported
+   * - **website** (a block on the customer's own site, showing the channel's newest 20 posts): Optional: `title` (max 200
+   *   chars; without one, the first line of a post with more than one line becomes the title, and a one-line post has none).
+   *   Up to 20 images; deleting one from the media library removes it from the site. First comments are not supported
    *
-   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify`, `webflow`, `dribbble`, `wordpress`, `wpcom`, `ghost`, `devto`, `blogger` and `lemmy` nest their options under the **BulkPublish channel id**, because each
+   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify`, `webflow`, `dribbble`, `wordpress`, `wpcom`, `ghost`, `devto`, `blogger`, `lemmy` and `website` nest their options under the **BulkPublish channel id**, because each
    * connected account commonly targets a different Discord channel / blog. A flat object is also
    * accepted and applies to every channel of that platform on the post.
    *

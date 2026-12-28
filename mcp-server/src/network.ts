@@ -54,6 +54,7 @@ export const NETWORK_NAMES = {
   devto: "DEV",
   blogger: "Blogger",
   lemmy: "Lemmy",
+  website: "Website",
 } as const;
 
 export type Network = keyof typeof NETWORK_NAMES;
@@ -108,7 +109,7 @@ type ToolRule = {
 // Networks with no comment access (list_post_comments says so per network).
 const NO_COMMENTS: readonly Network[] = [
   "pinterest", "gmb", "telegram", "snapchat", "shopify", "webflow", "dribbble",
-  "wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy",
+  "wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy", "website",
 ];
 
 const csv = (v: unknown): unknown[] =>

@@ -82,7 +82,7 @@ class ChannelsResource:
         A platform may also carry ``variants`` — sub-platforms gated separately
         because the vendor reviews them as a separate app. LinkedIn reports
         ``variants["organization"]`` for company pages; the platform-level state
-        describes personal profiles.
+        describes personal profiles. ``website`` reports one per site builder.
 
         Returns:
             List of platform availability objects.

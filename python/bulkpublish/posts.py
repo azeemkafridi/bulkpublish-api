@@ -457,16 +457,22 @@ class PostsResource:
                   ``url`` (https link; without one the first image is used), ``nsfw``.
                   The text is Markdown. Only the first image is used.
 
-                On these last six, ``title`` defaults to the first line of the text,
+                On these six, ``title`` defaults to the first line of the text,
                 which is then left out of the body unless it is too long for a title. A
                 draft still reports ``published``. On DEV and Blogger, deleting a file
                 from the media library removes its image from the published post. First
                 comments are not supported.
 
+                - **website** (a block on the customer's own site, showing the channel's
+                  newest 20 posts): Optional: ``title`` (max 200 chars; without one, the
+                  first line of a post with more than one line becomes the title, and a
+                  one-line post has none). Up to 20 images; deleting one from the media
+                  library removes it from the site. First comments are not supported.
+
                 ``discord``, ``telegram``, ``tumblr``, ``snapchat``, ``shopify``,
                 ``webflow``, ``dribbble``, ``wordpress``, ``wpcom``, ``ghost``, ``devto``,
-                ``blogger`` and ``lemmy`` nest their options under the **BulkPublish
-                channel id**, because each connected account commonly targets a
+                ``blogger``, ``lemmy`` and ``website`` nest their options under the
+                **BulkPublish channel id**, because each connected account commonly targets a
                 different Discord channel / blog. A flat object is also accepted
                 and applies to every channel of that platform on the post::
 
@@ -532,6 +538,7 @@ class PostsResource:
                 - dribbble: ``shot`` (``post`` is not accepted)
                 - wordpress, wpcom, ghost, devto, blogger: ``article``
                 - lemmy: ``post``
+                - website: ``article``
 
                 Video length is checked per type when the post is scheduled or
                 published; a video outside the range is rejected with a 400

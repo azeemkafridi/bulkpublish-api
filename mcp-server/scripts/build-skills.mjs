@@ -50,7 +50,7 @@ const PLATFORM_LABELS = {
   gmb: "Google Business", mastodon: "Mastodon", discord: "Discord", telegram: "Telegram",
   tumblr: "Tumblr", snapchat: "Snapchat", shopify: "Shopify Blog", webflow: "Webflow CMS",
   dribbble: "Dribbble", wordpress: "WordPress", wpcom: "WordPress.com", ghost: "Ghost", devto: "DEV",
-  blogger: "Blogger", lemmy: "Lemmy",
+  blogger: "Blogger", lemmy: "Lemmy", website: "Website",
 };
 
 async function toolsFor(profile) {
