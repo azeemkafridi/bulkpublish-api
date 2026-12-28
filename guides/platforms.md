@@ -138,6 +138,7 @@ Use the `postTypeOverrides` field to set a specific post type per platform:
 | Snapchat | `story` (default), `saved_story`, `spotlight` |
 | Shopify Blog | `article` |
 | Webflow CMS | `article` |
+| Dribbble | `shot` |
 | Discord | `post` |
 | Telegram | `post` |
 
@@ -293,7 +294,7 @@ This is commonly used on Instagram to keep the caption clean while adding hashta
 
 **Not every platform can post one.** Supported on X, Instagram, Facebook,
 LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord.
-**Not supported on Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog or Webflow CMS**, which
+**Not supported on Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS or Dribbble**, which
 offer no way to comment.
 
 Sending `_firstComment` to an unsupported platform does **not** fail the post.
@@ -1167,6 +1168,29 @@ Keyed by **channel ID** (a flat object applies to every Webflow CMS channel).
 
 ---
 
+## Dribbble
+
+**Opening in stages.** `GET /api/platforms` lists it once the organization can connect it. If it is not there, it is not available to this account yet.
+
+The post becomes a shot on the connected Dribbble account. Connect the account on the Channels page; it cannot be connected through the API.
+
+```json
+{"platformSpecific": {"dribbble": {"12": {"title": "Banking app onboarding", "tags": ["ui", "mobile", "fintech"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Dribbble channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 120 characters. When omitted, the first line of the text becomes the title and is left out of the description. A shot with neither fails. |
+| `tags` | Array of up to 50 strings, up to 100 characters each. Dribbble takes 12, so the first 12 are used. |
+
+**Text:** plain text, up to 5,000 characters. It becomes the description, one paragraph per line. **Media:** an image is **required** (jpg, png, gif, max 8MB), at exactly 400×300, 800×600 or 1600×1200 pixels; another size fails that destination with the reason. Only the first image is used. No video.
+
+**Gotchas:** Dribbble shows a shot to other people only when the account is a **Designer Account**. From any other account only its owner can see it, and the destination still reports `published`. The post type is `shot`; `post` is not accepted. Options sent outside `platformSpecific.dribbble` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read, no metrics and no channel options to list.
+
+---
+
 ## Discord
 
 ```json
@@ -1350,7 +1374,7 @@ fields — so **never present a `0` as a measurement without checking them first
 | Mastodon | likes, comments, shares | everything else |
 | Discord | likes (reaction counts), comments (thread replies) | everything else |
 | Snapchat | impressions, reach, likes, comments, shares, clicks, video views | saves |
-| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS | *nothing* | — |
+| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS, Dribbble | *nothing* | — |
 | LinkedIn personal profiles | *nothing* | — |
 
 ¹ Facebook's `impressions`, `reach` and `clicks` come from the Page Insights
@@ -1402,6 +1426,7 @@ Each platform enforces its own character limit on the `content` field:
 | Telegram | 4,096 (1,024 when the text rides as a media caption) |
 | Snapchat | 160 (used only as the Spotlight description / Saved Story title fallback — plain stories send no text) |
 | Shopify Blog, Webflow CMS | 100,000 |
+| Dribbble | 5,000 |
 
 BulkPublish validates content length per platform before creating the post and returns an error if any platform's limit is exceeded.
 

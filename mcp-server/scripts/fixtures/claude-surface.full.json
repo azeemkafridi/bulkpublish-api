@@ -265,7 +265,8 @@
                     "tumblr",
                     "snapchat",
                     "shopify",
-                    "webflow"
+                    "webflow",
+                    "dribbble"
                   ],
                   "description": "Platform name. One of the supported BulkPublish platforms."
                 }
@@ -308,11 +309,11 @@
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -1781,6 +1782,57 @@
                     "additionalProperties": {}
                   }
                 ]
+              },
+              "dribbble": {
+                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels, only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Title of the shot. When omitted, the first line of the post text becomes the title and is left out of the description.",
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "tags": {
+                          "description": "Tags on the shot. Dribbble takes 12: the first 12 are used.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Title of the shot. When omitted, the first line of the post text becomes the title and is left out of the description.",
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "tags": {
+                        "description": "Tags on the shot. Dribbble takes 12: the first 12 are used.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
               }
             }
           },
@@ -1854,6 +1906,10 @@
               },
               "webflow": {
                 "description": "Article text published on Webflow CMS in place of content.",
+                "type": "string"
+              },
+              "dribbble": {
+                "description": "Text published on Dribbble in place of content.",
                 "type": "string"
               }
             }
@@ -2024,6 +2080,16 @@
               },
               "webflow": {
                 "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "dribbble": {
+                "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -2258,6 +2324,13 @@
                 "type": "string",
                 "enum": [
                   "article"
+                ]
+              },
+              "dribbble": {
+                "description": "Post type for the post's Dribbble destinations.",
+                "type": "string",
+                "enum": [
+                  "shot"
                 ]
               }
             }
@@ -10962,7 +11035,8 @@
                     "tumblr",
                     "snapchat",
                     "shopify",
-                    "webflow"
+                    "webflow",
+                    "dribbble"
                   ],
                   "description": "The channel's platform."
                 }
@@ -11043,6 +11117,10 @@
               },
               "webflow": {
                 "description": "Article text published on Webflow CMS in place of content.",
+                "type": "string"
+              },
+              "dribbble": {
+                "description": "Text published on Dribbble in place of content.",
                 "type": "string"
               }
             }
@@ -11213,6 +11291,16 @@
               },
               "webflow": {
                 "description": "Media file IDs published on webflow, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "dribbble": {
+                "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -11558,15 +11646,22 @@
                 "enum": [
                   "article"
                 ]
+              },
+              "dribbble": {
+                "description": "Post type for the post's Dribbble destinations.",
+                "type": "string",
+                "enum": [
+                  "shot"
+                ]
               }
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -13030,6 +13125,57 @@
                       "draft": {
                         "description": "true saves the item as a draft in Webflow instead of publishing it. Default false.",
                         "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "dribbble": {
+                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels, only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Title of the shot. When omitted, the first line of the post text becomes the title and is left out of the description.",
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "tags": {
+                          "description": "Tags on the shot. Dribbble takes 12: the first 12 are used.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Title of the shot. When omitted, the first line of the post text becomes the title and is left out of the description.",
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "tags": {
+                        "description": "Tags on the shot. Dribbble takes 12: the first 12 are used.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
                       }
                     },
                     "additionalProperties": {}
@@ -15810,6 +15956,16 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "dribbble": {
+                "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -16004,6 +16160,13 @@
                 "type": "string",
                 "enum": [
                   "article"
+                ]
+              },
+              "dribbble": {
+                "description": "Post type for the post's Dribbble destinations.",
+                "type": "string",
+                "enum": [
+                  "shot"
                 ]
               }
             }
@@ -16431,6 +16594,16 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "dribbble": {
+                "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -16625,6 +16798,13 @@
                 "type": "string",
                 "enum": [
                   "article"
+                ]
+              },
+              "dribbble": {
+                "description": "Post type for the post's Dribbble destinations.",
+                "type": "string",
+                "enum": [
+                  "shot"
                 ]
               }
             }
@@ -20149,7 +20329,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -21852,6 +22032,23 @@
       "name": "post_to_webflow",
       "title": "Post to Webflow CMS",
       "description": "Write and schedule a post for Webflow CMS, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_dribbble",
+      "title": "Post to Dribbble",
+      "description": "Write and schedule a post for Dribbble, with its post types, settings and limits.",
       "arguments": [
         {
           "name": "topic",

@@ -49,6 +49,7 @@ const PLATFORM_LABELS = {
   threads: "Threads", bluesky: "Bluesky", linkedin: "LinkedIn", pinterest: "Pinterest",
   gmb: "Google Business", mastodon: "Mastodon", discord: "Discord", telegram: "Telegram",
   tumblr: "Tumblr", snapchat: "Snapchat", shopify: "Shopify Blog", webflow: "Webflow CMS",
+  dribbble: "Dribbble",
 };
 
 async function toolsFor(profile) {

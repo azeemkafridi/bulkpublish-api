@@ -31,6 +31,7 @@
     <img alt="Snapchat" src=".github/assets/platforms/badges/snapchat.svg" width="36">
     <img alt="Shopify Blog" src=".github/assets/platforms/badges/shopify.svg" width="36">
     <img alt="Webflow CMS" src=".github/assets/platforms/badges/webflow.svg" width="36">
+    <img alt="Dribbble" src=".github/assets/platforms/badges/dribbble.svg" width="36">
   </p>
 
   <p>
@@ -48,7 +49,7 @@
   <br/>
 </div>
 
-Programmatically publish to 15 social platforms, plus articles to Shopify Blog and Webflow CMS (opening in stages), from a single API call. Built for developers, AI agents, LLMs, and agentic workflows that need reliable social media automation without browser sessions or manual interaction.
+Programmatically publish to 15 social platforms, plus articles to Shopify Blog and Webflow CMS and design shots to Dribbble (all opening in stages), from a single API call. Built for developers, AI agents, LLMs, and agentic workflows that need reliable social media automation without browser sessions or manual interaction.
 
 ```python
 from bulkpublish import BulkPublish
@@ -69,7 +70,7 @@ Most social media tools are built for humans clicking buttons. BulkPublish is bu
 - **Headless by design** — No browser, no UI, no OAuth pop-ups at runtime. Connect accounts once in the dashboard, then automate everything via API.
 - **AI-native** — MCP server for Claude, tool definitions for GPT and LangChain, structured JSON responses that LLMs parse reliably.
 - **Agentic-ready** — Deterministic API with clear error codes. AI agents can create posts, check status, retry failures, and read analytics autonomously.
-- **15 platforms, one endpoint** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog and Webflow CMS (opening in stages).
+- **15 platforms, one endpoint** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog and Webflow CMS and design shots to Dribbble (all opening in stages).
 
 ## Use Cases
 
@@ -265,7 +266,7 @@ More examples in [`examples/`](examples/) — including [Python automation scrip
 
 ## Features
 
-- **15 platforms** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog and Webflow CMS (opening in stages)
+- **15 platforms** — Facebook, Instagram, X/Twitter, TikTok, YouTube, Threads, Bluesky, Pinterest, Google Business Profile, LinkedIn, Mastodon, Discord, Telegram, Tumblr, Snapchat, plus articles to Shopify Blog and Webflow CMS and design shots to Dribbble (all opening in stages)
 - **Scheduling** — Schedule posts for any future time with timezone support, or let queue slots pick optimal times
 - **Media uploads** — Images (JPEG, PNG, WebP, GIF) up to 100 MB, and videos (MP4, MOV, WebM) up to 1 GB through resumable multipart uploads
 - **Recurring schedules** — Repeat posts daily, weekly, biweekly, or monthly at a set time of day
@@ -380,6 +381,7 @@ See the [OpenAPI spec](openapi.json) for the complete endpoint list.
 | **Snapchat** | Story, Saved Story, Spotlight | Exactly 1 image (JPG, PNG) or video (MP4, MOV, vertical, max 1GB; story video 5–60s, Spotlight 6–60s) |
 | **Shopify Blog** | Article | Images (JPG, PNG, WebP, GIF; only the first is used) |
 | **Webflow CMS** | Article | Images (JPG, PNG, WebP, GIF; a cover over 4MB is reduced to fit) |
+| **Dribbble** | Shot | One image, required (JPG, PNG, GIF, max 8MB), exactly 400×300, 800×600 or 1600×1200 |
 
 ## SDKs
 

@@ -1,6 +1,6 @@
 # BulkPublish Python SDK
 
-Official Python SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 social platforms, plus articles to Shopify Blog and Webflow CMS (opening in stages) — built for developers, scripts, AI agents, LLMs, and agentic workflows.
+Official Python SDK for the [BulkPublish](https://bulkpublish.com) social media API. Automate publishing to 15 social platforms, plus articles to Shopify Blog and Webflow CMS and design shots to Dribbble (all opening in stages) — built for developers, scripts, AI agents, LLMs, and agentic workflows.
 
 ## Installation
 

@@ -39,8 +39,8 @@ platformSpecific (object)         — per-platform options; see the
                                     means none on that network; never inside
                                     a channel-id key)
                                     Unsupported on pinterest, gmb, tumblr,
-                                    snapchat, shopify and webflow (none is posted; the main
-                                    post still publishes)
+                                    snapchat, shopify, webflow and dribbble (none is
+                                    posted; the main post still publishes)
 requestApproval (boolean)         — default false; hold a scheduled post for team
                                     approval (approvalStatus becomes "pending")
 publishWhenApproved (boolean)     — default false; with requestApproval, publish
@@ -87,8 +87,9 @@ when you set none.
 | Snapchat | `snapchat` | `story`, `saved_story`, `spotlight` |
 | Shopify Blog | `shopify` | `article` |
 | Webflow CMS | `webflow` | `article` |
+| Dribbble | `dribbble` | `shot` |
 
-Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.
+Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.
 
 ## Team approval
 
@@ -143,6 +144,7 @@ even when they are scheduled and overdue.
 | Telegram | 4,096 |
 | Snapchat | 160 (Spotlight description; plain stories send no text) |
 | Shopify Blog, Webflow CMS | 100,000 |
+| Dribbble | 5,000 |
 
 ## Common mistakes
 

@@ -412,9 +412,18 @@ class PostsResource:
                   title), ``draft`` (default ``False``; ``True`` saves the item as a draft in
                   Webflow). Images only, no tags. A draft on either still reports
                   ``published``, with no ``platformUrl``. Neither supports first comments.
+                - **dribbble**: Optional: ``title`` (max 120 chars; defaults to the first
+                  line of the text, which is then left out of the description), ``tags``
+                  (up to 50 strings of 100 chars; the first 12 are used). An image is
+                  required (jpg, png or gif, max 8 MB) at exactly 400×300, 800×600 or 1600×1200;
+                  only the first is used, and there is no video.
+                  Dribbble shows a shot to other people only from a Designer Account:
+                  from any other account only its owner sees it, and the destination
+                  still reports ``published``. First comments are not supported.
 
-                ``discord``, ``telegram``, ``tumblr``, ``snapchat``, ``shopify`` and
-                ``webflow`` nest their options under the **BulkPublish channel id**, because each connected account commonly targets a
+                ``discord``, ``telegram``, ``tumblr``, ``snapchat``, ``shopify``,
+                ``webflow`` and ``dribbble`` nest their options under the **BulkPublish
+                channel id**, because each connected account commonly targets a
                 different Discord channel / blog. A flat object is also accepted
                 and applies to every channel of that platform on the post::
 
@@ -477,6 +486,7 @@ class PostsResource:
                 - snapchat: ``story`` (default), ``saved_story``, ``spotlight`` (video only)
                 - mastodon, discord, telegram, tumblr: ``post``
                 - shopify, webflow: ``article``
+                - dribbble: ``shot`` (``post`` is not accepted)
 
                 Video length is checked per type when the post is scheduled or
                 published; a video outside the range is rejected with a 400

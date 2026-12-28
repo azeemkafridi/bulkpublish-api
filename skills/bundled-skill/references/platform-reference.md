@@ -1,6 +1,6 @@
 <!-- Generated from skills/src in the bulkpublish-api repository. Edit the source there, not this copy. -->
 
-> Complete reference for the 15 BulkPublish social platforms and the two article destinations (Shopify Blog, Webflow CMS) — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
+> Complete reference for the 15 BulkPublish social platforms, the two article destinations (Shopify Blog, Webflow CMS) and Dribbble — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
 
 # BulkPublish — Platform Reference
 
@@ -9,6 +9,7 @@
 - **YouTube** requires a video. **TikTok** requires a video, or 1-35 images with `postTypeOverrides.tiktok: "photo_slideshow"` — never put either on a text-only post
 - **Pinterest** requires a title — set `platformSpecific.pinterest.title`
 - **YouTube** requires a title — set `platformSpecific.youtube.title`
+- **Dribbble** requires an image of exactly 400×300, 800×600 or 1600×1200 pixels
 - **Instagram** defaults to `feed_photo` — set `postTypeOverrides.instagram` for video content
 - Use `platformContent` for shorter text on platforms with low char limits (Bluesky 300, Pinterest/Threads/Mastodon 500)
 
@@ -35,6 +36,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | Snapchat | `snapchat` | `story`, `saved_story`, `spotlight` |
 | Shopify Blog | `shopify` | `article` |
 | Webflow CMS | `webflow` | `article` |
+| Dribbble | `dribbble` | `shot` |
 
 ---
 
@@ -574,3 +576,34 @@ Keyed by **channel ID** (a flat object applies to every Webflow CMS channel).
 **Text:** plain text, up to 100,000 characters. **Media:** optional, images only (jpg, png, webp, gif). The first fills the collection's image field, which takes up to 4MB: a larger one is reduced to fit, except a GIF, which fails the item. The rest follow the text.
 
 **Gotchas:** tags are not supported. A collection that is new to the site refuses live items until the site has been published once in Webflow. Options sent outside `platformSpecific.webflow` are ignored, `draft` included. A draft still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Dribbble
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `dribbble` |
+| Char limit | 5,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `shot` (the only type; `post` is not accepted).
+
+The post becomes a shot on the connected Dribbble account. Connect the account on the Channels page; it cannot be connected through the API.
+
+```json
+{"platformSpecific": {"dribbble": {"12": {"title": "Banking app onboarding", "tags": ["ui", "mobile", "fintech"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Dribbble channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 120 characters. When omitted, the first line of the text becomes the title and is left out of the description. A shot with neither fails. |
+| `tags` | Array of up to 50 strings, up to 100 characters each. Dribbble takes 12, so the first 12 are used. |
+
+**Text:** plain text, up to 5,000 characters. It becomes the description, one paragraph per line. **Media:** an image is **required** (jpg, png, gif, max 8MB), at exactly 400×300, 800×600 or 1600×1200 pixels; another size fails that destination with the reason. Only the first image is used. No video.
+
+**Gotchas:** Dribbble shows a shot to other people only when the account is a **Designer Account**. From any other account only its owner can see it, and the destination still reports `published`. Options sent outside `platformSpecific.dribbble` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read, no metrics and no channel options to list.

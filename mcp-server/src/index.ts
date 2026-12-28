@@ -245,6 +245,7 @@ const PLATFORM_ENUM = z.enum([
   "snapchat",
   "shopify",
   "webflow",
+  "dribbble",
 ]);
 
 // Every published platform has a single-network endpoint (src/network.ts), and
@@ -301,6 +302,7 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
       ),
     shopify: z.enum(["article"]).optional().describe("Post type for the post's Shopify Blog destinations."),
     webflow: z.enum(["article"]).optional().describe("Post type for the post's Webflow CMS destinations."),
+    dribbble: z.enum(["shot"]).optional().describe("Post type for the post's Dribbble destinations."),
   })
   .optional()
   .describe(
@@ -466,6 +468,13 @@ const WEBFLOW_OPTIONS = z
   })
   .passthrough();
 
+const DRIBBBLE_OPTIONS = z
+  .object({
+    title: z.string().max(120).optional().describe("Title of the shot. When omitted, the first line of the post text becomes the title and is left out of the description."),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Tags on the shot. Dribbble takes 12: the first 12 are used."),
+  })
+  .passthrough();
+
 /** Accept both the channel-id-keyed form and the flat form. */
 const channelKeyedOrFlat = <T extends z.ZodTypeAny>(inner: T) =>
   z.union([z.record(z.string(), inner), inner]);
@@ -479,7 +488,7 @@ const FIRST_COMMENT_SCHEMA = z
   .string()
   .optional()
   .describe(
-    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
   );
 
 export const PLATFORM_SPECIFIC_SCHEMA = z
@@ -822,10 +831,15 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
       .describe(
         'Webflow CMS (opening in stages, so not every organization has one) options, nested under the BulkPublish channel id: { "12": { "title": "Inside our rebrand", "slug": "rebrand" } }. A flat object applies to every Webflow CMS channel on the post. The post becomes an item in the connected collection: plain text up to 100,000 characters, images only (the first fills the image field, the rest follow the text). No tags, no first comments.'
       ),
+    dribbble: channelKeyedOrFlat(DRIBBBLE_OPTIONS)
+      .optional()
+      .describe(
+        'Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Banking app onboarding", "tags": ["ui", "mobile"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels, only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.'
+      ),
   })
   .optional()
   .describe(
-    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog and Webflow CMS nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
+    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
   );
 
 // Schedules take the same platformSpecific with looser checking. Values are
@@ -876,6 +890,7 @@ const PLATFORM_CONTENT_SCHEMA = z
     snapchat: z.string().optional().describe("Text published on Snapchat in place of content."),
     shopify: z.string().optional().describe("Article text published on Shopify Blog in place of content."),
     webflow: z.string().optional().describe("Article text published on Webflow CMS in place of content."),
+    dribbble: z.string().optional().describe("Text published on Dribbble in place of content."),
   })
   .optional()
   .describe(
@@ -1868,7 +1883,7 @@ function networkOptionsSummary(network: Network): string {
     parts.push(`${N} post types (postTypeOverrides.${network}): ${types.join(", ")}.`);
   }
   let opts = bare(bare(PLATFORM_SPECIFIC_SCHEMA)?.shape?.[network]);
-  // Discord, Telegram, Tumblr, Snapchat and the article destinations accept the
+  // Discord, Telegram, Tumblr, Snapchat, Dribbble and the article destinations accept the
   // options flat or keyed by channel id; the flat object carries the keys.
   if (opts && !opts.shape && Array.isArray(opts.options)) {
     opts = opts.options.map(bare).find((o) => o?.shape);
@@ -5602,7 +5617,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "list_post_comments",
     {
-      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access and say so in a notice.",
+      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access and say so in a notice.",
       inputSchema: {
         postId: z.number().describe("The post id."),
         commentsLimit: z.number().optional().describe("Max comments per channel (default 25, max 100)."),
@@ -5721,7 +5736,7 @@ export function createServerFactory(
  * The servers of one single-network endpoint (/mcp/instagram, …).
  *
  * Every network of a profile shares ONE registry (buildServer with
- * forNetworks), built the first time any of them is asked for: seventeen
+ * forNetworks), built the first time any of them is asked for: eighteen
  * registries of their own cost about 130 MB and three seconds of start-up. What
  * differs per network is applied per server instead: the name, title and
  * instructions it introduces itself with, its listing (networkListing), and the

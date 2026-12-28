@@ -100,8 +100,8 @@ async function call(client: typeof ig, name: string, args: Record<string, unknow
 // --- What each endpoint is -------------------------------------------------
 
 test("there is one endpoint per published platform, and none for a dark one", () => {
-  assert.equal(NETWORKS.length, 17);
-  assert.ok(NETWORKS.includes("gmb") && NETWORKS.includes("shopify") && NETWORKS.includes("webflow"));
+  assert.equal(NETWORKS.length, 18);
+  assert.ok(NETWORKS.includes("gmb") && NETWORKS.includes("shopify") && NETWORKS.includes("webflow") && NETWORKS.includes("dribbble"));
   for (const dark of ["whatsapp", "blogger", "wordpress", "reddit", "full", "server-card"]) assert.equal(isNetwork(dark), false, dark);
 });
 
@@ -181,7 +181,7 @@ test("create_post is listed for the network: its platform enum, options and post
 
 test("the general endpoint's create_post still lists every platform", async () => {
   const cp = (await general.listTools()).tools.find((t) => t.name === "create_post")!;
-  assert.equal((cp.inputSchema as any).properties.channels.items.properties.platform.enum.length, 17);
+  assert.equal((cp.inputSchema as any).properties.channels.items.properties.platform.enum.length, 18);
   assert.doesNotMatch(cp.description ?? "", /This connection is limited/);
 });
 

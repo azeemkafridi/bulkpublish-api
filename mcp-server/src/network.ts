@@ -47,6 +47,7 @@ export const NETWORK_NAMES = {
   snapchat: "Snapchat",
   shopify: "Shopify Blog",
   webflow: "Webflow CMS",
+  dribbble: "Dribbble",
 } as const;
 
 export type Network = keyof typeof NETWORK_NAMES;
@@ -99,7 +100,7 @@ type ToolRule = {
 };
 
 // Networks with no comment access (list_post_comments says so per network).
-const NO_COMMENTS: readonly Network[] = ["pinterest", "gmb", "telegram", "snapchat", "shopify", "webflow"];
+const NO_COMMENTS: readonly Network[] = ["pinterest", "gmb", "telegram", "snapchat", "shopify", "webflow", "dribbble"];
 
 const csv = (v: unknown): unknown[] =>
   typeof v === "string" ? v.split(",").map((s) => s.trim()).filter((s) => s !== "") : [];

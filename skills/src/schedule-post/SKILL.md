@@ -39,8 +39,8 @@ platformSpecific (object)         — per-platform options; see the
                                     means none on that network; never inside
                                     a channel-id key)
                                     Unsupported on pinterest, gmb, tumblr,
-                                    snapchat, shopify and webflow (none is posted; the main
-                                    post still publishes)
+                                    snapchat, shopify, webflow and dribbble (none is
+                                    posted; the main post still publishes)
 requestApproval (boolean)         — default false; hold a scheduled post for team
                                     approval (approvalStatus becomes "pending")
 publishWhenApproved (boolean)     — default false; with requestApproval, publish
@@ -127,6 +127,7 @@ even when they are scheduled and overdue.
 | Telegram | 4,096 |
 | Snapchat | 160 (Spotlight description; plain stories send no text) |
 | Shopify Blog, Webflow CMS | 100,000 |
+| Dribbble | 5,000 |
 
 ## Common mistakes
 

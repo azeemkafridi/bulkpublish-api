@@ -62,7 +62,7 @@ function mediaSources(ctx: PromptCtx): string {
 export const MEDIA_RULES =
   "Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. " +
   "Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. " +
-  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. " +
+  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. " +
   "Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.";
 
 const THREAD_RULES =
@@ -203,6 +203,13 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     guide: () =>
       "The post becomes an item in the Webflow collection the channel was connected to. Plain text up to 100,000 characters: blank lines make paragraphs. Images only: the first fills the image field, the rest follow the text. " +
       "Options go under the BulkPublish channel id: platformSpecific.webflow = { \"<channelId>\": { title, excerpt, slug, draft } } (or flat). Without `title` the first line of the text becomes it. `draft: true` leaves it as a draft in Webflow, and it then has no link. No tags, first comment, comments or metrics beyond link clicks.",
+  },
+  dribbble: {
+    label: "Dribbble",
+    guide: () =>
+      "The post becomes a shot. It needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels: check the size before scheduling, since another size fails. Only the first image is used, and there is no video. Text up to 5,000 characters becomes the description. " +
+      "Options go under the BulkPublish channel id: platformSpecific.dribbble = { \"<channelId>\": { title, tags } } (or flat). `title` is up to 120 characters; without it the first line of the text becomes it. The first 12 `tags` are used. " +
+      "Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and the post still reports published, so tell the user. No threads, first comment, comments or metrics.",
   },
 };
 
@@ -888,7 +895,7 @@ const PROMPTS: PromptDef[] = [
       given("Post", a.postId) +
       "\nCall list_post_comments" +
       (ctx.has("list_posts") ? " (find the post with list_posts first if I described it)" : "") +
-      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog and Webflow CMS have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
+      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
       (ctx.has("reply_to_comment") ? " Offer to draft replies (I will approve each one)." : " Change nothing."),
   },
   {

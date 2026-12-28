@@ -203,6 +203,7 @@ approver passes `whenLate: "publish"` to `approve_post` (`"hold"` forces draft).
 | Tumblr | 32,768 | no |
 | Snapchat | 160 | no |
 | Shopify Blog, Webflow CMS | 100,000 | no |
+| Dribbble | 5,000 | no |
 
 Post types, from the server's own schema (the first is the default):
 
@@ -225,6 +226,7 @@ Post types, from the server's own schema (the first is the default):
 | Snapchat | `snapchat` | `story`, `saved_story`, `spotlight` |
 | Shopify Blog | `shopify` | `article` |
 | Webflow CMS | `webflow` | `article` |
+| Dribbble | `dribbble` | `shot` |
 
 The platform key for Google Business is `gmb`, not `google_business`.
 

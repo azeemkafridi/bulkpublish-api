@@ -7,7 +7,7 @@
 /**
  * Supported platforms. `shopify` (Shopify Blog) and `webflow` (Webflow CMS) are article
  * destinations on a site linked to the organization; `platforms.list()` includes each one
- * once the organization can connect it.
+ * once the organization can connect it. `dribbble` (design shots) is opening the same way.
  */
 export type Platform =
   | 'facebook'
@@ -26,7 +26,8 @@ export type Platform =
   | 'tumblr'
   | 'snapchat'
   | 'shopify'
-  | 'webflow';
+  | 'webflow'
+  | 'dribbble';
 
 /**
  * Availability of a platform, controlled server-side.
@@ -844,6 +845,7 @@ export interface CreatePostParams {
    * - gmb: `standard`, `event`, `offer`
    * - snapchat: `story` (default), `saved_story`, `spotlight` (video only)
    * - shopify, webflow: `article`
+   * - dribbble: `shot` (`post` is not accepted)
    *
    * Video length is checked per type when the post is scheduled or published; a video outside the range is
    * rejected with a 400 `VALIDATION_ERROR`: instagram `reel`/`feed_video` 3s–15min, `story` 3–60s; facebook
@@ -967,8 +969,13 @@ export interface CreatePostParams {
    *   collection has a summary field), `slug` (max 200, lowercase letters, numbers and hyphens; defaults to the title), `draft`
    *   (boolean, default `false`; `true` saves the item as a draft in Webflow). Images only. No tags or first comments.
    *   A draft on either still reports `published`, with no `platformUrl`
+   * - **dribbble**: Optional: `title` (max 120 chars; defaults to the first line of the text, which is then left out of the
+   *   description), `tags` (string[], up to 50 of 100 chars each; the first 12 are used). An image is required (jpg, png or gif,
+   *   max 8 MB) at exactly 400×300, 800×600 or 1600×1200; only the first is used, and there is no video. Dribbble shows a
+   *   shot to other people only from a Designer Account: from any other account only its owner sees it, and the destination
+   *   still reports `published`. First comments are not supported
    *
-   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` and `webflow` nest their options under the **BulkPublish channel id**, because each
+   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify`, `webflow` and `dribbble` nest their options under the **BulkPublish channel id**, because each
    * connected account commonly targets a different Discord channel / blog. A flat object is also
    * accepted and applies to every channel of that platform on the post.
    *

@@ -71,7 +71,7 @@ always contains it. Two rules when reporting it:
 | Mastodon | likes, comments, shares | everything else |
 | Discord | likes (reaction counts), comments (thread replies) | everything else |
 | Snapchat | impressions, reach, likes, comments, shares, clicks, video views | saves |
-| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS | *nothing* | — |
+| Google Business, Telegram, Tumblr, Shopify Blog, Webflow CMS, Dribbble | *nothing* | — |
 | LinkedIn personal profiles | *nothing* | — |
 
 ¹ Facebook's impressions/reach/clicks come from Page Insights and need the
