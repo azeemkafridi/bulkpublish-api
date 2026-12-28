@@ -320,7 +320,7 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
   })
   .optional()
   .describe(
-    'Per-platform post type override. E.g. { "instagram": "reel", "youtube": "short" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s\u201315min, story 3\u201360s; facebook reel 3\u201390s, story 3\u201360s; threads video/carousel up to 5min; linkedin 3s\u201330min; pinterest video_pin at least 4s; snapchat story 5\u201360s, spotlight 6\u201360s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).'
+    'Per-platform post type override. E.g. { "instagram": "reel", "youtube": "short" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s\u201315min, story 3\u201360s; facebook reel 3\u201390s, story 3\u201360s; threads video/carousel up to 5min; linkedin 3s\u201330min; pinterest video_pin at least 4s; snapchat story 5\u201360s, spotlight 6\u201360s (saved_story not checked). A bluesky video may be up to 300MB.'
   );
 
 // Discord, Tumblr and Snapchat nest their options under the BulkPublish channel
