@@ -455,7 +455,7 @@
                     "type": "string"
                   },
                   "startTime": {
-                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts.",
+                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates.",
                     "type": "string"
                   },
                   "endDate": {
@@ -566,7 +566,7 @@
                     ]
                   },
                   "quoteId": {
-                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post.",
+                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes.",
                     "type": "string"
                   },
                   "communityId": {
@@ -1437,7 +1437,7 @@
                           ]
                         },
                         "reblogUrl": {
-                          "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment.",
+                          "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment. Not with an uploaded video.",
                           "type": "string"
                         }
                       },
@@ -1493,7 +1493,7 @@
                         ]
                       },
                       "reblogUrl": {
-                        "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment.",
+                        "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment. Not with an uploaded video.",
                         "type": "string"
                       }
                     },
@@ -1538,7 +1538,7 @@
                           ]
                         },
                         "overlayText": {
-                          "description": "Story and Spotlight. On-screen text shown on the snap, up to 250 characters, no emoji. Separate from the caption.",
+                          "description": "Story and Spotlight. On-screen text shown on the snap, one line of up to 250 characters, no emoji. Separate from the caption.",
                           "type": "string"
                         },
                         "overlayPosition": {
@@ -1608,7 +1608,7 @@
                         ]
                       },
                       "overlayText": {
-                        "description": "Story and Spotlight. On-screen text shown on the snap, up to 250 characters, no emoji. Separate from the caption.",
+                        "description": "Story and Spotlight. On-screen text shown on the snap, one line of up to 250 characters, no emoji. Separate from the caption.",
                         "type": "string"
                       },
                       "overlayPosition": {
@@ -3047,7 +3047,7 @@
             }
           },
           "postTypeOverrides": {
-            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).",
             "type": "object",
             "properties": {
               "instagram": {
@@ -3344,7 +3344,7 @@
             }
           },
           "deleteMediaAfterPublish": {
-            "description": "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish.",
+            "description": "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Shopify Blog, Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish.",
             "type": "boolean"
           },
           "repeatSchedule": {
@@ -12522,7 +12522,7 @@
             }
           },
           "postTypeOverrides": {
-            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).",
             "type": "object",
             "properties": {
               "instagram": {
@@ -12877,7 +12877,7 @@
                     "type": "string"
                   },
                   "startTime": {
-                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts.",
+                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates.",
                     "type": "string"
                   },
                   "endDate": {
@@ -12988,7 +12988,7 @@
                     ]
                   },
                   "quoteId": {
-                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post.",
+                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes.",
                     "type": "string"
                   },
                   "communityId": {
@@ -13859,7 +13859,7 @@
                           ]
                         },
                         "reblogUrl": {
-                          "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment.",
+                          "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment. Not with an uploaded video.",
                           "type": "string"
                         }
                       },
@@ -13915,7 +13915,7 @@
                         ]
                       },
                       "reblogUrl": {
-                        "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment.",
+                        "description": "A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment. Not with an uploaded video.",
                         "type": "string"
                       }
                     },
@@ -13960,7 +13960,7 @@
                           ]
                         },
                         "overlayText": {
-                          "description": "Story and Spotlight. On-screen text shown on the snap, up to 250 characters, no emoji. Separate from the caption.",
+                          "description": "Story and Spotlight. On-screen text shown on the snap, one line of up to 250 characters, no emoji. Separate from the caption.",
                           "type": "string"
                         },
                         "overlayPosition": {
@@ -14030,7 +14030,7 @@
                         ]
                       },
                       "overlayText": {
-                        "description": "Story and Spotlight. On-screen text shown on the snap, up to 250 characters, no emoji. Separate from the caption.",
+                        "description": "Story and Spotlight. On-screen text shown on the snap, one line of up to 250 characters, no emoji. Separate from the caption.",
                         "type": "string"
                       },
                       "overlayPosition": {
@@ -18070,7 +18070,7 @@
             }
           },
           "postTypeOverrides": {
-            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).",
             "type": "object",
             "properties": {
               "instagram": {
@@ -18827,7 +18827,7 @@
             }
           },
           "postTypeOverrides": {
-            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked).",
+            "description": "Per-platform post type override. E.g. { \"instagram\": \"reel\", \"youtube\": \"short\" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s–15min, story 3–60s; facebook reel 3–90s, story 3–60s; threads video/carousel up to 5min; linkedin 3s–30min; pinterest video_pin at least 4s; snapchat story 5–60s, spotlight 6–60s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).",
             "type": "object",
             "properties": {
               "instagram": {

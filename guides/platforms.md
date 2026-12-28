@@ -712,9 +712,9 @@ If the platform refuses the channel's access (for example it was revoked), `GET 
 | `ctaUrl` | string | URL for the CTA button (required unless `ctaType` is `CALL`) |
 | `eventTitle` | string | **Required for event/offer posts.** Title of the event or offer |
 | `startDate` | string | Start date (`YYYY-MM-DD`). Required for events and offers |
-| `startTime` | string | Start time (`HH:MM`). Optional |
+| `startTime` | string | Start time (`HH:MM`). Required by Google for events and offers |
 | `endDate` | string | End date (`YYYY-MM-DD`). Required for events and offers |
-| `endTime` | string | End time (`HH:MM`). Optional |
+| `endTime` | string | End time (`HH:MM`). Required by Google for events and offers |
 | `couponCode` | string | Coupon code (offers only) |
 | `redeemOnlineUrl` | string | URL to redeem the coupon online |
 | `termsConditions` | string | Terms and conditions text |
@@ -748,7 +748,7 @@ If the platform refuses the channel's access (for example it was revoked), `GET 
 |-------|------|-------------|
 | `replySettings` | string | Who can reply to the tweet. Applies to a single post and to the first post of a thread |
 | `poll` | object | `{ "options": [...], "durationMinutes": 1440 }`: 2 to 4 choices of 1 to 25 characters each (spaces trimmed) and a duration of 5 to 10080 minutes (7 days) |
-| `quoteId` | string | The post to quote: its numeric ID or its `x.com` / `twitter.com` status URL. Cannot be combined with `poll` |
+| `quoteId` | string | The post to quote: its numeric ID or its `x.com` / `twitter.com` status URL. Cannot be combined with `poll`. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes |
 | `communityId` | string | Posts into an X Community: its numeric ID or its `https://x.com/i/communities/<id>` URL. The account must be a member |
 | `shareWithFollowers` | boolean | With `communityId`, also shows the post to your followers (default `false`). Ignored without `communityId` |
 | `isAiGenerated` | boolean | `true` discloses to X that the post contains AI-generated media. Sent on a single post and on the first post of a thread, and on every later part of a thread that carries media; not sent on a repost. Only `true` is sent; a non-boolean is rejected with `400 VALIDATION_ERROR` |
@@ -810,7 +810,7 @@ and `communityId` apply to the first post only. None of these applies to a `repo
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quotePostId` | string | ID of a Threads post to quote |
+| `quotePostId` | string | ID of a Threads post to quote. On a thread it applies to the first post |
 | `topicTag` | string | One topic per post, without a leading `#`. A value containing a period or an ampersand is rejected with `400 VALIDATION_ERROR`. On a video, if the caption's first hashtag names a different topic, the caption is published as written and `topicTag` is left out: Threads allows one topic per post, and the caption's first hashtag is then the post's topic. |
 | `locationId` | string | Numeric place ID from `GET /api/channels/{id}/options?q=<place>` on the Threads channel. Location search answers `{ "unavailable": true }` until the connected account has granted location tagging; reconnect the channel after it is enabled. |
 
@@ -1059,7 +1059,7 @@ every part. None applies to a `repost`. A poll with media is rejected with
 | `state` | string | `published` (default), `queue`, `draft` or `private`. A scheduled post with `published` still goes out at its scheduled time; `draft` and `private` override that and the post is never made public by BulkPublish. |
 | `slug` | string | Up to 200 characters; lowercased and hyphenated into the permalink. |
 | `reblogInteraction` | string | Who can reblog the post: `everyone` or `noone`. |
-| `reblogUrl` | string | A Tumblr post link (`tumblr.com/<blog>/<id>` or `<blog>.tumblr.com/post/<id>`): publishes a reblog of that post with your text as the comment. Anything else is rejected with `400 VALIDATION_ERROR`. |
+| `reblogUrl` | string | A Tumblr post link (`tumblr.com/<blog>/<id>` or `<blog>.tumblr.com/post/<id>`): publishes a reblog of that post with your text as the comment. Anything else is rejected with `400 VALIDATION_ERROR`, and so is a reblog with an uploaded video, which Tumblr does not take. |
 
 Note that `platformSpecific.tumblr` is keyed by **channel ID**, because a single
 Tumblr account can own several blogs and each connected channel may target a
@@ -1149,7 +1149,7 @@ Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
 | `draft` | Default `false`. `true` saves the article hidden in Shopify. |
 | `authorName` | Up to 100 characters. Defaults to the store's name. |
 
-**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only (jpg, png, webp, gif, max 20MB). Only the first is used, as the article image.
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only up to 20 (jpg, png, webp, gif, max 20MB each). The first becomes the article image and the others follow the text, shown from the media library: deleting one removes it from the article.
 
 **Gotchas:** options sent outside `platformSpecific.shopify` are ignored, `draft` included, so the article is published. A hidden article still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
 

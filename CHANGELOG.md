@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-28: Checks and notes that match what the networks take
+
+Spec + guides + MCP descriptions + skills (folded into the unreleased version). **Hold until the app change is live.**
+
+- **A thread part with media the network cannot take is refused** (`400 VALIDATION_ERROR` when scheduled or published). On X, Bluesky and Mastodon a part takes photos (up to 20 on X, 4 on the others) or one video. Bluesky used to publish the photos and leave the video out.
+- **Video files are checked before publishing**: Instagram `reel`/`feed_video` up to 300MB and `story` up to 100MB, Bluesky up to 300MB, and no WebM on Instagram, Threads or Pinterest video.
+- A Tumblr reblog with an uploaded video is refused, because Tumblr does not take one.
+- `platformSpecific.threads.quotePostId` now works on a thread (first post). It was accepted and ignored.
+- Shopify Blog: images after the first now follow the text. They were left out.
+- `platformSpecific.x.quoteId`: X now refuses most quote posts sent through its API.
+- Google Business events and offers need all four of `startDate`, `startTime`, `endDate` and `endTime`.
+- Snapchat `overlayText` is one line; a line break is sent as a space.
+
 ## 2026-12-28: Posts on your own website
 
 Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills

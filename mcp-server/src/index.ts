@@ -320,7 +320,7 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
   })
   .optional()
   .describe(
-    'Per-platform post type override. E.g. { "instagram": "reel", "youtube": "short" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s\u201315min, story 3\u201360s; facebook reel 3\u201390s, story 3\u201360s; threads video/carousel up to 5min; linkedin 3s\u201330min; pinterest video_pin at least 4s; snapchat story 5\u201360s, spotlight 6\u201360s (saved_story not checked).'
+    'Per-platform post type override. E.g. { "instagram": "reel", "youtube": "short" }. Video length is checked per type when the post is scheduled or published, and a video outside the range is refused: instagram reel/feed_video 3s\u201315min, story 3\u201360s; facebook reel 3\u201390s, story 3\u201360s; threads video/carousel up to 5min; linkedin 3s\u201330min; pinterest video_pin at least 4s; snapchat story 5\u201360s, spotlight 6\u201360s (saved_story not checked). The video file is checked too: instagram reel/feed_video up to 300MB, story up to 100MB, bluesky up to 300MB, and no WebM on instagram, threads or pinterest video (send MP4 or MOV).'
   );
 
 // Discord, Tumblr and Snapchat nest their options under the BulkPublish channel
@@ -408,7 +408,7 @@ const TUMBLR_OPTIONS = z
     state: z.enum(["published", "queue", "draft", "private"]).optional().describe("Default published. A scheduled post with published still goes out at its time; draft and private override that and the post is never made public by BulkPublish."),
     slug: z.string().optional().describe("Up to 200 characters; lowercased and hyphenated into the permalink."),
     reblogInteraction: z.enum(["everyone", "noone"]).optional().describe("Who can reblog the post."),
-    reblogUrl: z.string().optional().describe("A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment."),
+    reblogUrl: z.string().optional().describe("A Tumblr post link (tumblr.com/<blog>/<id> or <blog>.tumblr.com/post/<id>): publishes a reblog of that post with your text as the comment. Not with an uploaded video."),
   })
   .passthrough();
 
@@ -442,7 +442,7 @@ const SNAPCHAT_OPTIONS = z
       .string()
       .optional()
       .describe(
-        "Story and Spotlight. On-screen text shown on the snap, up to 250 characters, no emoji. Separate from the caption."
+        "Story and Spotlight. On-screen text shown on the snap, one line of up to 250 characters, no emoji. Separate from the caption."
       ),
     overlayPosition: z
       .enum(["top", "middle", "bottom"])
@@ -633,7 +633,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         ctaUrl: z.string().optional().describe("Link the call-to-action button opens. Not used with CALL. Never shortened; gets the workspace's automatic UTM tags when those are on."),
         eventTitle: z.string().optional().describe("Title of the event or offer. Used with postTypeOverrides.gmb of 'event' or 'offer'."),
         startDate: z.string().optional().describe("Start date, YYYY-MM-DD. Event and offer posts."),
-        startTime: z.string().optional().describe("Start time, HH:MM in 24-hour time. Event and offer posts."),
+        startTime: z.string().optional().describe("Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates."),
         endDate: z.string().optional().describe("End date, YYYY-MM-DD. Event and offer posts."),
         endTime: z.string().optional().describe("End time, HH:MM in 24-hour time. Event and offer posts."),
         couponCode: z.string().optional().describe("Offer posts only: the coupon code shown to customers."),
@@ -677,7 +677,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           })
           .optional()
           .describe("Adds a poll. Cannot be combined with media or quoteId. On a thread it goes on the first post."),
-        quoteId: z.string().optional().describe("The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post."),
+        quoteId: z.string().optional().describe("The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes."),
         communityId: z.string().optional().describe("Posts into an X Community: its numeric ID or its https://x.com/i/communities/<id> URL. The account must be a member."),
         shareWithFollowers: z.boolean().optional().describe("With communityId, also shows the post to your followers (default false). Ignored without communityId."),
         isAiGenerated: z
@@ -2546,7 +2546,7 @@ server.registerTool(
         .boolean()
         .optional()
         .describe(
-          "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish."
+          "Optional (default false: media is kept in the library). Set true to delete the attached media once every channel has published, so it stops counting toward the storage limit. Forced to false when repeatSchedule is set. Media on a post that went to Shopify Blog, Webflow CMS, DEV, Blogger or Website is kept either way, because the published post shows the files from BulkPublish."
         ),
       repeatSchedule: z
         .object({

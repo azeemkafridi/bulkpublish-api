@@ -143,7 +143,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 **platformSpecific options:**
 - `replySettings` — who can reply (single post and first post of a thread)
 - `poll` — `{ options: 2-4 strings of 1-25 chars, durationMinutes: 5-10080 }`; not with media or `quoteId`
-- `quoteId` — post to quote (numeric ID or x.com status URL); not with `poll`
+- `quoteId` — post to quote (numeric ID or x.com status URL); not with `poll`. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may go through
 - `communityId` — post into an X Community (numeric ID or `https://x.com/i/communities/<id>`; the account must be a member); `shareWithFollowers` — boolean, also show it to followers
 - `isAiGenerated` — boolean, `true` discloses to X that the post contains AI-generated media (single post, first post of a thread, and every later part that carries media; not on a repost). Set it only when the user says the content was made with AI
 
@@ -366,7 +366,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 - `ctaUrl` — CTA destination URL (not needed for CALL)
 - `eventTitle` — event title (required for event type)
 - `startDate` / `endDate` — `YYYY-MM-DD` format
-- `startTime` / `endTime` — `HH:MM` format
+- `startTime` / `endTime` — `HH:MM` format; Google needs both, with both dates
 - `couponCode` — offer coupon code
 - `redeemOnlineUrl` — offer redemption URL
 - `termsConditions` — offer terms text
@@ -475,7 +475,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 | `state` | `published` (default), `queue`, `draft` or `private`. `draft` and `private` override scheduling: the post is never made public by BulkPublish. |
 | `slug` | Up to 200 characters, hyphenated into the permalink. |
 | `reblogInteraction` | `everyone` or `noone`: who can reblog. |
-| `reblogUrl` | A Tumblr post link: publishes a reblog of that post with your text as the comment. |
+| `reblogUrl` | A Tumblr post link: publishes a reblog of that post with your text as the comment. Not with an uploaded video. |
 
 ---
 
@@ -510,7 +510,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 | `link` | Story and Spotlight. Full http(s) URL, opened from a link sticker on the snap. |
 | `linkStickerText` | Up to 40 characters, one line, no emoji. Ignored without `link`. |
 | `linkStickerPosition` | `top`, `middle` or `bottom`. Ignored without `link`. Centred when omitted. |
-| `overlayText` | Story and Spotlight. On-screen text, up to 250 characters, no emoji. Not the caption. |
+| `overlayText` | Story and Spotlight. On-screen text, one line of up to 250 characters, no emoji. Not the caption. |
 | `overlayPosition` | `top`, `middle` or `bottom`. |
 | `storyDurationDays` | Story only. `1` (24 hours, default), `2`, `3` or `7`. |
 
@@ -548,7 +548,7 @@ Keyed by **channel ID** (a flat object applies to every Shopify Blog channel).
 | `draft` | Default `false`. `true` saves the article hidden in Shopify. |
 | `authorName` | Up to 100 characters. Defaults to the store's name. |
 
-**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only (jpg, png, webp, gif, max 20MB). Only the first is used, as the article image.
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only up to 20 (jpg, png, webp, gif, max 20MB each). The first becomes the article image and the others follow the text.
 
 **Gotchas:** options sent outside `platformSpecific.shopify` are ignored, `draft` included, so the article is published. A hidden article still reports `published`, with no `platformUrl`. `_firstComment` is NOT supported. There are no comments to read and no metrics beyond link clicks.
 
