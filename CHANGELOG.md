@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29: Hosted MCP server, media links
+
+MCP **1.70.0** (folded into the unreleased version)
+
+- `upload_media` with a link, on the hosted server: the file is downloaded only from public addresses, and only on the standard web ports (80 and 443). A link on another port answers "only links on the standard web ports (80 and 443) can be downloaded"; upload the file itself instead, or serve it on a standard port. Redirects are checked the same way at every step. A server you run yourself is unchanged.
+
 ## 2026-12-28: Posts on your own website
 
 Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills

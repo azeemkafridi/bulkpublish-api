@@ -51,7 +51,7 @@ for (const [net, prefix] of [
 }
 
 /** IPv4 carried inside an IPv6 address (mapped, compatible, NAT64, 6to4). */
-function embeddedIPv4(ip: string): string | null {
+export function embeddedIPv4(ip: string): string | null {
   const lower = ip.toLowerCase();
   const dotted = /^(?:::ffff:|::|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
   if (dotted) return dotted[1];
