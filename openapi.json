@@ -7024,7 +7024,7 @@
           "Channels"
         ],
         "summary": "Update channel settings",
-        "description": "Per-channel settings. The two switches apply to X channels only, where each read is billed, and each kind of read is off by default and only ever unlocked by its own switch: `metricsSyncEnabled` turns on analytics sync for the channel (each post is read 1, 3, 7 and 14 days after it is published, and the follower count once a week) and the list of people who liked a post; `inboxSyncEnabled` turns on direct messages and replies to the channel's posts, together. Replies are no longer read under `metricsSyncEnabled` alone. A value of `inboxSyncEnabled` set before 2026-10-06 is not carried over: send it again to turn those reads back on. Fields not sent are left as they are; a body with none of the fields is rejected with 400. `defaultBlogId` sets a Blogger account's default blog, used by every post that names none, such as one from an RSS feed. Requires a role that can manage channels (owner, admin, approver); contributors and viewers get 403 FORBIDDEN.",
+        "description": "Per-channel settings. The two switches apply to X channels only, where each read is billed, and each kind of read is off by default and only ever unlocked by its own switch: `metricsSyncEnabled` turns on analytics sync for the channel (each post is read 1, 3, 7 and 14 days after it is published, and the follower count once a week) and the list of people who liked a post; `inboxSyncEnabled` turns on direct messages and replies to the channel's posts, together. Replies are no longer read under `metricsSyncEnabled` alone. A value of `inboxSyncEnabled` set before 2026-10-06 is not carried over: send it again to turn those reads back on. Fields not sent are left as they are; a body with none of the fields is rejected with 400. `defaultBlogId` sets a Blogger account's default blog, used by every post that names none, such as one from an RSS feed; once set, channel reads return it as `metadata.defaultBlogId`. Requires a role that can manage channels (owner, admin, approver); contributors and viewers get 403 FORBIDDEN.",
         "parameters": [
           {
             "name": "id",
@@ -7081,7 +7081,7 @@
             }
           },
           "400": {
-            "description": "No supported field in the body"
+            "description": "No supported field in the body, a `defaultBlogId` that is not an id, or `defaultBlogId` on a channel that is not Blogger"
           },
           "403": {
             "description": "Role cannot manage channels"
@@ -7222,7 +7222,7 @@
             "name": "postType",
             "in": "query",
             "required": false,
-            "description": "**optional** WordPress and WordPress.com, with `type=parents`: the slug of a type whose entries nest. Default `page`.",
+            "description": "**optional** WordPress and WordPress.com, with `type=parents`: the slug of a type whose entries nest. Default `page`. An invalid slug returns 400 `Invalid post type`.",
             "schema": {
               "type": "string"
             }
