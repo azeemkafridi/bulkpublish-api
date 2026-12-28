@@ -7,7 +7,10 @@
 /**
  * Supported platforms. `shopify` (Shopify Blog) and `webflow` (Webflow CMS) are article
  * destinations on a site linked to the organization; `platforms.list()` includes each one
- * once the organization can connect it. `dribbble` (design shots) is opening the same way.
+ * once the organization can connect it. `dribbble` (design shots) is opening the same way, and
+ * so are `wordpress` (a self-hosted WordPress site), `wpcom` (WordPress.com), `ghost`, `devto`
+ * (DEV) and `blogger`, article destinations on an account of their own, and `lemmy` (posts to
+ * a Lemmy community).
  */
 export type Platform =
   | 'facebook'
@@ -27,7 +30,13 @@ export type Platform =
   | 'snapchat'
   | 'shopify'
   | 'webflow'
-  | 'dribbble';
+  | 'dribbble'
+  | 'wordpress'
+  | 'wpcom'
+  | 'ghost'
+  | 'devto'
+  | 'blogger'
+  | 'lemmy';
 
 /**
  * Availability of a platform, controlled server-side.
@@ -398,12 +407,17 @@ export interface ChannelHealthResponse {
 }
 
 /** Response from deleting a channel. */
-/** Body for `channels.update()` — per-channel opt-ins, X only today. */
+/** Body for `channels.update()`. Send at least one field; the ones left out are not changed. */
 export interface UpdateChannelParams {
-  /** Turn on analytics sync and post likers for this channel (X bills per read; synced at most once every 7 days). Does not read replies. */
+  /** X only. Turn on analytics sync and post likers for this channel (X bills per read; synced at most once every 7 days). Does not read replies. */
   metricsSyncEnabled?: boolean;
-  /** Turn on direct messages and replies to this channel's posts, together. A value set before 2026-10-06 is not carried over. */
+  /** X only. Turn on direct messages and replies to this channel's posts, together. A value set before 2026-10-06 is not carried over. */
   inboxSyncEnabled?: boolean;
+  /**
+   * Blogger only: the blog a post goes to when it names none, such as one from an RSS feed. An `id` from
+   * `channels.options()`, or `null` to clear it. On any other platform it is rejected with 400.
+   */
+  defaultBlogId?: string | null;
 }
 
 export interface UpdateChannelResponse {
@@ -442,6 +456,23 @@ export interface ChannelOptionsParams {
    * answer, without running a search.
    */
   probe?: 1 | '1' | true;
+  /**
+   * WordPress and WordPress.com only: what to list. `types`: what the site
+   * publishes. `terms`: one taxonomy's terms (needs `taxonomy`). `parents`:
+   * the entries a nesting type can go under. Omitted: the site's categories.
+   */
+  type?: 'types' | 'terms' | 'parents';
+  /**
+   * WordPress and WordPress.com, required with `type: 'terms'`: the taxonomy's
+   * slug, for example `category`, `post_tag` or `genre`. An invalid or missing
+   * slug returns 400 `Invalid taxonomy`.
+   */
+  taxonomy?: string;
+  /**
+   * WordPress and WordPress.com, with `type: 'parents'`: the slug of a type
+   * whose entries nest. Default `page`.
+   */
+  postType?: string;
 }
 
 /**
@@ -449,6 +480,9 @@ export interface ChannelOptionsParams {
  * `name`; Instagram music (`type: 'audio'`) sends `title`, and may send
  * `artist`, `coverUrl`, `durationMs` and `previewUrl` (a short listening
  * link) instead of `name`. Threads places may carry `address`.
+ *
+ * On WordPress and WordPress.com an `id` is a number. Pass `type` to
+ * `channels.options()` to get items typed that way.
  */
 export interface ChannelOptionItem {
   id: string;
@@ -462,13 +496,47 @@ export interface ChannelOptionItem {
   [key: string]: unknown;
 }
 
+/** Something a WordPress or WordPress.com site publishes, from `channels.options(id, { type: 'types' })`. */
+export interface WordPressTypeOption {
+  /** What `postType` takes. */
+  slug: string;
+  name: string;
+  /** Entries can sit under one another (`parentId`). */
+  hierarchical: boolean;
+  /** The type takes a featured image. */
+  thumbnail: boolean;
+  /** What entries can be filed under. */
+  taxonomies: Array<{ slug: string; name: string; hierarchical: boolean }>;
+}
+
+/** A term (category, tag, …) or a possible parent entry on a WordPress or WordPress.com site. */
+export interface WordPressEntryOption {
+  id: number;
+  name: string;
+  /** The id of the entry above this one, when there is one. */
+  parent?: number;
+}
+
+/** Response from `channels.options(id, { type: 'types' })` on a WordPress or WordPress.com channel. */
+export interface WordPressTypesResponse {
+  type: 'types';
+  items: WordPressTypeOption[];
+}
+
+/** Response from `channels.options(id, { type: 'terms' | 'parents' })` on a WordPress or WordPress.com channel. */
+export interface WordPressEntriesResponse {
+  type: 'terms' | 'parents';
+  items: WordPressEntryOption[];
+}
+
 /** Response from `GET /api/channels/{id}/options`. */
 export interface ChannelOptionsResponse {
   /**
    * What `items` holds: `boards` / `sections` (Pinterest), `playlists`
-   * (YouTube), `blogs` (Tumblr), `channels` (Discord), `locations` (Threads),
-   * `creator_info` (TikTok, see `info`), `audio` (Instagram music), or `null`
-   * for a platform without options.
+   * (YouTube), `blogs` (Tumblr and Blogger), `channels` (Discord), `locations`
+   * (Threads), `creator_info` (TikTok, see `info`), `audio` (Instagram music),
+   * `types` / `terms` / `parents` / `categories` (WordPress and WordPress.com),
+   * or `null` for a platform without options.
    */
   type:
     | 'boards'
@@ -479,9 +547,15 @@ export interface ChannelOptionsResponse {
     | 'locations'
     | 'creator_info'
     | 'audio'
+    | 'types'
+    | 'terms'
+    | 'parents'
+    | 'categories'
     | null;
   /** Absent when `type` is `creator_info`. */
   items?: ChannelOptionItem[];
+  /** Blogger only: the default blog set for this account, when it still has it. */
+  defaultId?: string;
   /** TikTok only (`type: 'creator_info'`): the creator's settings and limits. */
   info?: Record<string, unknown>;
   /**
@@ -846,6 +920,8 @@ export interface CreatePostParams {
    * - snapchat: `story` (default), `saved_story`, `spotlight` (video only)
    * - shopify, webflow: `article`
    * - dribbble: `shot` (`post` is not accepted)
+   * - wordpress, wpcom, ghost, devto, blogger: `article`
+   * - lemmy: `post`
    *
    * Video length is checked per type when the post is scheduled or published; a video outside the range is
    * rejected with a 400 `VALIDATION_ERROR`: instagram `reel`/`feed_video` 3s–15min, `story` 3–60s; facebook
@@ -976,8 +1052,31 @@ export interface CreatePostParams {
    *   if its size is not known then. Only the first image is used, and there is no video. Dribbble shows a
    *   shot to other people only from a Designer Account: from any other account only its owner sees it, and the destination
    *   still reports `published`. First comments are not supported
+   * - **wordpress** (a self-hosted WordPress site) and **wpcom** (WordPress.com), the same options: Optional: `title` (max
+   *   200 chars), `status` (`'publish'|'draft'|'pending'|'private'`, default `publish`; the destination reports `published`
+   *   in every case), `excerpt` (max 1000), `slug` (max 200, lowercase letters, numbers and hyphens; defaults to the title),
+   *   `postType` (default `post`; `page`, or another type the site publishes), `categoryIds`, `tagIds` (number[], up to 50
+   *   each), `terms` (`{ <taxonomy slug>: number[] }`), `tags` (names, up to 50 of 100 chars each; one the site does not have
+   *   is created; not on a page), `sticky` (boolean, posts only), `comments` (`'open'|'closed'`, defaults to the site's own
+   *   setting), `parentId` (for types that nest). `channels.options()` lists the site's types, terms and parents. The first
+   *   image is the featured image. WordPress takes up to 20 files, at most 5 of them videos; WordPress.com up to 20 images
+   * - **ghost**: Optional: `title` (max 255 chars), `status` (`'published'|'draft'`), `excerpt` (max 300), `slug` (max 200, as
+   *   above), `tags` (string[], up to 50 of 100 chars each). Up to 20 images. The post is not sent to members by email
+   * - **devto** (DEV): Optional: `title` (max 128 chars), `description` (max 300), `tags` (string[]; the first 4 are used, as
+   *   lowercase letters and digits), `canonicalUrl` (https; refused when another DEV article uses it), `series` (max 200),
+   *   `draft` (boolean, default `false`). The text is Markdown. Up to 20 images
+   * - **blogger**: `blogId` (string) is needed when the Google account has several blogs and no default is set (see
+   *   `channels.update()`). Optional: `title` (max 200 chars), `labels` (string[], up to 20 of 100 chars each; `tags` is
+   *   accepted as another name), `draft` (boolean, default `false`; a draft has no `platformUrl`). Up to 20 images
+   * - **lemmy**: Optional: `title` (max 200 chars), `community` (`name` or `name@server`; defaults to the one chosen when
+   *   connecting), `url` (https link; without one the first image is used), `nsfw` (boolean). The text is Markdown. Only
+   *   the first image is used
    *
-   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify`, `webflow` and `dribbble` nest their options under the **BulkPublish channel id**, because each
+   *   On these six, `title` defaults to the first line of the text, which is then left out of the body unless it is too long
+   *   for a title. A draft still reports `published`. On DEV and Blogger, deleting a file from the media library removes its
+   *   image from the published post. First comments are not supported
+   *
+   * `discord`, `telegram`, `tumblr`, `snapchat`, `shopify`, `webflow`, `dribbble`, `wordpress`, `wpcom`, `ghost`, `devto`, `blogger` and `lemmy` nest their options under the **BulkPublish channel id**, because each
    * connected account commonly targets a different Discord channel / blog. A flat object is also
    * accepted and applies to every channel of that platform on the post.
    *

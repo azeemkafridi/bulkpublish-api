@@ -266,7 +266,13 @@
                     "snapchat",
                     "shopify",
                     "webflow",
-                    "dribbble"
+                    "dribbble",
+                    "wordpress",
+                    "wpcom",
+                    "ghost",
+                    "devto",
+                    "blogger",
+                    "lemmy"
                   ],
                   "description": "Platform name. One of the supported BulkPublish platforms."
                 }
@@ -309,11 +315,11 @@
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -1833,6 +1839,746 @@
                     "additionalProperties": {}
                   }
                 ]
+              },
+              "wordpress": {
+                "description": "WordPress (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How we roast our beans\", \"categoryIds\": [4], \"tags\": [\"coffee\"] } }. A flat object applies to every WordPress channel on the post. The post becomes an entry on the self-hosted site: plain text up to 100,000 characters. Up to 20 files: images of 20 MB each and at most 5 videos of 200 MB each; the first image becomes the featured image and the rest follow the text. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "status": {
+                          "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                          "type": "string",
+                          "enum": [
+                            "publish",
+                            "draft",
+                            "pending",
+                            "private"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site's listing pages.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "postType": {
+                          "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                          "type": "string",
+                          "maxLength": 32
+                        },
+                        "categoryIds": {
+                          "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "tagIds": {
+                          "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "terms": {
+                          "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "tags": {
+                          "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "sticky": {
+                          "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                          "type": "boolean"
+                        },
+                        "comments": {
+                          "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "parentId": {
+                          "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                        "type": "string",
+                        "enum": [
+                          "publish",
+                          "draft",
+                          "pending",
+                          "private"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site's listing pages.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "postType": {
+                        "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "categoryIds": {
+                        "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "tagIds": {
+                        "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "terms": {
+                        "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "tags": {
+                        "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "sticky": {
+                        "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                        "type": "boolean"
+                      },
+                      "comments": {
+                        "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed"
+                        ]
+                      },
+                      "parentId": {
+                        "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "wpcom": {
+                "description": "WordPress.com (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Three days in Lisbon\", \"tags\": [\"travel\"] } }. A flat object applies to every WordPress.com channel on the post. The post becomes an entry on the blog: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the featured image. The options are the same as for wordpress. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "status": {
+                          "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                          "type": "string",
+                          "enum": [
+                            "publish",
+                            "draft",
+                            "pending",
+                            "private"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site's listing pages.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "postType": {
+                          "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                          "type": "string",
+                          "maxLength": 32
+                        },
+                        "categoryIds": {
+                          "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "tagIds": {
+                          "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "terms": {
+                          "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "tags": {
+                          "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "sticky": {
+                          "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                          "type": "boolean"
+                        },
+                        "comments": {
+                          "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "parentId": {
+                          "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                        "type": "string",
+                        "enum": [
+                          "publish",
+                          "draft",
+                          "pending",
+                          "private"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site's listing pages.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "postType": {
+                        "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "categoryIds": {
+                        "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "tagIds": {
+                        "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "terms": {
+                        "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "tags": {
+                        "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "sticky": {
+                        "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                        "type": "boolean"
+                      },
+                      "comments": {
+                        "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed"
+                        ]
+                      },
+                      "parentId": {
+                        "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "ghost": {
+                "description": "Ghost (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Notes on a quiet launch\", \"tags\": [\"launches\"] } }. A flat object applies to every Ghost channel on the post. The post becomes a post on the site: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the feature image. It is not sent to members by email. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 255
+                        },
+                        "status": {
+                          "description": "published (default), or draft to save the post in Ghost without publishing it. The destination still reports published.",
+                          "type": "string",
+                          "enum": [
+                            "published",
+                            "draft"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site.",
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "tags": {
+                          "description": "Tags on the post, by name.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "status": {
+                        "description": "published (default), or draft to save the post in Ghost without publishing it. The destination still reports published.",
+                        "type": "string",
+                        "enum": [
+                          "published",
+                          "draft"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site.",
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "tags": {
+                        "description": "Tags on the post, by name.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "devto": {
+                "description": "DEV (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Paging without offsets\", \"tags\": [\"webdev\", \"database\"] } }. A flat object applies to every DEV channel on the post. The post becomes an article: Markdown up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the cover. DEV shows the images from BulkPublish, so deleting a file from the media library removes it from the article. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "description": "Summary shown in feeds and link previews.",
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "tags": {
+                          "description": "Tags on the article. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "canonicalUrl": {
+                          "description": "https address where the article was first published. DEV refuses one that another article already uses.",
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "series": {
+                          "description": "Name of the series the article belongs to.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "draft": {
+                          "description": "true saves the article unpublished on DEV. The destination still reports published. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "description": {
+                        "description": "Summary shown in feeds and link previews.",
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "tags": {
+                        "description": "Tags on the article. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "canonicalUrl": {
+                        "description": "https address where the article was first published. DEV refuses one that another article already uses.",
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "series": {
+                        "description": "Name of the series the article belongs to.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "draft": {
+                        "description": "true saves the article unpublished on DEV. The destination still reports published. Default false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "blogger": {
+                "description": "Blogger (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Spring term dates\", \"labels\": [\"school\"] } }. A flat object applies to every Blogger channel on the post. The post goes on a blog of the connected Google account: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. Blogger shows the images from BulkPublish, so deleting a file from the media library removes it from the post. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "blogId": {
+                          "description": "Which blog to publish on (list via get_channel_options), as a string. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails.",
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "labels": {
+                          "description": "Labels on the post.",
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "tags": {
+                          "description": "Another name for labels, which wins when both are set.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "draft": {
+                          "description": "true saves the post as a draft on Blogger instead of publishing it. The destination still reports published, with no link. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "blogId": {
+                        "description": "Which blog to publish on (list via get_channel_options), as a string. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails.",
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "labels": {
+                        "description": "Labels on the post.",
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "tags": {
+                        "description": "Another name for labels, which wins when both are set.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "draft": {
+                        "description": "true saves the post as a draft on Blogger instead of publishing it. The destination still reports published, with no link. Default false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "lemmy": {
+                "description": "Lemmy (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"We open-sourced our backup tool\", \"community\": \"selfhosted@lemmy.world\" } }. A flat object applies to every Lemmy channel on the post. The post goes to one community: a title, Markdown text up to 10,000 characters, and either a link or one image (up to 10 MB; only the first is used). No video, no first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "community": {
+                          "description": "The community: its name, or name@server for one on another server. The one chosen when connecting is used when omitted.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "https address the post links to. When omitted, the post's first image is used; with a link, the image is not sent.",
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "nsfw": {
+                          "description": "true marks the post as NSFW.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "community": {
+                        "description": "The community: its name, or name@server for one on another server. The one chosen when connecting is used when omitted.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "https address the post links to. When omitted, the post's first image is used; with a link, the image is not sent.",
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "nsfw": {
+                        "description": "true marks the post as NSFW.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
               }
             }
           },
@@ -1910,6 +2656,30 @@
               },
               "dribbble": {
                 "description": "Text published on Dribbble in place of content.",
+                "type": "string"
+              },
+              "wordpress": {
+                "description": "Article text published on WordPress in place of content.",
+                "type": "string"
+              },
+              "wpcom": {
+                "description": "Article text published on WordPress.com in place of content.",
+                "type": "string"
+              },
+              "ghost": {
+                "description": "Article text published on Ghost in place of content.",
+                "type": "string"
+              },
+              "devto": {
+                "description": "Article text published on DEV in place of content.",
+                "type": "string"
+              },
+              "blogger": {
+                "description": "Article text published on Blogger in place of content.",
+                "type": "string"
+              },
+              "lemmy": {
+                "description": "Text published on Lemmy in place of content.",
                 "type": "string"
               }
             }
@@ -2090,6 +2860,66 @@
               },
               "dribbble": {
                 "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wordpress": {
+                "description": "Media file IDs published on wordpress, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wpcom": {
+                "description": "Media file IDs published on wpcom, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "ghost": {
+                "description": "Media file IDs published on ghost, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "devto": {
+                "description": "Media file IDs published on devto, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "blogger": {
+                "description": "Media file IDs published on blogger, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "lemmy": {
+                "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -2331,6 +3161,48 @@
                 "type": "string",
                 "enum": [
                   "shot"
+                ]
+              },
+              "wordpress": {
+                "description": "Post type for the post's WordPress destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "wpcom": {
+                "description": "Post type for the post's WordPress.com destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "ghost": {
+                "description": "Post type for the post's Ghost destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "devto": {
+                "description": "Post type for the post's DEV destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "blogger": {
+                "description": "Post type for the post's Blogger destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "lemmy": {
+                "description": "Post type for the post's Lemmy destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
                 ]
               }
             }
@@ -11036,7 +11908,13 @@
                     "snapchat",
                     "shopify",
                     "webflow",
-                    "dribbble"
+                    "dribbble",
+                    "wordpress",
+                    "wpcom",
+                    "ghost",
+                    "devto",
+                    "blogger",
+                    "lemmy"
                   ],
                   "description": "The channel's platform."
                 }
@@ -11121,6 +11999,30 @@
               },
               "dribbble": {
                 "description": "Text published on Dribbble in place of content.",
+                "type": "string"
+              },
+              "wordpress": {
+                "description": "Article text published on WordPress in place of content.",
+                "type": "string"
+              },
+              "wpcom": {
+                "description": "Article text published on WordPress.com in place of content.",
+                "type": "string"
+              },
+              "ghost": {
+                "description": "Article text published on Ghost in place of content.",
+                "type": "string"
+              },
+              "devto": {
+                "description": "Article text published on DEV in place of content.",
+                "type": "string"
+              },
+              "blogger": {
+                "description": "Article text published on Blogger in place of content.",
+                "type": "string"
+              },
+              "lemmy": {
+                "description": "Text published on Lemmy in place of content.",
                 "type": "string"
               }
             }
@@ -11301,6 +12203,66 @@
               },
               "dribbble": {
                 "description": "Media file IDs published on dribbble, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wordpress": {
+                "description": "Media file IDs published on wordpress, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wpcom": {
+                "description": "Media file IDs published on wpcom, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "ghost": {
+                "description": "Media file IDs published on ghost, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "devto": {
+                "description": "Media file IDs published on devto, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "blogger": {
+                "description": "Media file IDs published on blogger, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "lemmy": {
+                "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
                 "maxItems": 35,
                 "type": "array",
                 "items": {
@@ -11653,15 +12615,57 @@
                 "enum": [
                   "shot"
                 ]
+              },
+              "wordpress": {
+                "description": "Post type for the post's WordPress destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "wpcom": {
+                "description": "Post type for the post's WordPress.com destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "ghost": {
+                "description": "Post type for the post's Ghost destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "devto": {
+                "description": "Post type for the post's DEV destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "blogger": {
+                "description": "Post type for the post's Blogger destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "lemmy": {
+                "description": "Post type for the post's Lemmy destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
               }
             }
           },
           "platformSpecific": {
-            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
+            "description": "Platform-specific settings, e.g. { \"youtube\": { \"title\": \"…\", \"privacyStatus\": \"public\" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { \"discord\": { \"12\": { \"channelId\": \"1090123456789012345\" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).",
             "type": "object",
             "properties": {
               "_firstComment": {
-                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
+                "description": "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters.",
                 "type": "string"
               },
               "youtube": {
@@ -13181,6 +14185,746 @@
                     "additionalProperties": {}
                   }
                 ]
+              },
+              "wordpress": {
+                "description": "WordPress (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"How we roast our beans\", \"categoryIds\": [4], \"tags\": [\"coffee\"] } }. A flat object applies to every WordPress channel on the post. The post becomes an entry on the self-hosted site: plain text up to 100,000 characters. Up to 20 files: images of 20 MB each and at most 5 videos of 200 MB each; the first image becomes the featured image and the rest follow the text. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "status": {
+                          "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                          "type": "string",
+                          "enum": [
+                            "publish",
+                            "draft",
+                            "pending",
+                            "private"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site's listing pages.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "postType": {
+                          "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                          "type": "string",
+                          "maxLength": 32
+                        },
+                        "categoryIds": {
+                          "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "tagIds": {
+                          "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "terms": {
+                          "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "tags": {
+                          "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "sticky": {
+                          "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                          "type": "boolean"
+                        },
+                        "comments": {
+                          "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "parentId": {
+                          "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                        "type": "string",
+                        "enum": [
+                          "publish",
+                          "draft",
+                          "pending",
+                          "private"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site's listing pages.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "postType": {
+                        "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "categoryIds": {
+                        "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "tagIds": {
+                        "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "terms": {
+                        "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "tags": {
+                        "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "sticky": {
+                        "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                        "type": "boolean"
+                      },
+                      "comments": {
+                        "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed"
+                        ]
+                      },
+                      "parentId": {
+                        "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "wpcom": {
+                "description": "WordPress.com (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Three days in Lisbon\", \"tags\": [\"travel\"] } }. A flat object applies to every WordPress.com channel on the post. The post becomes an entry on the blog: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the featured image. The options are the same as for wordpress. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "status": {
+                          "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                          "type": "string",
+                          "enum": [
+                            "publish",
+                            "draft",
+                            "pending",
+                            "private"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site's listing pages.",
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "postType": {
+                          "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                          "type": "string",
+                          "maxLength": 32
+                        },
+                        "categoryIds": {
+                          "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "tagIds": {
+                          "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "terms": {
+                          "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "tags": {
+                          "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "sticky": {
+                          "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                          "type": "boolean"
+                        },
+                        "comments": {
+                          "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "parentId": {
+                          "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "description": "publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case.",
+                        "type": "string",
+                        "enum": [
+                          "publish",
+                          "draft",
+                          "pending",
+                          "private"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site's listing pages.",
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "postType": {
+                        "description": "post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination.",
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "categoryIds": {
+                        "description": "Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "tagIds": {
+                        "description": "IDs of tags the site already has (taxonomy 'post_tag').",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "terms": {
+                        "description": "Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "tags": {
+                        "description": "Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "sticky": {
+                        "description": "true keeps a post at the top of the blog. Ignored for other types.",
+                        "type": "boolean"
+                      },
+                      "comments": {
+                        "description": "Whether visitors can comment. The site's own setting applies when omitted.",
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed"
+                        ]
+                      },
+                      "parentId": {
+                        "description": "The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "ghost": {
+                "description": "Ghost (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Notes on a quiet launch\", \"tags\": [\"launches\"] } }. A flat object applies to every Ghost channel on the post. The post becomes a post on the site: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the feature image. It is not sent to members by email. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 255
+                        },
+                        "status": {
+                          "description": "published (default), or draft to save the post in Ghost without publishing it. The destination still reports published.",
+                          "type": "string",
+                          "enum": [
+                            "published",
+                            "draft"
+                          ]
+                        },
+                        "excerpt": {
+                          "description": "Summary shown on the site.",
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "slug": {
+                          "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "tags": {
+                          "description": "Tags on the post, by name.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "status": {
+                        "description": "published (default), or draft to save the post in Ghost without publishing it. The destination still reports published.",
+                        "type": "string",
+                        "enum": [
+                          "published",
+                          "draft"
+                        ]
+                      },
+                      "excerpt": {
+                        "description": "Summary shown on the site.",
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "slug": {
+                        "description": "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "tags": {
+                        "description": "Tags on the post, by name.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "devto": {
+                "description": "DEV (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Paging without offsets\", \"tags\": [\"webdev\", \"database\"] } }. A flat object applies to every DEV channel on the post. The post becomes an article: Markdown up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the cover. DEV shows the images from BulkPublish, so deleting a file from the media library removes it from the article. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "description": "Summary shown in feeds and link previews.",
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "tags": {
+                          "description": "Tags on the article. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "canonicalUrl": {
+                          "description": "https address where the article was first published. DEV refuses one that another article already uses.",
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "series": {
+                          "description": "Name of the series the article belongs to.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "draft": {
+                          "description": "true saves the article unpublished on DEV. The destination still reports published. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Article title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "description": {
+                        "description": "Summary shown in feeds and link previews.",
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "tags": {
+                        "description": "Tags on the article. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "canonicalUrl": {
+                        "description": "https address where the article was first published. DEV refuses one that another article already uses.",
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "series": {
+                        "description": "Name of the series the article belongs to.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "draft": {
+                        "description": "true saves the article unpublished on DEV. The destination still reports published. Default false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "blogger": {
+                "description": "Blogger (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Spring term dates\", \"labels\": [\"school\"] } }. A flat object applies to every Blogger channel on the post. The post goes on a blog of the connected Google account: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. Blogger shows the images from BulkPublish, so deleting a file from the media library removes it from the post. No first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "blogId": {
+                          "description": "Which blog to publish on (list via get_channel_options), as a string. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails.",
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "labels": {
+                          "description": "Labels on the post.",
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "tags": {
+                          "description": "Another name for labels, which wins when both are set.",
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "draft": {
+                          "description": "true saves the post as a draft on Blogger instead of publishing it. The destination still reports published, with no link. Default false.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "blogId": {
+                        "description": "Which blog to publish on (list via get_channel_options), as a string. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails.",
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "labels": {
+                        "description": "Labels on the post.",
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "tags": {
+                        "description": "Another name for labels, which wins when both are set.",
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100
+                        }
+                      },
+                      "draft": {
+                        "description": "true saves the post as a draft on Blogger instead of publishing it. The destination still reports published, with no link. Default false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "lemmy": {
+                "description": "Lemmy (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"We open-sourced our backup tool\", \"community\": \"selfhosted@lemmy.world\" } }. A flat object applies to every Lemmy channel on the post. The post goes to one community: a title, Markdown text up to 10,000 characters, and either a link or one image (up to 10 MB; only the first is used). No video, no first comments.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "community": {
+                          "description": "The community: its name, or name@server for one on another server. The one chosen when connecting is used when omitted.",
+                          "type": "string"
+                        },
+                        "url": {
+                          "description": "https address the post links to. When omitted, the post's first image is used; with a link, the image is not sent.",
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "nsfw": {
+                          "description": "true marks the post as NSFW.",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Post title. When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "community": {
+                        "description": "The community: its name, or name@server for one on another server. The one chosen when connecting is used when omitted.",
+                        "type": "string"
+                      },
+                      "url": {
+                        "description": "https address the post links to. When omitted, the post's first image is used; with a link, the image is not sent.",
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "nsfw": {
+                        "description": "true marks the post as NSFW.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                ]
               }
             }
           },
@@ -14686,7 +16430,7 @@
     {
       "name": "get_channel_options",
       "title": "Get channel post-type options",
-      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. When the platform refuses the channel's access (for example it was revoked), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is usually flagged needsReconnect too: ask the user to reconnect it from the Channels page. Use this when you need a platform's valid post types before creating a post for it.",
+      "description": "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr and Blogger blogs, Discord text channels, Threads location search, Instagram music for Reels, and a WordPress or WordPress.com site's post types, terms and parent pages. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. Blogger: an item's id is what platformSpecific.blogger.blogId takes, and defaultId is the account's default blog. WordPress and WordPress.com: type 'types' lists what the site publishes (each slug is a postType, with the taxonomies it can be filed under), 'terms' with a taxonomy lists its categories or tags, 'parents' lists what a page can sit under; with no type it lists the categories. Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. When the platform refuses the channel's access (for example it was revoked), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is usually flagged needsReconnect too: ask the user to reconnect it from the Channels page. Use this when you need a platform's valid post types before creating a post for it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -14713,6 +16457,23 @@
           "probe": {
             "description": "Instagram only: true only reports whether the account can add music ({ type: 'audio', items: [] }, or the unavailable answer), without searching.",
             "type": "boolean"
+          },
+          "type": {
+            "description": "WordPress and WordPress.com only: what to list. 'types': what the site publishes. 'terms': one taxonomy's terms (needs taxonomy). 'parents': the entries a nesting type can go under. Omitted: the categories.",
+            "type": "string",
+            "enum": [
+              "types",
+              "terms",
+              "parents"
+            ]
+          },
+          "taxonomy": {
+            "description": "WordPress and WordPress.com, required with type 'terms': the taxonomy's slug, for example category, post_tag or genre. An invalid or missing slug returns 400.",
+            "type": "string"
+          },
+          "postType": {
+            "description": "WordPress and WordPress.com, with type 'parents': the slug of a type whose entries nest. Default page.",
+            "type": "string"
           }
         },
         "required": [
@@ -14724,7 +16485,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "description": "boards, sections, playlists, blogs, channels, locations, creator_info or audio.",
+            "description": "boards, sections, playlists, blogs, channels, locations, creator_info, audio, types, terms, parents or categories.",
             "anyOf": [
               {
                 "type": "string"
@@ -14743,7 +16504,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "description": "The option's ID, for the matching platformSpecific field.",
+                      "description": "The option's ID, for the matching platformSpecific field. WordPress post types have a slug instead.",
                       "anyOf": [
                         {
                           "anyOf": [
@@ -14832,10 +16593,122 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "slug": {
+                      "description": "WordPress and WordPress.com post types: what postType takes.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "parent": {
+                      "description": "WordPress and WordPress.com: the ID of the entry above this one, when there is one.",
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hierarchical": {
+                      "description": "WordPress and WordPress.com post types: entries can sit under one another (parentId).",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "thumbnail": {
+                      "description": "WordPress and WordPress.com post types: the type takes a featured image.",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "taxonomies": {
+                      "description": "WordPress and WordPress.com post types: what entries can be filed under.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "The taxonomy's slug, for the taxonomy input.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "description": "The taxonomy's name.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "hierarchical": {
+                                "description": "Whether its terms nest.",
+                                "anyOf": [
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": {}
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "additionalProperties": {}
                 }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultId": {
+            "description": "Blogger: the account's default blog, when one is set and the account still has it.",
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -14977,8 +16850,8 @@
     },
     {
       "name": "update_channel",
-      "title": "Update channel sync settings",
-      "description": "Change a connected channel's sync settings. Both switches apply to X channels only, where every read is billed, and each is off until turned on: metricsSyncEnabled turns on analytics sync (at most once every 7 days) and the list of people who liked a post; inboxSyncEnabled turns on direct messages and replies to the channel's posts. Send at least one. On a channel of any other platform the call succeeds but changes nothing. Needs a role that can manage channels (owner, admin, approver). Does not connect, reconnect or remove a channel. Use this when the user wants to turn analytics sync or direct-message/reply reading on or off for an X channel.",
+      "title": "Update channel settings",
+      "description": "Change a connected channel's settings. Two switches apply to X channels only, where every read is billed, and each is off until turned on: metricsSyncEnabled turns on analytics sync (at most once every 7 days) and the list of people who liked a post; inboxSyncEnabled turns on direct messages and replies to the channel's posts. On a channel of any other platform they change nothing. defaultBlogId sets a Blogger account's default blog, used by every post that names no blog, and is refused on any other platform. Send at least one setting. Needs a role that can manage channels (owner, admin, approver). Does not connect, reconnect or remove a channel. Use this when the user wants to turn analytics sync or direct-message/reply reading on or off for an X channel, or to choose a Blogger account's default blog.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -14993,6 +16866,18 @@
           "inboxSyncEnabled": {
             "description": "X only. Turn reading direct messages and replies on or off. Omit to leave unchanged.",
             "type": "boolean"
+          },
+          "defaultBlogId": {
+            "description": "Blogger only. The blog a post goes to when it names none, as an id from get_channel_options on that channel. null clears it. Omit to leave unchanged.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -15966,6 +17851,66 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "wordpress": {
+                "description": "Media file IDs published on wordpress, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wpcom": {
+                "description": "Media file IDs published on wpcom, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "ghost": {
+                "description": "Media file IDs published on ghost, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "devto": {
+                "description": "Media file IDs published on devto, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "blogger": {
+                "description": "Media file IDs published on blogger, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "lemmy": {
+                "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -16167,6 +18112,48 @@
                 "type": "string",
                 "enum": [
                   "shot"
+                ]
+              },
+              "wordpress": {
+                "description": "Post type for the post's WordPress destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "wpcom": {
+                "description": "Post type for the post's WordPress.com destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "ghost": {
+                "description": "Post type for the post's Ghost destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "devto": {
+                "description": "Post type for the post's DEV destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "blogger": {
+                "description": "Post type for the post's Blogger destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "lemmy": {
+                "description": "Post type for the post's Lemmy destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
                 ]
               }
             }
@@ -16604,6 +18591,66 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 }
+              },
+              "wordpress": {
+                "description": "Media file IDs published on wordpress, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "wpcom": {
+                "description": "Media file IDs published on wpcom, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "ghost": {
+                "description": "Media file IDs published on ghost, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "devto": {
+                "description": "Media file IDs published on devto, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "blogger": {
+                "description": "Media file IDs published on blogger, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "lemmy": {
+                "description": "Media file IDs published on lemmy, in this order. [] publishes it without media.",
+                "maxItems": 35,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
               }
             }
           },
@@ -16805,6 +18852,48 @@
                 "type": "string",
                 "enum": [
                   "shot"
+                ]
+              },
+              "wordpress": {
+                "description": "Post type for the post's WordPress destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "wpcom": {
+                "description": "Post type for the post's WordPress.com destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "ghost": {
+                "description": "Post type for the post's Ghost destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "devto": {
+                "description": "Post type for the post's DEV destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "blogger": {
+                "description": "Post type for the post's Blogger destinations.",
+                "type": "string",
+                "enum": [
+                  "article"
+                ]
+              },
+              "lemmy": {
+                "description": "Post type for the post's Lemmy destinations.",
+                "type": "string",
+                "enum": [
+                  "post"
                 ]
               }
             }
@@ -20329,7 +22418,7 @@
     {
       "name": "list_post_comments",
       "title": "List post comments",
-      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
+      "description": "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access and say so in a notice. Use this when the user asks who commented on one of their published posts, or needs a comment's id to reply to or moderate it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -22049,6 +24138,108 @@
       "name": "post_to_dribbble",
       "title": "Post to Dribbble",
       "description": "Write and schedule a post for Dribbble, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_wordpress",
+      "title": "Post to WordPress",
+      "description": "Write and schedule a post for WordPress, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_wpcom",
+      "title": "Post to WordPress.com",
+      "description": "Write and schedule a post for WordPress.com, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_ghost",
+      "title": "Post to Ghost",
+      "description": "Write and schedule a post for Ghost, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_devto",
+      "title": "Post to DEV",
+      "description": "Write and schedule a post for DEV, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_blogger",
+      "title": "Post to Blogger",
+      "description": "Write and schedule a post for Blogger, with its post types, settings and limits.",
+      "arguments": [
+        {
+          "name": "topic",
+          "description": "What to post.",
+          "required": true
+        },
+        {
+          "name": "when",
+          "description": "When to publish (optional; saved as a draft if empty).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "post_to_lemmy",
+      "title": "Post to Lemmy",
+      "description": "Write and schedule a post for Lemmy, with its post types, settings and limits.",
       "arguments": [
         {
           "name": "topic",

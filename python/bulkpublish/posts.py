@@ -423,9 +423,49 @@ class PostsResource:
                   Dribbble shows a shot to other people only from a Designer Account:
                   from any other account only its owner sees it, and the destination
                   still reports ``published``. First comments are not supported.
+                - **wordpress** (a self-hosted WordPress site) and **wpcom**
+                  (WordPress.com), the same options: Optional: ``title`` (max 200 chars),
+                  ``status`` (``"publish"``, the default, ``"draft"``, ``"pending"`` or
+                  ``"private"``; the destination reports ``published`` in every case),
+                  ``excerpt`` (max 1000), ``slug`` (max 200, lowercase letters, numbers
+                  and hyphens; defaults to the title), ``postType`` (default ``"post"``;
+                  ``"page"``, or another type the site publishes), ``categoryIds`` and
+                  ``tagIds`` (up to 50 ids each), ``terms``
+                  (``{"<taxonomy slug>": [ids]}``), ``tags`` (names, up to 50 of 100
+                  chars; one the site does not have is created; not on a page),
+                  ``sticky`` (posts only), ``comments`` (``"open"``/``"closed"``, defaults
+                  to the site's own setting), ``parentId`` (for types that nest).
+                  ``channels.options()`` lists the site's types, terms and parents. The
+                  first image is the featured image. WordPress takes up to 20 files, at
+                  most 5 of them videos; WordPress.com up to 20 images.
+                - **ghost**: Optional: ``title`` (max 255 chars), ``status``
+                  (``"published"``/``"draft"``), ``excerpt`` (max 300), ``slug`` (max 200,
+                  as above), ``tags`` (up to 50 strings of 100 chars). Up to 20 images.
+                  The post is not sent to members by email.
+                - **devto** (DEV): Optional: ``title`` (max 128 chars), ``description``
+                  (max 300), ``tags`` (the first 4 are used, as lowercase letters and
+                  digits), ``canonicalUrl`` (https; refused when another DEV article uses
+                  it), ``series`` (max 200), ``draft`` (default ``False``). The text is
+                  Markdown. Up to 20 images.
+                - **blogger**: ``blogId`` (a string) is needed when the Google account has
+                  several blogs and no default is set (see ``channels.update()``).
+                  Optional: ``title`` (max 200 chars), ``labels`` (up to 20 strings of 100
+                  chars; ``tags`` is accepted as another name), ``draft`` (default
+                  ``False``; a draft has no ``platformUrl``). Up to 20 images.
+                - **lemmy**: Optional: ``title`` (max 200 chars), ``community`` (``name``
+                  or ``name@server``; defaults to the one chosen when connecting),
+                  ``url`` (https link; without one the first image is used), ``nsfw``.
+                  The text is Markdown. Only the first image is used.
+
+                On these last six, ``title`` defaults to the first line of the text,
+                which is then left out of the body unless it is too long for a title. A
+                draft still reports ``published``. On DEV and Blogger, deleting a file
+                from the media library removes its image from the published post. First
+                comments are not supported.
 
                 ``discord``, ``telegram``, ``tumblr``, ``snapchat``, ``shopify``,
-                ``webflow`` and ``dribbble`` nest their options under the **BulkPublish
+                ``webflow``, ``dribbble``, ``wordpress``, ``wpcom``, ``ghost``, ``devto``,
+                ``blogger`` and ``lemmy`` nest their options under the **BulkPublish
                 channel id**, because each connected account commonly targets a
                 different Discord channel / blog. A flat object is also accepted
                 and applies to every channel of that platform on the post::
@@ -490,6 +530,8 @@ class PostsResource:
                 - mastodon, discord, telegram, tumblr: ``post``
                 - shopify, webflow: ``article``
                 - dribbble: ``shot`` (``post`` is not accepted)
+                - wordpress, wpcom, ghost, devto, blogger: ``article``
+                - lemmy: ``post``
 
                 Video length is checked per type when the post is scheduled or
                 published; a video outside the range is rejected with a 400

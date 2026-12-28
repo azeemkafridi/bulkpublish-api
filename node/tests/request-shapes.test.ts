@@ -38,6 +38,24 @@ describe('request shapes', () => {
     expect(String(fetch.mock.calls[0][0])).toBe('https://api.test/api/channels/12/mentions?q=acme');
   });
 
+  it('channels.options sends type, taxonomy and postType', async () => {
+    const fetch = mockFetch(200, { type: 'terms', items: [{ id: 4, name: 'Coffee' }] });
+    const terms = await bp().channels.options(12, { type: 'terms', taxonomy: 'category' });
+    const id: number = terms.items[0].id;
+    expect(id).toBe(4);
+    expect(String(fetch.mock.calls[0][0])).toBe('https://api.test/api/channels/12/options?type=terms&taxonomy=category');
+    await bp().channels.options(12, { type: 'parents', postType: 'docs' });
+    expect(String(fetch.mock.calls[1][0])).toBe('https://api.test/api/channels/12/options?type=parents&postType=docs');
+  });
+
+  it('channels.update sends defaultBlogId, and null to clear it', async () => {
+    const fetch = mockFetch(200, { success: true });
+    await bp().channels.update(9, { defaultBlogId: '123' });
+    await bp().channels.update(9, { defaultBlogId: null });
+    expect(fetch.mock.calls[0][1]!.method).toBe('PATCH');
+    expect(fetch.mock.calls.map((c) => JSON.parse(c[1]!.body as string))).toEqual([{ defaultBlogId: '123' }, { defaultBlogId: null }]);
+  });
+
   it('channels.options surfaces CHANNEL_NEEDS_RECONNECT as a 409 with its code', async () => {
     mockFetch(409, { error: 'Pinterest needs to be reconnected', code: 'CHANNEL_NEEDS_RECONNECT' });
     const err = await bp().channels.options(5).catch((e) => e);

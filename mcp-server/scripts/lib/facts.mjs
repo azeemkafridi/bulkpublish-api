@@ -24,7 +24,8 @@ export const STALE = [
 ];
 
 const PLATFORMS = ["facebook", "instagram", "x", "tiktok", "youtube", "threads", "bluesky", "linkedin",
-  "pinterest", "gmb", "mastodon", "discord", "telegram", "tumblr", "snapchat", "shopify", "webflow", "dribbble"];
+  "pinterest", "gmb", "mastodon", "discord", "telegram", "tumblr", "snapchat", "shopify", "webflow", "dribbble",
+  "wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy"];
 
 /**
  * Every post type named after `postTypeOverrides.<platform>` or inside a
@@ -85,7 +86,9 @@ const LABELS = { facebook: "facebook", instagram: "instagram", x: "x", "x/twitte
   youtube: "youtube", threads: "threads", bluesky: "bluesky", linkedin: "linkedin", pinterest: "pinterest",
   gmb: "gmb", "google business": "gmb", mastodon: "mastodon", discord: "discord", telegram: "telegram",
   tumblr: "tumblr", snapchat: "snapchat",
-  shopify: "shopify", "shopify blog": "shopify", webflow: "webflow", "webflow cms": "webflow", dribbble: "dribbble" };
+  shopify: "shopify", "shopify blog": "shopify", webflow: "webflow", "webflow cms": "webflow", dribbble: "dribbble",
+  wordpress: "wordpress", "wordpress.com": "wpcom", wpcom: "wpcom", ghost: "ghost", dev: "devto", devto: "devto",
+  blogger: "blogger", lemmy: "lemmy" };
 
 /** A table with a "Post types" / "Types" column: every type a platform row names must exist. */
 function postTypeTableProblems(text, postTypes) {

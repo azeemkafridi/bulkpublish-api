@@ -12,8 +12,8 @@ description: List connected social media channels, check what the caller may do 
 |---|---|---|
 | `list_channels` | Connected accounts with IDs, status and the caller's capabilities | `active` (default true) |
 | `view_channels` | The same list as an interactive view | none |
-| `get_channel_options` | Destinations inside an account, and Instagram music (see below) | `channelId`, plus `boardId`, `q`, `audioType` or `probe` |
-| `update_channel` | X sync switches (`metricsSyncEnabled`, `inboxSyncEnabled`) | `channelId` |
+| `get_channel_options` | Destinations inside an account, WordPress types and categories, and Instagram music (see below) | `channelId`, plus `boardId`, `q`, `audioType`, `probe`, `type`, `taxonomy` or `postType` |
+| `update_channel` | X sync switches (`metricsSyncEnabled`, `inboxSyncEnabled`) and a Blogger account's default blog (`defaultBlogId`) | `channelId` |
 
 Prefer `view_channels` when the user wants to look at their accounts, and
 `list_channels` when you need the IDs to build a post. Use the channel ID in
@@ -33,7 +33,8 @@ every change is refused. Tell the user they need a Full access key instead of re
 
 Platform keys: `facebook`, `instagram`, `x`, `linkedin`, `tiktok`, `youtube`,
 `pinterest`, `threads`, `bluesky`, `gmb`, `mastodon`, `discord`, `telegram`,
-`tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS), `dribbble`.
+`tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS), `dribbble`,
+`wordpress`, `wpcom` (WordPress.com), `ghost`, `devto` (DEV), `blogger`, `lemmy`.
 
 ## get_channel_options
 
@@ -42,6 +43,8 @@ Platform keys: `facebook`, `instagram`, `x`, `linkedin`, `tiktok`, `youtube`,
 | Pinterest | Boards; with `boardId`, that board's sections |
 | YouTube | Playlists |
 | Tumblr | Blogs |
+| Blogger | The Google account's blogs, for `blogId`, and `defaultId` when a default blog is set |
+| WordPress, WordPress.com | With `type: "types"`, what the site publishes: each `slug` is a `postType`, and `taxonomies` are what it can be filed under. With `type: "terms"` and a `taxonomy` (`category`, `post_tag` or another), that taxonomy's terms. With `type: "parents"`, the entries a page can sit under, for `parentId` (`postType` picks another nesting type). Without `type`, the categories |
 | Discord | Text channels in the connected server |
 | Threads | Places matching `q`, for `locationId` |
 | Instagram | Music for a Reel (`type: "audio"`): trending tracks, or tracks matching `q`; `audioType: "original_sound"` searches original sounds. Each item's `id` is `platformSpecific.instagram.audio.audioId`. An account not connected through Facebook answers `unavailable: "facebook_required"` (it must be reconnected with Facebook to add music) |
@@ -60,8 +63,15 @@ On X every read is billed, so both switches are off until turned on.
 `metricsSyncEnabled` turns on analytics (each post read 1, 3, 7 and 14 days
 after it is published);
 `inboxSyncEnabled` turns on direct messages and replies. On any other platform
-`update_channel` succeeds and changes nothing. It needs the owner, admin or
+these two switches change nothing. `update_channel` needs the owner, admin or
 approver role.
+
+## Blogger default blog
+
+A post that names no `blogId` goes to the account's default blog, else to its
+only blog; with several blogs and no default it fails. Set the default with
+`update_channel` and `defaultBlogId` (an id from `get_channel_options`), or send
+`null` to clear it. It is refused on any other platform.
 
 ## LinkedIn
 

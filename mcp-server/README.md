@@ -130,7 +130,7 @@ The server ships three tool profiles, chosen with `BULKPUBLISH_TOOL_PROFILE`:
 
 | Profile | Tools | Default for |
 |---|---|---|
-| `core` | 26 — channels, posts, media, analytics, labels, approvals, post comments, channel sync settings, and the interactive panels | The hosted HTTP server (`dist/http.js`) when no profile is set |
+| `core` | 26 — channels, posts, media, analytics, labels, approvals, post comments, channel settings, and the interactive panels | The hosted HTTP server (`dist/http.js`) when no profile is set |
 | `inbox` | 55 — everything in `core`, plus the Inbox (conversations, replies, team notes, conversation labels, saved replies), comment replies and moderation, account and engagement analytics, best times to post, post metric history, link clicks, channel health, media upkeep, templates and hashtag groups (read), repeat posts (create, change, delete), bulk post actions, post review links and `create_label` | `https://mcp.bulkpublish.com/mcp` (`BULKPUBLISH_TOOL_PROFILE=inbox`). The `core` tools in it are identical to the `core` profile's |
 | `full` | 91 — every tool (adding label, template and hashtag-group editing, saved reply editing, calendar notes, batch review links, client-connect links, channel sets, RSS feeds, stories, mention search, chunked uploads, quota) | The local stdio server (`npx @bulkpublish/mcp-server`) and `https://mcp.bulkpublish.com/mcp/full` |
 
@@ -146,7 +146,7 @@ Each platform has an endpoint of its own, for an assistant that should only ever
 https://mcp.bulkpublish.com/mcp/<network>
 ```
 
-`<network>` is one of `facebook`, `instagram`, `x`, `tiktok`, `youtube`, `threads`, `bluesky`, `pinterest`, `gmb` (Google Business Profile), `linkedin`, `mastodon`, `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS) and `dribbble`. For example, `https://mcp.bulkpublish.com/mcp/instagram` is BulkPublish for Instagram.
+`<network>` is one of `facebook`, `instagram`, `x`, `tiktok`, `youtube`, `threads`, `bluesky`, `pinterest`, `gmb` (Google Business Profile), `linkedin`, `mastodon`, `discord`, `telegram`, `tumblr`, `snapchat`, `shopify` (Shopify Blog), `webflow` (Webflow CMS), `dribbble`, `wordpress`, `wpcom` (WordPress.com), `ghost`, `devto` (DEV), `blogger` and `lemmy`. For example, `https://mcp.bulkpublish.com/mcp/instagram` is BulkPublish for Instagram.
 
 Sign-in is the same as on `/mcp`: OAuth (the sign-in page names the network), or a key in the connection URL or a header. A connection made through one of these endpoints uses the same kind of credential as `/mcp`; the endpoint, not the credential, is what limits it to one network. The sign-in page says so: the connection gives access to the whole workspace, and the endpoint only focuses what the assistant does.
 
@@ -159,7 +159,7 @@ On a network's endpoint:
 - Reading a post (`get_post`, its metrics, metric history and comments) needs a post that goes to the network; the metrics, metric history and comments returned are that network's only. Changing a post (`update_post`, `publish_post`, `retry_post`, `delete_post`, approving, rejecting, review links) needs a post that goes to that network alone, since those act on every network a post goes to. Use `/mcp` for a post on several networks.
 - Analytics (`get_analytics`, account, engagement, best times, link clicks, and the analytics panel) cover only the network.
 - Media, labels, hashtag groups, templates (read) and the queue slot work as on `/mcp`. They belong to the workspace, not to one network: a file uploaded here can be attached to posts on any network, and `update_media` changes its alt text wherever it is used. `delete_media` is not served, since deleting a file breaks every unpublished post that uses it, on any network.
-- Not served, so the tool list stays about one network: the Inbox conversations and saved replies, repeat-post schedules, bulk post actions, deleting media, the platform list and plan usage. Tools that do nothing on a network are left off its endpoint: `update_channel` is only on X, mention search only where it works, and the comment tools are not on networks without comment access (Pinterest, Google Business Profile, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble). No prompts are listed.
+- Not served, so the tool list stays about one network: the Inbox conversations and saved replies, repeat-post schedules, bulk post actions, deleting media, the platform list and plan usage. Tools that do nothing on a network are left off its endpoint: `update_channel` is only on X and Blogger, mention search only where it works, and the comment tools are not on networks without comment access (Pinterest, Google Business Profile, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy). No prompts are listed.
 
 Each check is a read against your account, so a call that is checked uses more API requests than the same call on `/mcp`: one more when it names a post, and when it names channels, one more for your channel list plus one for each named channel that list does not hold (an account disconnected long ago). `update_post` with `channels` pays both. A `publish_post` run as a task reads the post back while it waits, as on `/mcp`, without checking it again on each read.
 
@@ -192,8 +192,8 @@ Tools marked ★ are in the `core` profile (see [Tool profiles](#tool-profiles))
 | `list_channels` ★ | List all connected social media channels |
 | `list_platforms` | List which platforms can be connected right now |
 | `get_channel_health` ✉ | Check channel token health |
-| `get_channel_options` ★ | Get platform-specific options (boards, playlists) |
-| `update_channel` ★ | Turn an X channel's analytics sync or DM/reply reading on or off |
+| `get_channel_options` ★ | Get platform-specific options (boards, playlists, blogs, a WordPress site's types and categories) |
+| `update_channel` ★ | Turn an X channel's analytics sync or DM/reply reading on or off, or set a Blogger account's default blog |
 | `search_mentions` | Search users for @mention (X, Bluesky, Mastodon, LinkedIn Pages, Facebook Pages, Instagram — LinkedIn and Facebook results are ready-made tokens carrying the `vanityName` they matched on) |
 | **Channel Sets** | |
 | `list_channel_sets` | List saved channel groups for one-click multi-channel targeting |
@@ -383,6 +383,12 @@ A prompt is listed only when every tool it needs is available, so what you see d
 | `post_to_shopify` | Write and schedule a post for Shopify Blog, with its post types, settings and limits. | all |
 | `post_to_webflow` | Write and schedule a post for Webflow CMS, with its post types, settings and limits. | all |
 | `post_to_dribbble` | Write and schedule a post for Dribbble, with its post types, settings and limits. | all |
+| `post_to_wordpress` | Write and schedule a post for WordPress, with its post types, settings and limits. | all |
+| `post_to_wpcom` | Write and schedule a post for WordPress.com, with its post types, settings and limits. | all |
+| `post_to_ghost` | Write and schedule a post for Ghost, with its post types, settings and limits. | all |
+| `post_to_devto` | Write and schedule a post for DEV, with its post types, settings and limits. | all |
+| `post_to_blogger` | Write and schedule a post for Blogger, with its post types, settings and limits. | all |
+| `post_to_lemmy` | Write and schedule a post for Lemmy, with its post types, settings and limits. | all |
 
 ## Example Conversation
 

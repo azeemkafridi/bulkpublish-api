@@ -69,8 +69,9 @@ reject_post        send a pending post back to draft, with a reason
 **Channels**
 ```
 list_channels        connected accounts, with ids, platform and health
-get_channel_options  boards, sections, playlists, blogs, Discord channels, Instagram music
-update_channel       X only: turn analytics sync or DM/reply reading on or off
+get_channel_options  boards, sections, playlists, blogs, Discord channels, Instagram music,
+                     WordPress types, categories and tags
+update_channel       X: turn analytics sync or DM/reply reading on or off; Blogger: default blog
 ```
 
 **Labels**
@@ -202,8 +203,9 @@ approver passes `whenLate: "publish"` to `approve_post` (`"hold"` forces draft).
 | Telegram | 4,096 | no |
 | Tumblr | 32,768 | no |
 | Snapchat | 160 | no |
-| Shopify Blog, Webflow CMS | 100,000 | no |
+| Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger | 100,000 | no |
 | Dribbble | 5,000 | no |
+| Lemmy | 10,000 | no |
 
 Post types, from the server's own schema (the first is the default):
 

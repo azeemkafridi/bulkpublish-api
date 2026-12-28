@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-28 — Articles to WordPress, WordPress.com, Ghost, DEV and Blogger, posts to Lemmy
+
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
+
+- **Six new platforms: `wordpress` (a self-hosted WordPress site), `wpcom` (WordPress.com), `ghost`, `devto` (DEV), `blogger` and `lemmy`.** They are opening in stages: `GET /api/platforms` includes each one once your organization can connect it, on the Channels page.
+- The first five are article destinations: post type `article`, up to 100,000 characters, up to 20 images of 20 MB each. WordPress also takes up to 5 videos of 200 MB each, within 20 files in all; the others take no video. The text is plain on all but DEV, which reads Markdown.
+- `lemmy` posts to one community: post type `post`, Markdown up to 10,000 characters, and either a link or one image of up to 10 MB. Extra images are ignored, and there is no video.
+- **`platformSpecific`** for each, keyed by channel id or flat for every channel of that platform. `wordpress` and `wpcom`: `title`, `status`, `excerpt`, `slug`, `postType`, `categoryIds`, `tagIds`, `terms`, `tags`, `sticky`, `comments`, `parentId`. `ghost`: `title`, `status`, `excerpt`, `slug`, `tags`. `devto`: `title`, `description`, `tags`, `canonicalUrl`, `series`, `draft`. `blogger`: `title`, `blogId`, `labels`, `draft`. `lemmy`: `title`, `community`, `url`, `nsfw`. Without a title, the first line of the text becomes it. A draft still reports `published`.
+- **`GET /api/channels/{id}/options`**: on Blogger it lists the account's blogs, with `defaultId`. On WordPress and WordPress.com it takes `type` (`types`, `terms`, `parents`), `taxonomy` and `postType`, and lists the site's own post types, terms and parent entries, whose ids are numbers. In the SDKs: `channels.options(id, { type, taxonomy, postType })` and `channels.options(id, type=..., taxonomy=..., post_type=...)`.
+- **`defaultBlogId` on `PATCH /api/channels/{id}`** sets a Blogger account's default blog, used by every post that names none; `null` clears it. Node `channels.update(id, { defaultBlogId })`, Python `channels.update(id, default_blog_id=...)`, MCP `update_channel`.
+- First comments, threads, comments and metrics other than link clicks are not available on any of the six.
+- MCP: the six in the tool inputs, a `post_to_` prompt for each, and a single-network endpoint for each, such as `https://mcp.bulkpublish.com/mcp/wordpress`, 24 in all. `update_channel` is now also on Blogger's.
+- The spec now says that a LinkedIn mention lookup that is refused or not answered returns a 500, never an empty list.
+
 ## 2026-12-28 — Design shots to Dribbble
 
 Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills

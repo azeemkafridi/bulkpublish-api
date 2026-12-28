@@ -1,6 +1,6 @@
 ---
 name: platform-reference
-description: Complete reference for the 15 BulkPublish social platforms, the two article destinations (Shopify Blog, Webflow CMS) and Dribbble — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
+description: Complete reference for the 15 BulkPublish social platforms, the seven article destinations (Shopify Blog, Webflow CMS, WordPress, WordPress.com, Ghost, DEV, Blogger), Dribbble and Lemmy — post types, media requirements, required fields, character limits, and platformSpecific options. ALWAYS consult before creating posts.
 ---
 <!-- Generated from skills/src in the bulkpublish-api repository. Edit the source there, not this copy. -->
 
@@ -12,6 +12,7 @@ description: Complete reference for the 15 BulkPublish social platforms, the two
 - **Pinterest** requires a title — set `platformSpecific.pinterest.title`
 - **YouTube** requires a title — set `platformSpecific.youtube.title`
 - **Dribbble** requires an image of exactly 400×300, 800×600 or 1600×1200 pixels
+- **Blogger** needs `platformSpecific.blogger.blogId` when the account has several blogs and no default blog
 - **Instagram** defaults to `feed_photo` — set `postTypeOverrides.instagram` for video content
 - Use `platformContent` for shorter text on platforms with low char limits (Bluesky 300, Pinterest/Threads/Mastodon 500)
 
@@ -39,6 +40,12 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | Shopify Blog | `shopify` | `article` |
 | Webflow CMS | `webflow` | `article` |
 | Dribbble | `dribbble` | `shot` |
+| WordPress | `wordpress` | `article` |
+| WordPress.com | `wpcom` | `article` |
+| Ghost | `ghost` | `article` |
+| DEV | `devto` | `article` |
+| Blogger | `blogger` | `article` |
+| Lemmy | `lemmy` | `post` |
 
 ---
 
@@ -609,3 +616,207 @@ Keyed by **channel ID** (a flat object applies to every Dribbble channel).
 **Text:** plain text, up to 5,000 characters. It becomes the description, one paragraph per line. **Media:** an image is **required** (jpg, png, gif, max 8MB), at exactly 400×300, 800×600 or 1600×1200 pixels. Another size is rejected with `400 VALIDATION_ERROR` when the post is scheduled or published (a draft can still be saved with it); if the size is not known then, that destination fails with the reason instead. Only the first image is used. No video.
 
 **Gotchas:** Dribbble shows a shot to other people only when the account is a **Designer Account**. From any other account only its owner can see it, and the destination still reports `published`. Options sent outside `platformSpecific.dribbble` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read, no metrics and no channel options to list.
+
+---
+
+## WordPress
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `wordpress` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes an entry on a self-hosted WordPress site. Connect the site on the Channels page. A blog on WordPress.com is its own platform, `wpcom` (below).
+
+```json
+{"platformSpecific": {"wordpress": {"12": {"title": "How we roast our beans", "excerpt": "From green bean to bag in four days.", "categoryIds": [4], "tags": ["coffee", "roasting"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every WordPress channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 200 characters. When omitted, the first line of the text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. An article with neither fails. |
+| `status` | `publish` (default), `draft` (saved unpublished), `pending` (left for an editor to review) or `private` (only people signed in to the site with the right to read private posts see it). The destination reports `published` in every case. |
+| `excerpt` | Summary shown on the site's listing pages, up to 1,000 characters. |
+| `slug` | Up to 200 lowercase letters, numbers and hyphens. Made from the title when omitted. |
+| `postType` | `post` (default), `page`, or the slug of another type the site publishes, from `get_channel_options` with `type: "types"`. A type the site does not offer fails the destination. |
+| `categoryIds` | Array of up to 50 category ids, from `type: "terms"` with `taxonomy: "category"`. |
+| `tagIds` | Array of up to 50 ids of tags the site already has, from `type: "terms"` with `taxonomy: "post_tag"`. |
+| `terms` | Terms of any other taxonomy, by its slug: `{"genre": [4, 9]}`. Up to 20 taxonomies, up to 50 ids each. |
+| `tags` | Array of up to 50 tag names, up to 100 characters each. One the site does not have yet is created. Used where the type takes tags, so not on a page. |
+| `sticky` | `true` keeps a post at the top of the blog. Ignored for other types. |
+| `comments` | `open` or `closed`: whether visitors can comment. The site's own setting applies when omitted. |
+| `parentId` | The entry this one sits under, for types that nest, such as a page. From `type: "parents"` (with `postType`, default `page`). |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, up to 20 files in all: images (jpg, png, webp, gif, max 20MB each) and up to 5 videos (mp4, mov, webm, max 200MB each), mixed if you like. The first image becomes the featured image; the other files follow the text.
+
+**Gotchas:** in `terms`, a taxonomy the chosen type does not have is left out. Options sent outside `platformSpecific.wordpress` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## WordPress.com
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `wpcom` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes an entry on a WordPress.com blog. Connect the blog on the Channels page.
+
+```json
+{"platformSpecific": {"wpcom": {"12": {"title": "Three days in Lisbon", "excerpt": "Where we ate, walked and got lost.", "tags": ["travel", "portugal"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every WordPress.com channel).
+
+The options are those in the WordPress table above: `title`, `status`, `excerpt`, `slug`, `postType`, `categoryIds`, `tagIds`, `terms`, `tags`, `sticky`, `comments` and `parentId`, with the same limits.
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image becomes the featured image and the others follow the text. No video.
+
+**Gotchas:** WordPress.com does not share the post to social accounts connected there. Options sent outside `platformSpecific.wpcom` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Ghost
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `ghost` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes a post on a Ghost site. Connect the site on the Channels page.
+
+```json
+{"platformSpecific": {"ghost": {"12": {"title": "Notes on a quiet launch", "excerpt": "What we did instead of a big day.", "tags": ["launches"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Ghost channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 255 characters. When omitted, the first line of the text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A post with neither fails. |
+| `status` | `published` (default) or `draft`, which saves the post in Ghost without publishing it. The destination still reports `published`. |
+| `excerpt` | Summary shown on the site, up to 300 characters. |
+| `slug` | Up to 200 lowercase letters, numbers and hyphens. Made from the title when omitted. |
+| `tags` | Array of up to 50 tag names, up to 100 characters each. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image becomes the feature image and the others follow the text. No video.
+
+**Gotchas:** the post is not sent to members by email. Options sent outside `platformSpecific.ghost` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## DEV
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `devto` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes an article on DEV. Connect the account on the Channels page.
+
+```json
+{"platformSpecific": {"devto": {"12": {"title": "Paging a large list without offsets", "description": "Why offset paging gets slow, and what to use.", "tags": ["webdev", "database"], "canonicalUrl": "https://example.com/paging"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every DEV channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 128 characters. When omitted, the first line of the text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. An article with neither fails. |
+| `description` | Summary shown in feeds and link previews, up to 300 characters. |
+| `tags` | Array of up to 50 strings, up to 100 characters each. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used. |
+| `canonicalUrl` | `https` address where the article was first published, up to 2,000 characters. DEV refuses one that another article already uses. |
+| `series` | Name of the series the article belongs to, up to 200 characters. |
+| `draft` | Default `false`. `true` saves the article unpublished on DEV. The destination still reports `published`. |
+
+**Text:** Markdown, up to 100,000 characters. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image becomes the cover and the others follow the text. No video.
+
+**Gotchas:** DEV shows the images from BulkPublish, so deleting a file from the media library removes it from the article. Options sent outside `platformSpecific.devto` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Blogger
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `blogger` |
+| Char limit | 100,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `article` (the only type).
+
+The post becomes a post on a blog of the connected Google account. Connect the account on the Channels page.
+
+```json
+{"platformSpecific": {"blogger": {"12": {"title": "Spring term dates", "blogId": "BLOG_ID", "labels": ["school", "dates"]}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Blogger channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 200 characters. When omitted, the first line of the text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A post with neither fails. |
+| `blogId` | Which blog, as a string, from `get_channel_options`. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails. Set the default with `update_channel` with `defaultBlogId`. |
+| `labels` | Array of up to 20 labels, up to 100 characters each. `tags` is accepted as another name; `labels` wins when both are set. |
+| `draft` | Default `false`. `true` saves the post as a draft on Blogger. The destination still reports `published`, with no `platformUrl`. |
+
+**Text:** plain text, up to 100,000 characters. Blank lines become paragraphs and web addresses become links. **Media:** optional, images only, up to 20 (jpg, png, webp, gif, max 20MB each). The first image goes above the text, where Blogger takes its thumbnail from, and the others follow it. No video.
+
+**Gotchas:** Blogger shows the images from BulkPublish, so deleting a file from the media library removes it from the post. Options sent outside `platformSpecific.blogger` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.
+
+---
+
+## Lemmy
+
+**Opening in stages.** Not every organization can connect it yet. If `list_channels` shows no such channel, the user adds one on the Channels page, when it is offered there.
+
+| Field | Value |
+|---|---|
+| Platform key | `lemmy` |
+| Char limit | 10,000 |
+| Title required | No (defaults to the first line) |
+
+**Post types:** `post` (the only type).
+
+The post goes to one Lemmy community, with a title, text and either a link or one image. The community is chosen when the account is connected on the Channels page; a post can name another.
+
+```json
+{"platformSpecific": {"lemmy": {"12": {"title": "We open-sourced our backup tool", "community": "selfhosted@lemmy.world", "url": "https://example.com/backup-tool"}}}}
+```
+
+Keyed by **channel ID** (a flat object applies to every Lemmy channel).
+
+| Option | Notes |
+|---|---|
+| `title` | Up to 200 characters. When omitted, the first line of the text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body. A post with neither fails. |
+| `community` | The community: its name, or `name@server` for one on another server. The one chosen when connecting is used when omitted. |
+| `url` | `https` address the post links to, up to 2,000 characters. When omitted, the post's first image is used; with a link, the image is not sent. |
+| `nsfw` | `true` marks the post as NSFW. |
+
+**Text:** Markdown, up to 10,000 characters. **Media:** optional, one image (jpg, png, webp, gif, max 10MB). Extra images are ignored, not refused. No video.
+
+**Gotchas:** Options sent outside `platformSpecific.lemmy` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read and no metrics beyond link clicks.

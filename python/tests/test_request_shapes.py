@@ -150,3 +150,36 @@ def test_options_reconnect_raises_conflict() -> None:
     )
     with pytest.raises(ConflictError):
         BulkPublish("bp_test", base_url=BASE).channels.options("5")
+
+
+@respx.mock
+def test_options_sends_type_taxonomy_and_post_type() -> None:
+    route = respx.get(f"{BASE}/api/channels/12/options").mock(return_value=httpx.Response(200, json={"type": "terms", "items": []}))
+    channels = BulkPublish("bp_test", base_url=BASE).channels
+    channels.options("12", type="terms", taxonomy="category")
+    assert dict(route.calls.last.request.url.params) == {"type": "terms", "taxonomy": "category"}
+    channels.options("12", type="parents", post_type="docs")
+    assert dict(route.calls.last.request.url.params) == {"type": "parents", "postType": "docs"}
+
+
+@respx.mock
+def test_channel_update_sends_default_blog_id_and_null_to_clear_it() -> None:
+    route = respx.patch(f"{BASE}/api/channels/9").mock(return_value=httpx.Response(200, json={"success": True}))
+    channels = BulkPublish("bp_test", base_url=BASE).channels
+    channels.update("9", default_blog_id="123")
+    assert _body(route) == {"defaultBlogId": "123"}
+    channels.update("9", default_blog_id=None)
+    assert _body(route) == {"defaultBlogId": None}
+    channels.update("9", metrics_sync_enabled=True)
+    assert _body(route) == {"metricsSyncEnabled": True}
+
+
+@respx.mock
+async def test_async_channel_update_and_options() -> None:
+    update = respx.patch(f"{BASE}/api/channels/9").mock(return_value=httpx.Response(200, json={"success": True}))
+    options = respx.get(f"{BASE}/api/channels/9/options").mock(return_value=httpx.Response(200, json={"type": "types", "items": []}))
+    async with AsyncBulkPublish("bp_test", base_url=BASE) as bp:
+        await bp.channels.update("9", default_blog_id=None)
+        await bp.channels.options("9", type="types")
+    assert _body(update) == {"defaultBlogId": None}
+    assert dict(options.calls.last.request.url.params) == {"type": "types"}

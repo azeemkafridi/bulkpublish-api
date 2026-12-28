@@ -292,6 +292,7 @@ const PLATFORM_NAMES: Record<string, string> = {
   youtube: "YouTube", pinterest: "Pinterest", threads: "Threads", bluesky: "Bluesky", gmb: "Google Business",
   mastodon: "Mastodon", snapchat: "Snapchat", discord: "Discord", telegram: "Telegram", tumblr: "Tumblr",
   shopify: "Shopify Blog", webflow: "Webflow CMS", dribbble: "Dribbble",
+  wordpress: "WordPress", wpcom: "WordPress.com", ghost: "Ghost", devto: "DEV", blogger: "Blogger", lemmy: "Lemmy",
 };
 const listNames = (names: string[]) =>
   names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "the platform");

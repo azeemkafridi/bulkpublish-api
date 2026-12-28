@@ -12,6 +12,8 @@ import type {
   MentionSearchResponse,
   UpdateChannelParams,
   UpdateChannelResponse,
+  WordPressEntriesResponse,
+  WordPressTypesResponse,
 } from './types.js';
 
 /**
@@ -91,15 +93,20 @@ export class ChannelsResource {
   }
 
   /**
-   * Update a channel's per-channel opt-ins. Both switches apply to X channels
+   * Update a channel's settings. Two switches apply to X channels
    * only, where each read is billed, and each kind is off by default and only
    * unlocked by its own switch: `metricsSyncEnabled` for analytics and likers,
-   * `inboxSyncEnabled` for DMs and replies. Fields not sent are left as they are. Requires a role that can
-   * manage channels; viewers get 403.
+   * `inboxSyncEnabled` for DMs and replies. `defaultBlogId` sets a Blogger
+   * account's default blog, used by every post that names none (`null` clears
+   * it), and is rejected with 400 on any other platform. Fields not sent are
+   * left as they are. Requires a role that can manage channels; viewers get 403.
    *
    * @example
    * ```typescript
    * await bp.channels.update(1, { metricsSyncEnabled: true });
+   *
+   * const { items } = await bp.channels.options(9); // a Blogger channel
+   * await bp.channels.update(9, { defaultBlogId: items![0].id });
    * ```
    */
   update(id: number, params: UpdateChannelParams): Promise<UpdateChannelResponse> {
@@ -127,9 +134,10 @@ export class ChannelsResource {
 
   /**
    * Get a channel's platform options, keyed by `type`: Pinterest boards (or a
-   * board's sections with `boardId`), YouTube playlists, Tumblr blogs, Discord
-   * text channels, Threads places (`q`), TikTok `creator_info`, and Instagram
-   * music (`audio`). A platform without options answers `{ type: null, items: [] }`.
+   * board's sections with `boardId`), YouTube playlists, Tumblr and Blogger
+   * blogs, Discord text channels, Threads places (`q`), TikTok `creator_info`,
+   * Instagram music (`audio`), and what a WordPress or WordPress.com site
+   * publishes. A platform without options answers `{ type: null, items: [] }`.
    *
    * Instagram: with no `q` it lists trending tracks; `q` searches, and
    * `audioType: 'original_sound'` searches original sounds instead of music.
@@ -140,13 +148,21 @@ export class ChannelsResource {
    * `unavailable: 'disabled'` means music is not available for this workspace
    * right now.
    *
+   * WordPress and WordPress.com: `type: 'types'` lists what the site publishes
+   * (each `slug` is a `postType`), `type: 'terms'` with a `taxonomy` lists its
+   * categories, tags or other terms, and `type: 'parents'` lists the entries a
+   * nesting `postType` can go under. Without `type` it lists the categories.
+   *
+   * Blogger: an item's `id` is what `platformSpecific.blogger.blogId` takes, and
+   * `defaultId` is the account's default blog, when one is set.
+   *
    * When the platform refuses the channel's access (for example it was
    * revoked), the call throws a `BulkPublishError` with `status` 409 and
    * `code` `'CHANNEL_NEEDS_RECONNECT'`, and the channel is usually flagged
    * `needsReconnect` too: reconnect it from the Channels page in the app.
    *
    * @param id - The channel ID.
-   * @param params - Optional per-platform query (`q`, `boardId`, `audioType`, `probe`).
+   * @param params - Optional per-platform query (`q`, `boardId`, `audioType`, `probe`, `type`, `taxonomy`, `postType`).
    *
    * @example
    * ```typescript
@@ -162,12 +178,21 @@ export class ChannelsResource {
    * }
    * ```
    */
-  options(id: number, params?: ChannelOptionsParams): Promise<ChannelOptionsResponse> {
+  options(id: number, params: ChannelOptionsParams & { type: 'types' }): Promise<WordPressTypesResponse>;
+  options(id: number, params: ChannelOptionsParams & { type: 'terms' | 'parents' }): Promise<WordPressEntriesResponse>;
+  options(id: number, params?: ChannelOptionsParams): Promise<ChannelOptionsResponse>;
+  options(
+    id: number,
+    params?: ChannelOptionsParams,
+  ): Promise<ChannelOptionsResponse | WordPressTypesResponse | WordPressEntriesResponse> {
     const query: Record<string, string | undefined> = {
       q: params?.q,
       boardId: params?.boardId,
       audioType: params?.audioType,
       probe: params?.probe ? '1' : undefined,
+      type: params?.type,
+      taxonomy: params?.taxonomy,
+      postType: params?.postType,
     };
     return this.http.get<ChannelOptionsResponse>(`/api/channels/${id}/options`, query);
   }

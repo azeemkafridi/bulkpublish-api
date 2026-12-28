@@ -62,7 +62,7 @@ function mediaSources(ctx: PromptCtx): string {
 export const MEDIA_RULES =
   "Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. " +
   "Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. " +
-  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. " +
+  "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger and Lemmy take images only; WordPress also takes up to 5 videos. " +
   "Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.";
 
 const THREAD_RULES =
@@ -210,6 +210,50 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
       "The post becomes a shot. It needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels: check the size first, since another size is refused when the post is scheduled or published (a draft is not checked). Only the first image is used, and there is no video. Text up to 5,000 characters becomes the description. " +
       "Options go under the BulkPublish channel id: platformSpecific.dribbble = { \"<channelId>\": { title, tags } } (or flat). `title` is up to 120 characters; without it the first line of the text becomes it. The first 12 `tags` are used. " +
       "Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and the post still reports published, so tell the user. No threads, first comment, comments or metrics.",
+  },
+  wordpress: {
+    label: "WordPress",
+    guide: (ctx) =>
+      "The post becomes an entry on a self-hosted WordPress site. Plain text up to 100,000 characters: blank lines make paragraphs. Up to 20 files: images (20 MB each) and at most 5 videos (200 MB each). The first image becomes the featured image, the rest follow the text. " +
+      "Options go under the BulkPublish channel id: platformSpecific.wordpress = { \"<channelId>\": { title, status, excerpt, slug, postType, categoryIds, tagIds, terms, tags, sticky, comments, parentId } } (or flat). Without `title` the first line of the text becomes it. `status` is publish (default), draft, pending or private, and the post reports published in every case. `postType` is post (default), page or another type on the site; `categoryIds`, `tagIds`, `terms` and `parentId` take the site's own IDs" +
+      (ctx.has("get_channel_options") ? " (get_channel_options lists the site's types with type 'types', its categories and tags with type 'terms' and a taxonomy, and possible parents with type 'parents')" : "") +
+      "; `tags` takes names and creates missing ones. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  wpcom: {
+    label: "WordPress.com",
+    guide: (ctx) =>
+      "The post becomes an entry on a WordPress.com blog. Plain text up to 100,000 characters: blank lines make paragraphs. Up to 20 images (20 MB each), no video. The first becomes the featured image, the rest follow the text. " +
+      "Options go under the BulkPublish channel id: platformSpecific.wpcom = { \"<channelId>\": { title, status, excerpt, slug, postType, categoryIds, tagIds, terms, tags, sticky, comments, parentId } } (or flat). Without `title` the first line of the text becomes it. `status` is publish (default), draft, pending or private, and the post reports published in every case. `postType` is post (default), page or another type on the site; `categoryIds`, `tagIds`, `terms` and `parentId` take the site's own IDs" +
+      (ctx.has("get_channel_options") ? " (get_channel_options lists the site's types with type 'types', its categories and tags with type 'terms' and a taxonomy, and possible parents with type 'parents')" : "") +
+      "; `tags` takes names and creates missing ones. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  ghost: {
+    label: "Ghost",
+    guide: () =>
+      "The post becomes a post on a Ghost site. Plain text up to 100,000 characters: blank lines make paragraphs. Up to 20 images (20 MB each), no video. The first becomes the feature image, the rest follow the text. It is not sent to members by email. " +
+      "Options go under the BulkPublish channel id: platformSpecific.ghost = { \"<channelId>\": { title, status, excerpt, slug, tags } } (or flat). Without `title` the first line of the text becomes it. `status: \"draft\"` saves it in Ghost without publishing, and it still reports published. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  devto: {
+    label: "DEV",
+    guide: () =>
+      "The post becomes an article on DEV. The text is Markdown, up to 100,000 characters. Up to 20 images (20 MB each), no video. The first becomes the cover, the rest follow the text; deleting a file from the media library later removes it from the article. " +
+      "Options go under the BulkPublish channel id: platformSpecific.devto = { \"<channelId>\": { title, description, tags, canonicalUrl, series, draft } } (or flat). Without `title` the first line of the text becomes it. The first 4 `tags` are used, as lowercase letters and digits. `canonicalUrl` is the https address where it was first published. `draft: true` saves it unpublished, and it still reports published. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  blogger: {
+    label: "Blogger",
+    guide: (ctx) =>
+      "The post goes on a blog of the connected Google account. Plain text up to 100,000 characters: blank lines make paragraphs. Up to 20 images (20 MB each), no video. The first goes above the text, the rest follow it; deleting a file from the media library later removes it from the post. " +
+      "Options go under the BulkPublish channel id: platformSpecific.blogger = { \"<channelId>\": { title, blogId, labels, draft } } (or flat). Without `title` the first line of the text becomes it. `blogId`" +
+      (ctx.has("get_channel_options") ? " (list blogs with get_channel_options)" : "") +
+      " is needed when the account has several blogs and no default" +
+      (ctx.has("update_channel") ? "; on my request, set the default with update_channel's defaultBlogId" : "") +
+      ". Up to 20 `labels`. `draft: true` leaves it as a draft on Blogger, and it then has no link. No threads, first comment, comments or metrics beyond link clicks.",
+  },
+  lemmy: {
+    label: "Lemmy",
+    guide: () =>
+      "The post goes to one Lemmy community, with a title, text and either a link or one image. The text is Markdown, up to 10,000 characters. Only the first image is used (up to 10 MB), and there is no video. " +
+      "Options go under the BulkPublish channel id: platformSpecific.lemmy = { \"<channelId>\": { title, community, url, nsfw } } (or flat). Without `title` the first line of the text becomes it. `community` is a name, or name@server for one on another server; without it the post goes to the community chosen when connecting. `url` is an https link, and the image is then not sent. No threads, first comment, comments or metrics beyond link clicks.",
   },
 };
 
@@ -880,7 +924,7 @@ const PROMPTS: PromptDef[] = [
     requires: ["list_channels", "update_channel"],
     text: () =>
       "Help me set X sync.\nCall list_channels and show my X accounts. For each, explain the two switches before changing anything: metricsSyncEnabled reads post analytics (at most once every 7 days) and the list of people who liked a post; inboxSyncEnabled reads direct messages and replies. Both are off by default because every X read is billed. " +
-      "On my choice, call update_channel with only the switches I want changed. It needs the owner, admin or approver role and changes nothing on other platforms.",
+      "On my choice, call update_channel with only the switches I want changed. It needs the owner, admin or approver role and these two switches change nothing on other platforms.",
   },
 
   // ======== Comments and Inbox ========
@@ -895,7 +939,7 @@ const PROMPTS: PromptDef[] = [
       given("Post", a.postId) +
       "\nCall list_post_comments" +
       (ctx.has("list_posts") ? " (find the post with list_posts first if I described it)" : "") +
-      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
+      ". Summarise per platform: number of comments, overall sentiment, questions that need an answer, and anything that looks like spam or abuse. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access, nor does a TikTok account until comments and insights are enabled for it; each says so." +
       (ctx.has("reply_to_comment") ? " Offer to draft replies (I will approve each one)." : " Change nothing."),
   },
   {

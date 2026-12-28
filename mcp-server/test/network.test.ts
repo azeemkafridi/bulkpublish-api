@@ -100,9 +100,10 @@ async function call(client: typeof ig, name: string, args: Record<string, unknow
 // --- What each endpoint is -------------------------------------------------
 
 test("there is one endpoint per published platform, and none for a dark one", () => {
-  assert.equal(NETWORKS.length, 18);
+  assert.equal(NETWORKS.length, 24);
   assert.ok(NETWORKS.includes("gmb") && NETWORKS.includes("shopify") && NETWORKS.includes("webflow") && NETWORKS.includes("dribbble"));
-  for (const dark of ["whatsapp", "blogger", "wordpress", "reddit", "full", "server-card"]) assert.equal(isNetwork(dark), false, dark);
+  for (const n of ["wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy"]) assert.equal(isNetwork(n), true, n);
+  for (const dark of ["whatsapp", "hashnode", "wix", "reddit", "full", "server-card"]) assert.equal(isNetwork(dark), false, dark);
 });
 
 test("a network endpoint introduces itself as that network's", async () => {
@@ -152,6 +153,10 @@ test("tools that only do something on some networks are listed only there", asyn
   const igNames = new Set((await ig.listTools()).tools.map((t) => t.name));
   assert.ok(xNames.has("update_channel"));
   assert.ok(!igNames.has("update_channel"));
+  const blogger = await connect({ profile: "core", hosted: true, network: "blogger" });
+  const update = (await blogger.listTools()).tools.find((t) => t.name === "update_channel");
+  assert.ok(update, "Blogger sets its default blog with update_channel");
+  assert.ok((update!.inputSchema as any).properties.defaultBlogId);
   const pin = await connect({ profile: "inbox", hosted: true, network: "pinterest" });
   const pinNames = new Set((await pin.listTools()).tools.map((t) => t.name));
   assert.ok(!pinNames.has("list_post_comments") && !pinNames.has("reply_to_comment"), "Pinterest has no comment access");
@@ -181,7 +186,7 @@ test("create_post is listed for the network: its platform enum, options and post
 
 test("the general endpoint's create_post still lists every platform", async () => {
   const cp = (await general.listTools()).tools.find((t) => t.name === "create_post")!;
-  assert.equal((cp.inputSchema as any).properties.channels.items.properties.platform.enum.length, 18);
+  assert.equal((cp.inputSchema as any).properties.channels.items.properties.platform.enum.length, 24);
   assert.doesNotMatch(cp.description ?? "", /This connection is limited/);
 });
 

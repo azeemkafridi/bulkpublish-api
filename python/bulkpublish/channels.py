@@ -13,6 +13,9 @@ if TYPE_CHECKING:
 
 from .types import Channel, ChannelHealth, ChannelOptions, MentionSearchResult, PlatformAvailability
 
+#: Tells "not passed" from ``None``, which clears the default blog.
+_UNSET: Any = object()
+
 
 class ChannelsResource:
     """Operations on connected social-media channels.
@@ -139,26 +142,38 @@ class ChannelsResource:
         *,
         metrics_sync_enabled: Optional[bool] = None,
         inbox_sync_enabled: Optional[bool] = None,
+        default_blog_id: Any = _UNSET,
     ) -> Dict[str, Any]:
-        """Update a channel's per-channel opt-ins (X only today).
+        """Update a channel's settings.
 
         X bills per read, so each kind of read is off by default and switched
         on per channel by its own field: ``metrics_sync_enabled`` for analytics
         and post likers, ``inbox_sync_enabled`` for direct messages and replies
         to the channel's posts. A value of ``inbox_sync_enabled`` set before
         2026-10-06 is not carried over; send it again to turn those reads back
-        on. Fields left as ``None`` are not sent.
+        on. Fields left as ``None`` are not sent. Both apply to X channels only.
+
+        ``default_blog_id`` is for Blogger channels only: the blog a post goes
+        to when it names none, such as one from an RSS feed. Pass a blog's id as
+        a string (from :meth:`options`), or ``None`` to clear it; leave it out
+        to keep the stored one. On any other platform it is rejected with 400.
+
         Requires a role that can manage channels; viewers get 403.
 
         Example::
 
             bp.channels.update("12", metrics_sync_enabled=True)
+
+            blogs = bp.channels.options("9")["items"]  # a Blogger channel
+            bp.channels.update("9", default_blog_id=blogs[0]["id"])
         """
         body: Dict[str, Any] = {}
         if metrics_sync_enabled is not None:
             body["metricsSyncEnabled"] = metrics_sync_enabled
         if inbox_sync_enabled is not None:
             body["inboxSyncEnabled"] = inbox_sync_enabled
+        if default_blog_id is not _UNSET:
+            body["defaultBlogId"] = default_blog_id
         return self._client._request("PATCH", f"/api/channels/{channel_id}", json=body)
 
     def health(self, channel_id: str) -> ChannelHealth:
@@ -190,12 +205,16 @@ class ChannelsResource:
         board_id: Optional[str] = None,
         audio_type: Optional[str] = None,
         probe: bool = False,
+        type: Optional[str] = None,
+        taxonomy: Optional[str] = None,
+        post_type: Optional[str] = None,
     ) -> ChannelOptions:
         """Get a channel's platform options, keyed by ``type``.
 
         Pinterest boards (or a board's sections with ``board_id``), YouTube
-        playlists, Tumblr blogs, Discord text channels, Threads places
-        (``q``), TikTok ``creator_info`` and Instagram music (``audio``). A
+        playlists, Tumblr and Blogger blogs, Discord text channels, Threads
+        places (``q``), TikTok ``creator_info``, Instagram music (``audio``) and
+        what a WordPress or WordPress.com site publishes (``type``). A
         platform without options answers ``{"type": None, "items": []}``.
 
         Instagram: with no ``q`` it lists trending tracks; ``q`` searches, and
@@ -207,6 +226,15 @@ class ChannelsResource:
         ``{"type": "audio", "unavailable": "facebook_required", "items": []}``,
         and ``unavailable: "disabled"`` means music is not available for this
         workspace right now.
+
+        WordPress and WordPress.com: ``type="types"`` lists what the site
+        publishes (each ``slug`` is a ``postType``), ``type="terms"`` with a
+        ``taxonomy`` lists its categories, tags or other terms, and
+        ``type="parents"`` lists the entries a nesting ``post_type`` can go
+        under. Without ``type`` it lists the categories.
+
+        Blogger: an item's ``id`` is what ``platformSpecific.blogger.blogId``
+        takes, and ``defaultId`` is the account's default blog, when one is set.
 
         When the platform refuses the channel's access (for example it was
         revoked), the call raises :class:`~bulkpublish.exceptions.ConflictError`
@@ -223,6 +251,13 @@ class ChannelsResource:
             audio_type: Instagram only: ``"music"`` (default) or
                 ``"original_sound"``. Any other value is read as ``"music"``.
             probe: Instagram only: report availability without searching.
+            type: WordPress and WordPress.com only: ``"types"``, ``"terms"`` or
+                ``"parents"``. Omitted lists the site's categories.
+            taxonomy: WordPress and WordPress.com, required with
+                ``type="terms"``: the taxonomy's slug, for example
+                ``"category"``, ``"post_tag"`` or ``"genre"``.
+            post_type: WordPress and WordPress.com, with ``type="parents"``:
+                the slug of a type whose entries nest (default ``"page"``).
 
         Example::
 
@@ -240,7 +275,7 @@ class ChannelsResource:
         return self._client._request(
             "GET",
             f"/api/channels/{channel_id}/options",
-            params=_options_params(q, board_id, audio_type, probe),
+            params=_options_params(q, board_id, audio_type, probe, type, taxonomy, post_type),
         )
 
 
@@ -286,7 +321,13 @@ class ChannelsResource:
 
 
 def _options_params(
-    q: Optional[str], board_id: Optional[str], audio_type: Optional[str], probe: bool
+    q: Optional[str],
+    board_id: Optional[str],
+    audio_type: Optional[str],
+    probe: bool,
+    type: Optional[str],
+    taxonomy: Optional[str],
+    post_type: Optional[str],
 ) -> Dict[str, Any]:
     params: Dict[str, Any] = {}
     if q is not None:
@@ -297,6 +338,12 @@ def _options_params(
         params["audioType"] = audio_type
     if probe:
         params["probe"] = "1"
+    if type is not None:
+        params["type"] = type
+    if taxonomy is not None:
+        params["taxonomy"] = taxonomy
+    if post_type is not None:
+        params["postType"] = post_type
     return params
 
 
@@ -344,13 +391,16 @@ class AsyncChannelsResource:
         *,
         metrics_sync_enabled: Optional[bool] = None,
         inbox_sync_enabled: Optional[bool] = None,
+        default_blog_id: Any = _UNSET,
     ) -> Dict[str, Any]:
-        """Update channel opt-ins — see :meth:`ChannelsResource.update`."""
+        """Update channel settings — see :meth:`ChannelsResource.update`."""
         body: Dict[str, Any] = {}
         if metrics_sync_enabled is not None:
             body["metricsSyncEnabled"] = metrics_sync_enabled
         if inbox_sync_enabled is not None:
             body["inboxSyncEnabled"] = inbox_sync_enabled
+        if default_blog_id is not _UNSET:
+            body["defaultBlogId"] = default_blog_id
         return await self._client._request("PATCH", f"/api/channels/{channel_id}", json=body)
 
     async def health(self, channel_id: str) -> ChannelHealth:
@@ -365,12 +415,15 @@ class AsyncChannelsResource:
         board_id: Optional[str] = None,
         audio_type: Optional[str] = None,
         probe: bool = False,
+        type: Optional[str] = None,
+        taxonomy: Optional[str] = None,
+        post_type: Optional[str] = None,
     ) -> ChannelOptions:
         """Get channel options — see :meth:`ChannelsResource.options`."""
         return await self._client._request(
             "GET",
             f"/api/channels/{channel_id}/options",
-            params=_options_params(q, board_id, audio_type, probe),
+            params=_options_params(q, board_id, audio_type, probe, type, taxonomy, post_type),
         )
 
     async def mentions(self, channel_id: str, *, q: str) -> MentionSearchResult:

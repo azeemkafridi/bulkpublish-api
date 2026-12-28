@@ -246,6 +246,12 @@ const PLATFORM_ENUM = z.enum([
   "shopify",
   "webflow",
   "dribbble",
+  "wordpress",
+  "wpcom",
+  "ghost",
+  "devto",
+  "blogger",
+  "lemmy",
 ]);
 
 // Every published platform has a single-network endpoint (src/network.ts), and
@@ -303,6 +309,12 @@ const POST_TYPE_OVERRIDES_SCHEMA = z
     shopify: z.enum(["article"]).optional().describe("Post type for the post's Shopify Blog destinations."),
     webflow: z.enum(["article"]).optional().describe("Post type for the post's Webflow CMS destinations."),
     dribbble: z.enum(["shot"]).optional().describe("Post type for the post's Dribbble destinations."),
+    wordpress: z.enum(["article"]).optional().describe("Post type for the post's WordPress destinations."),
+    wpcom: z.enum(["article"]).optional().describe("Post type for the post's WordPress.com destinations."),
+    ghost: z.enum(["article"]).optional().describe("Post type for the post's Ghost destinations."),
+    devto: z.enum(["article"]).optional().describe("Post type for the post's DEV destinations."),
+    blogger: z.enum(["article"]).optional().describe("Post type for the post's Blogger destinations."),
+    lemmy: z.enum(["post"]).optional().describe("Post type for the post's Lemmy destinations."),
   })
   .optional()
   .describe(
@@ -475,6 +487,69 @@ const DRIBBBLE_OPTIONS = z
   })
   .passthrough();
 
+const BODY_TITLE =
+  "When omitted, the first line of the post text becomes the title and is left out of the body, unless it is too long for one: then it is shortened for the title and kept in the body.";
+const ARTICLE_SLUG = "Address of the article: lowercase letters, numbers and hyphens. Made from the title when omitted.";
+
+// WordPress (a self-hosted site) and WordPress.com take the same options.
+const TERM_IDS = () => z.array(z.number().int().positive()).max(50);
+const WORDPRESS_OPTIONS = z
+  .object({
+    title: z.string().max(200).optional().describe(`Article title. ${BODY_TITLE}`),
+    status: z.enum(["publish", "draft", "pending", "private"]).optional().describe("publish (default) puts it live, draft saves it unpublished, pending leaves it for an editor to review, private shows it only to people signed in to the site who may read private posts. The destination reports published in every case."),
+    excerpt: z.string().max(1000).optional().describe("Summary shown on the site's listing pages."),
+    slug: z.string().max(200).optional().describe(ARTICLE_SLUG),
+    postType: z.string().max(32).optional().describe("post (default), page, or the slug of another type the site publishes: get_channel_options with type 'types' lists them. A type the site does not offer fails the destination."),
+    categoryIds: TERM_IDS().optional().describe("Category IDs: get_channel_options with type 'terms' and taxonomy 'category' lists them."),
+    tagIds: TERM_IDS().optional().describe("IDs of tags the site already has (taxonomy 'post_tag')."),
+    terms: z.record(z.string(), TERM_IDS()).optional().describe("Term IDs of any other taxonomy, by its slug: { \"genre\": [4, 9] }. Up to 20 taxonomies."),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Tags by name. One the site does not have yet is created. Used where the type takes tags, so not on a page."),
+    sticky: z.boolean().optional().describe("true keeps a post at the top of the blog. Ignored for other types."),
+    comments: z.enum(["open", "closed"]).optional().describe("Whether visitors can comment. The site's own setting applies when omitted."),
+    parentId: z.number().int().positive().optional().describe("The entry this one sits under, for types that nest, such as a page: get_channel_options with type 'parents' lists them."),
+  })
+  .passthrough();
+
+const GHOST_OPTIONS = z
+  .object({
+    title: z.string().max(255).optional().describe(`Post title. ${BODY_TITLE}`),
+    status: z.enum(["published", "draft"]).optional().describe("published (default), or draft to save the post in Ghost without publishing it. The destination still reports published."),
+    excerpt: z.string().max(300).optional().describe("Summary shown on the site."),
+    slug: z.string().max(200).optional().describe(ARTICLE_SLUG),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Tags on the post, by name."),
+  })
+  .passthrough();
+
+const DEVTO_OPTIONS = z
+  .object({
+    title: z.string().max(128).optional().describe(`Article title. ${BODY_TITLE}`),
+    description: z.string().max(300).optional().describe("Summary shown in feeds and link previews."),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Tags on the article. DEV takes 4, made of letters and digits: other characters are removed, they are lowercased, and the first 4 are used."),
+    canonicalUrl: z.string().max(2000).optional().describe("https address where the article was first published. DEV refuses one that another article already uses."),
+    series: z.string().max(200).optional().describe("Name of the series the article belongs to."),
+    draft: z.boolean().optional().describe("true saves the article unpublished on DEV. The destination still reports published. Default false."),
+  })
+  .passthrough();
+
+const BLOGGER_OPTIONS = z
+  .object({
+    title: z.string().max(200).optional().describe(`Post title. ${BODY_TITLE}`),
+    blogId: z.string().max(40).optional().describe("Which blog to publish on (list via get_channel_options), as a string. When omitted: the account's default blog, else its only one. With several blogs and no default the destination fails."),
+    labels: z.array(z.string().max(100)).max(20).optional().describe("Labels on the post."),
+    tags: z.array(z.string().max(100)).max(50).optional().describe("Another name for labels, which wins when both are set."),
+    draft: z.boolean().optional().describe("true saves the post as a draft on Blogger instead of publishing it. The destination still reports published, with no link. Default false."),
+  })
+  .passthrough();
+
+const LEMMY_OPTIONS = z
+  .object({
+    title: z.string().max(200).optional().describe(`Post title. ${BODY_TITLE}`),
+    community: z.string().optional().describe("The community: its name, or name@server for one on another server. The one chosen when connecting is used when omitted."),
+    url: z.string().max(2000).optional().describe("https address the post links to. When omitted, the post's first image is used; with a link, the image is not sent."),
+    nsfw: z.boolean().optional().describe("true marks the post as NSFW."),
+  })
+  .passthrough();
+
 /** Accept both the channel-id-keyed form and the flat form. */
 const channelKeyedOrFlat = <T extends z.ZodTypeAny>(inner: T) =>
   z.union([z.record(z.string(), inner), inner]);
@@ -488,7 +563,7 @@ const FIRST_COMMENT_SCHEMA = z
   .string()
   .optional()
   .describe(
-    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
+    "Text posted as a comment on the post right after it publishes, on every network the post goes to. To give one network its own first comment, set _firstComment inside that platform's key instead, e.g. { \"_firstComment\": \"Link in bio\", \"linkedin\": { \"_firstComment\": \"Read the article: https://example.com/a\" } }: the network's own text wins, and an empty or blank string there means no first comment on that network. Set per platform, never inside a channel-id key (refused). Supported on X, Instagram, Facebook, LinkedIn, YouTube, Threads, Bluesky, Mastodon, Telegram, TikTok and Discord; elsewhere (Pinterest, Google Business, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger, Lemmy) the post still publishes with no comment. TikTok: only on accounts with comments and insights turned on, once the video is public (not drafts or SELF_ONLY), max 1,200 characters. Discord: a message in the post's thread, or a reply to it, max 2,000 characters."
   );
 
 export const PLATFORM_SPECIFIC_SCHEMA = z
@@ -836,10 +911,40 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
       .describe(
         'Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Banking app onboarding", "tags": ["ui", "mobile"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels (another size is refused when the post is scheduled or published; drafts are not checked), only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.'
       ),
+    wordpress: channelKeyedOrFlat(WORDPRESS_OPTIONS)
+      .optional()
+      .describe(
+        'WordPress (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "How we roast our beans", "categoryIds": [4], "tags": ["coffee"] } }. A flat object applies to every WordPress channel on the post. The post becomes an entry on the self-hosted site: plain text up to 100,000 characters. Up to 20 files: images of 20 MB each and at most 5 videos of 200 MB each; the first image becomes the featured image and the rest follow the text. No first comments.'
+      ),
+    wpcom: channelKeyedOrFlat(WORDPRESS_OPTIONS)
+      .optional()
+      .describe(
+        'WordPress.com (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Three days in Lisbon", "tags": ["travel"] } }. A flat object applies to every WordPress.com channel on the post. The post becomes an entry on the blog: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the featured image. The options are the same as for wordpress. No first comments.'
+      ),
+    ghost: channelKeyedOrFlat(GHOST_OPTIONS)
+      .optional()
+      .describe(
+        'Ghost (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Notes on a quiet launch", "tags": ["launches"] } }. A flat object applies to every Ghost channel on the post. The post becomes a post on the site: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the feature image. It is not sent to members by email. No first comments.'
+      ),
+    devto: channelKeyedOrFlat(DEVTO_OPTIONS)
+      .optional()
+      .describe(
+        'DEV (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Paging without offsets", "tags": ["webdev", "database"] } }. A flat object applies to every DEV channel on the post. The post becomes an article: Markdown up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first becomes the cover. DEV shows the images from BulkPublish, so deleting a file from the media library removes it from the article. No first comments.'
+      ),
+    blogger: channelKeyedOrFlat(BLOGGER_OPTIONS)
+      .optional()
+      .describe(
+        'Blogger (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "Spring term dates", "labels": ["school"] } }. A flat object applies to every Blogger channel on the post. The post goes on a blog of the connected Google account: plain text up to 100,000 characters. Up to 20 images of 20 MB each, no video; the first goes above the text. Blogger shows the images from BulkPublish, so deleting a file from the media library removes it from the post. No first comments.'
+      ),
+    lemmy: channelKeyedOrFlat(LEMMY_OPTIONS)
+      .optional()
+      .describe(
+        'Lemmy (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { "12": { "title": "We open-sourced our backup tool", "community": "selfhosted@lemmy.world" } }. A flat object applies to every Lemmy channel on the post. The post goes to one community: a title, Markdown text up to 10,000 characters, and either a link or one image (up to 10 MB; only the first is used). No video, no first comments.'
+      ),
   })
   .optional()
   .describe(
-    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS and Dribbble nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
+    'Platform-specific settings, e.g. { "youtube": { "title": "…", "privacyStatus": "public" } }. Discord, Telegram, Tumblr, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy nest their options under the BulkPublish channel id, e.g. { "discord": { "12": { "channelId": "1090123456789012345" } } }. Full per-platform option lists (polls, quotes, tags, drafts, settings) are on each platform key; bad values are refused with 400 VALIDATION_ERROR. The first comment is _firstComment at the top level (every network) or inside a platform key (that network only).'
   );
 
 // Schedules take the same platformSpecific with looser checking. Values are
@@ -891,6 +996,12 @@ const PLATFORM_CONTENT_SCHEMA = z
     shopify: z.string().optional().describe("Article text published on Shopify Blog in place of content."),
     webflow: z.string().optional().describe("Article text published on Webflow CMS in place of content."),
     dribbble: z.string().optional().describe("Text published on Dribbble in place of content."),
+    wordpress: z.string().optional().describe("Article text published on WordPress in place of content."),
+    wpcom: z.string().optional().describe("Article text published on WordPress.com in place of content."),
+    ghost: z.string().optional().describe("Article text published on Ghost in place of content."),
+    devto: z.string().optional().describe("Article text published on DEV in place of content."),
+    blogger: z.string().optional().describe("Article text published on Blogger in place of content."),
+    lemmy: z.string().optional().describe("Text published on Lemmy in place of content."),
   })
   .optional()
   .describe(
@@ -1193,16 +1304,26 @@ export const TOOL_OUTPUT_SCHEMAS: Record<string, Record<string, z.ZodTypeAny>> =
   // GET /api/labels answers with a bare array, which attachStructured wraps.
   list_labels: { items: sArr(LABEL_SHAPE).describe("The workspace's labels. id is what the labels input of create_post takes.") },
   get_channel_options: {
-    type: sStr().describe("boards, sections, playlists, blogs, channels, locations, creator_info or audio."),
+    type: sStr().describe("boards, sections, playlists, blogs, channels, locations, creator_info, audio, types, terms, parents or categories."),
     items: sArr({
-      id: sNum().describe("The option's ID, for the matching platformSpecific field."),
+      id: sNum().describe("The option's ID, for the matching platformSpecific field. WordPress post types have a slug instead."),
       name: sStr().describe("The option's name."),
       title: sStr().describe("Instagram audio: the track title."),
       artist: sStr().describe("Instagram audio: the artist, when known."),
       coverUrl: sStr().describe("Instagram audio: the track's artwork, when it has one. The link expires."),
       durationMs: sNum().describe("Instagram audio: the track's length in milliseconds, when known."),
       previewUrl: sStr().describe("Instagram audio: a short listening link, when there is one."),
+      slug: sStr().describe("WordPress and WordPress.com post types: what postType takes."),
+      parent: sNum().describe("WordPress and WordPress.com: the ID of the entry above this one, when there is one."),
+      hierarchical: sBool().describe("WordPress and WordPress.com post types: entries can sit under one another (parentId)."),
+      thumbnail: sBool().describe("WordPress and WordPress.com post types: the type takes a featured image."),
+      taxonomies: sArr({
+        slug: sStr().describe("The taxonomy's slug, for the taxonomy input."),
+        name: sStr().describe("The taxonomy's name."),
+        hierarchical: sBool().describe("Whether its terms nest."),
+      }).describe("WordPress and WordPress.com post types: what entries can be filed under."),
     }).describe("The options of that type. Use an item's id in the matching platformSpecific field (for Instagram audio, platformSpecific.instagram.audio.audioId)."),
+    defaultId: sStr().describe("Blogger: the account's default blog, when one is set and the account still has it."),
     info: sObj({
       nickname: sStr().describe("TikTok: the creator's display name."),
       avatarUrl: sStr().describe("TikTok: address of the creator's picture."),
@@ -1773,7 +1894,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnn> = {
   update_hashtag_group: { title: "Update hashtag group", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "PATCH; overwrites the group's name or hashtags." },
   update_template: { title: "Update post template", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "PUT /api/templates/{id}; overwrites the template's text or setup." },
   update_calendar_note: { title: "Update calendar note", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "PATCH; overwrites the note." },
-  update_channel: { title: "Update channel sync settings", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true, why: "PATCH /api/channels/{id}. Overwrites the channel's X sync switches (previous value not kept, so destructive under the review definition). Turning one on makes BulkPublish read from X on that channel's behalf, which is billed per read, so open world. Same values twice is a no-op. Never connects, disconnects or deletes a channel." },
+  update_channel: { title: "Update channel settings", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true, why: "PATCH /api/channels/{id}. Overwrites the channel's X sync switches or a Blogger account's default blog (previous value not kept, so destructive under the review definition). Turning one on makes BulkPublish read from X on that channel's behalf, which is billed per read, so open world. Same values twice is a no-op. Never connects, disconnects or deletes a channel." },
   update_channel_set: { title: "Update channel set", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false, why: "PATCH; overwrites the set's name or members." },
   update_schedule: { title: "Update recurring schedule", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true, why: "PATCH; overwrites the rule that generates future public posts." },
   update_rss_feed: { title: "Update RSS feed", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true, why: "PATCH; overwrites the feed URL or target channels for future auto-publishing." },
@@ -1883,7 +2004,7 @@ function networkOptionsSummary(network: Network): string {
     parts.push(`${N} post types (postTypeOverrides.${network}): ${types.join(", ")}.`);
   }
   let opts = bare(bare(PLATFORM_SPECIFIC_SCHEMA)?.shape?.[network]);
-  // Discord, Telegram, Tumblr, Snapchat, Dribbble and the article destinations accept the
+  // Discord, Telegram, Tumblr, Snapchat, Dribbble, Lemmy and the article destinations accept the
   // options flat or keyed by channel id; the flat object carries the keys.
   if (opts && !opts.shape && Array.isArray(opts.options)) {
     opts = opts.options.map(bare).find((o) => o?.shape);
@@ -1989,7 +2110,7 @@ function buildServer(
     abort_multipart_upload: "a chunked upload should be cancelled and its stored parts freed.",
     list_channel_sets: "the user wants their saved channel groups (channel sets).",
     create_channel_set: "the user wants to save a group of channels for one-click targeting.",
-    update_channel: "the user wants to turn analytics sync or direct-message/reply reading on or off for an X channel.",
+    update_channel: "the user wants to turn analytics sync or direct-message/reply reading on or off for an X channel, or to choose a Blogger account's default blog.",
     update_channel_set: "the user wants to rename a channel set or change its channels.",
     delete_channel_set: "the user wants to remove a saved channel set.",
     list_rss_feeds: "the user wants their RSS autopost feeds.",
@@ -3996,7 +4117,8 @@ server.registerTool(
 server.registerTool(
   "get_channel_options",
   {
-    description: "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr blogs, Discord text channels, Threads location search, Instagram music for Reels. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. " +
+    description: "Get platform-specific options for a channel: Pinterest boards (or, with boardId, that board's sections), YouTube playlists, Tumblr and Blogger blogs, Discord text channels, Threads location search, Instagram music for Reels, and a WordPress or WordPress.com site's post types, terms and parent pages. Returns type (which kind of option came back) and items, each with an id and a name; a TikTok channel returns info instead of items, and Instagram music items carry title, artist, coverUrl, durationMs and previewUrl instead of name. " +
+      "Blogger: an item's id is what platformSpecific.blogger.blogId takes, and defaultId is the account's default blog. WordPress and WordPress.com: type 'types' lists what the site publishes (each slug is a postType, with the taxonomies it can be filed under), 'terms' with a taxonomy lists its categories or tags, 'parents' lists what a page can sit under; with no type it lists the categories. " +
       "Instagram: with no q it lists trending tracks, q searches; pass an item's id as platformSpecific.instagram.audio.audioId. Music needs an account connected through Facebook: any other Instagram channel answers { type: 'audio', unavailable: 'facebook_required', items: [] } (reconnect it with Facebook), and unavailable 'disabled' means music is not available for this workspace right now. " +
       "When the platform refuses the channel's access (for example it was revoked), the call fails with 409 CHANNEL_NEEDS_RECONNECT and the channel is usually flagged needsReconnect too: ask the user to reconnect it from the Channels page.",
     inputSchema: {
@@ -4014,14 +4136,29 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("Instagram only: true only reports whether the account can add music ({ type: 'audio', items: [] }, or the unavailable answer), without searching."),
+      type: z
+        .enum(["types", "terms", "parents"])
+        .optional()
+        .describe("WordPress and WordPress.com only: what to list. 'types': what the site publishes. 'terms': one taxonomy's terms (needs taxonomy). 'parents': the entries a nesting type can go under. Omitted: the categories."),
+      taxonomy: z
+        .string()
+        .optional()
+        .describe("WordPress and WordPress.com, required with type 'terms': the taxonomy's slug, for example category, post_tag or genre. An invalid or missing slug returns 400."),
+      postType: z
+        .string()
+        .optional()
+        .describe("WordPress and WordPress.com, with type 'parents': the slug of a type whose entries nest. Default page."),
     },
   },
-  async ({ channelId, q, boardId, audioType, probe }) => {
+  async ({ channelId, q, boardId, audioType, probe, type, taxonomy, postType }) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (boardId) params.set("boardId", boardId);
     if (audioType) params.set("audioType", audioType);
     if (probe) params.set("probe", "1");
+    if (type) params.set("type", type);
+    if (taxonomy) params.set("taxonomy", taxonomy);
+    if (postType) params.set("postType", postType);
     const qs = params.toString();
     const res = await api("GET", `/api/channels/${channelId}/options${qs ? `?${qs}` : ""}`);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
@@ -4035,19 +4172,26 @@ server.registerTool(
 server.registerTool(
   "update_channel",
   {
-    description: "Change a connected channel's sync settings. Both switches apply to X channels only, where every read is billed, and each is off until turned on: metricsSyncEnabled turns on analytics sync (at most once every 7 days) and the list of people who liked a post; inboxSyncEnabled turns on direct messages and replies to the channel's posts. Send at least one. On a channel of any other platform the call succeeds but changes nothing. Needs a role that can manage channels (owner, admin, approver). Does not connect, reconnect or remove a channel.",
+    description: "Change a connected channel's settings. Two switches apply to X channels only, where every read is billed, and each is off until turned on: metricsSyncEnabled turns on analytics sync (at most once every 7 days) and the list of people who liked a post; inboxSyncEnabled turns on direct messages and replies to the channel's posts. On a channel of any other platform they change nothing. defaultBlogId sets a Blogger account's default blog, used by every post that names no blog, and is refused on any other platform. Send at least one setting. Needs a role that can manage channels (owner, admin, approver). Does not connect, reconnect or remove a channel.",
     inputSchema: {
       channelId: z.number().describe("The channel ID (from list_channels)."),
       metricsSyncEnabled: z.boolean().optional().describe("X only. Turn analytics sync and liker lists on or off. Omit to leave unchanged."),
       inboxSyncEnabled: z.boolean().optional().describe("X only. Turn reading direct messages and replies on or off. Omit to leave unchanged."),
+      defaultBlogId: z
+        .string()
+        .regex(/^[0-9]{1,40}$/)
+        .nullable()
+        .optional()
+        .describe("Blogger only. The blog a post goes to when it names none, as an id from get_channel_options on that channel. null clears it. Omit to leave unchanged."),
     },
   },
-  async ({ channelId, metricsSyncEnabled, inboxSyncEnabled }) => {
+  async ({ channelId, metricsSyncEnabled, inboxSyncEnabled, defaultBlogId }) => {
     const body: Record<string, unknown> = {};
     if (metricsSyncEnabled !== undefined) body.metricsSyncEnabled = metricsSyncEnabled;
     if (inboxSyncEnabled !== undefined) body.inboxSyncEnabled = inboxSyncEnabled;
+    if (defaultBlogId !== undefined) body.defaultBlogId = defaultBlogId;
     if (Object.keys(body).length === 0) {
-      return { content: [{ type: "text" as const, text: "Error: send metricsSyncEnabled, inboxSyncEnabled, or both." }] };
+      return { content: [{ type: "text" as const, text: "Error: send metricsSyncEnabled, inboxSyncEnabled or defaultBlogId." }] };
     }
     const res = await api("PATCH", `/api/channels/${channelId}`, body);
     return { content: [{ type: "text" as const, text: formatResponse(res) }] };
@@ -5617,7 +5761,7 @@ if (!HIDE_BILLING_TOOLS) {
   server.registerTool(
     "list_post_comments",
     {
-      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS and Dribbble have no comment access and say so in a notice.",
+      description: "List the comments and reactions on one published post, per channel, read from each platform. Each channel's entry has its postPlatformId and each comment its id, which reply_to_comment and moderate_comment take, plus commentActions listing the actions that channel supports. TikTok comments can be read, answered and moderated (like, unlike, hide, unhide, delete) once comments and insights are enabled for that TikTok account on the Channels page; until then its entry says so in a notice. Pinterest, Google Business, Telegram, Snapchat, Shopify Blog, Webflow CMS, Dribbble, WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy have no comment access and say so in a notice.",
       inputSchema: {
         postId: z.number().describe("The post id."),
         commentsLimit: z.number().optional().describe("Max comments per channel (default 25, max 100)."),
@@ -5736,7 +5880,7 @@ export function createServerFactory(
  * The servers of one single-network endpoint (/mcp/instagram, …).
  *
  * Every network of a profile shares ONE registry (buildServer with
- * forNetworks), built the first time any of them is asked for: eighteen
+ * forNetworks), built the first time any of them is asked for: twenty-four
  * registries of their own cost about 130 MB and three seconds of start-up. What
  * differs per network is applied per server instead: the name, title and
  * instructions it introduces itself with, its listing (networkListing), and the
@@ -5836,7 +5980,7 @@ function factoryOver(
 /**
  * Every tools/call on a network's server runs under that network, and a tool
  * the shared registry holds but this network does not serve (update_channel
- * anywhere but X) is answered as unavailable. Installed before tasks, which
+ * anywhere but X and Blogger) is answered as unavailable. Installed before tasks, which
  * wrap this handler, so a call run as a task keeps its network too.
  */
 function runCallsOnNetwork(server: McpServer, network: Network, listTools: () => Promise<Tool[]>): void {

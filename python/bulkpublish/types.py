@@ -337,9 +337,16 @@ class ChannelOptionItem(TypedDict, total=False):
     ``audio``) sends ``title`` and may send ``artist``, ``coverUrl``,
     ``durationMs`` and ``previewUrl`` (a short listening link) instead of
     ``name``. Threads places may carry ``address``.
+
+    On WordPress and WordPress.com ``id`` is an ``int``, and ``parent`` is the
+    id of the entry above it, when there is one. Items of ``type`` ``types``
+    have no ``id``: ``slug`` is what ``postType`` takes, ``hierarchical`` says
+    its entries can sit under one another, ``thumbnail`` that it takes a
+    featured image, and ``taxonomies`` lists what entries can be filed under
+    (``slug``, ``name``, ``hierarchical``).
     """
 
-    id: str
+    id: Any  # str; int on WordPress and WordPress.com
     name: str
     address: str
     title: str
@@ -347,15 +354,24 @@ class ChannelOptionItem(TypedDict, total=False):
     coverUrl: str
     durationMs: int
     previewUrl: str
+    slug: str
+    parent: int
+    hierarchical: bool
+    thumbnail: bool
+    taxonomies: List[Dict[str, Any]]
 
 
 class ChannelOptions(TypedDict, total=False):
     """Response from ``GET /api/channels/{id}/options``.
 
     ``type`` is ``boards`` / ``sections`` (Pinterest), ``playlists``
-    (YouTube), ``blogs`` (Tumblr), ``channels`` (Discord), ``locations``
-    (Threads), ``creator_info`` (TikTok, see ``info``), ``audio`` (Instagram
-    music), or ``None`` for a platform without options.
+    (YouTube), ``blogs`` (Tumblr and Blogger), ``channels`` (Discord),
+    ``locations`` (Threads), ``creator_info`` (TikTok, see ``info``), ``audio``
+    (Instagram music), ``types`` / ``terms`` / ``parents`` / ``categories``
+    (WordPress and WordPress.com), or ``None`` for a platform without options.
+
+    ``defaultId`` is Blogger only: the default blog set for the account, when it
+    still has it.
 
     ``unavailable`` is ``True`` on Threads until the account has granted
     location tagging. On Instagram it is ``"facebook_required"`` when the
@@ -366,6 +382,7 @@ class ChannelOptions(TypedDict, total=False):
 
     type: Optional[str]
     items: List[ChannelOptionItem]  # absent when type is "creator_info"
+    defaultId: str  # Blogger only
     info: Dict[str, Any]  # TikTok only
     unavailable: Any  # bool (Threads) or str (Instagram)
 

@@ -48,6 +48,12 @@ export const NETWORK_NAMES = {
   shopify: "Shopify Blog",
   webflow: "Webflow CMS",
   dribbble: "Dribbble",
+  wordpress: "WordPress",
+  wpcom: "WordPress.com",
+  ghost: "Ghost",
+  devto: "DEV",
+  blogger: "Blogger",
+  lemmy: "Lemmy",
 } as const;
 
 export type Network = keyof typeof NETWORK_NAMES;
@@ -100,7 +106,10 @@ type ToolRule = {
 };
 
 // Networks with no comment access (list_post_comments says so per network).
-const NO_COMMENTS: readonly Network[] = ["pinterest", "gmb", "telegram", "snapchat", "shopify", "webflow", "dribbble"];
+const NO_COMMENTS: readonly Network[] = [
+  "pinterest", "gmb", "telegram", "snapchat", "shopify", "webflow", "dribbble",
+  "wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy",
+];
 
 const csv = (v: unknown): unknown[] =>
   typeof v === "string" ? v.split(",").map((s) => s.trim()).filter((s) => s !== "") : [];
@@ -141,7 +150,7 @@ export const NETWORK_TOOLS: Readonly<Record<string, ToolRule>> = {
   view_channels: { note: `${LIMITED} Only {N} accounts are shown.` },
   get_channel_options: CHANNEL_ARG,
   get_channel_health: CHANNEL_ARG,
-  update_channel: { ...CHANNEL_ARG, only: ["x"] },
+  update_channel: { ...CHANNEL_ARG, only: ["x", "blogger"] },
   search_mentions: { ...CHANNEL_ARG, only: ["x", "bluesky", "mastodon", "linkedin", "facebook", "instagram"] },
   // Writing posts
   compose_post: { note: `${LIMITED} Only {N} accounts are offered.` },
