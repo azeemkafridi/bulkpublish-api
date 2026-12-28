@@ -6,7 +6,7 @@ Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unre
 
 - **New platform: `dribbble`.** The post becomes a shot on the connected Dribbble account. It is opening in stages: `GET /api/platforms` includes it once your organization can connect it, on the Channels page.
 - **`platformSpecific.dribbble`**: `title` (up to 120 characters; without one, the first line of the text becomes it) and `tags` (up to 50 accepted, the first 12 used). Keyed by channel id, or flat for every Dribbble channel.
-- The only post type is `shot`; `post` is not accepted. An image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels. Only the first image is used, and video is not supported. Text up to 5,000 characters.
+- The only post type is `shot`; `post` is not accepted. An image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels; another size is rejected with 400 `VALIDATION_ERROR` when the post is scheduled or published (drafts are not checked), or, if its size is not known then, fails that destination with the reason. Only the first image is used, and video is not supported. Text up to 5,000 characters.
 - Dribbble shows a shot to other people only from a Designer Account. From any other account only its owner sees it, while the destination still reports `published`.
 - First comments, threads, comments and metrics are not available on it.
 - MCP: Dribbble in the tool inputs, a `post_to_dribbble` prompt, and its own single-network endpoint, `https://mcp.bulkpublish.com/mcp/dribbble`, the 18th. The MCP README's prompt list also gains `post_to_shopify` and `post_to_webflow`, which it had left out.

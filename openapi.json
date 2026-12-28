@@ -1520,7 +1520,7 @@
           },
           "dribbble": {
             "type": "object",
-            "description": "Keyed by BulkPublish channel id (e.g. \"12\"), or flat to apply to every Dribbble channel on the post. The fields below are those of the inner object. Publishes the post as a shot. A shot needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels; an image of another size fails that destination with the reason. Only the first image is used. The rest of the post text becomes the description, one paragraph per line. Dribbble shows a shot to other people only when the account is a Designer Account; from any other account it is published and visible to its owner alone, and the destination still reports `published`.",
+            "description": "Keyed by BulkPublish channel id (e.g. \"12\"), or flat to apply to every Dribbble channel on the post. The fields below are those of the inner object. Publishes the post as a shot. A shot needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels. When the post is scheduled or published, an image of another size is rejected with 400 VALIDATION_ERROR; if its size is not known then, that destination fails with the reason instead. Only the first image is used. The rest of the post text becomes the description, one paragraph per line. Dribbble shows a shot to other people only when the account is a Designer Account; from any other account it is published and visible to its owner alone, and the destination still reports `published`.",
             "properties": {
               "title": {
                 "type": "string",

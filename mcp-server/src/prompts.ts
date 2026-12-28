@@ -207,7 +207,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
   dribbble: {
     label: "Dribbble",
     guide: () =>
-      "The post becomes a shot. It needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels: check the size before scheduling, since another size fails. Only the first image is used, and there is no video. Text up to 5,000 characters becomes the description. " +
+      "The post becomes a shot. It needs an image (JPG, PNG or GIF, up to 8 MB) of exactly 400×300, 800×600 or 1600×1200 pixels: check the size first, since another size is refused when the post is scheduled or published (a draft is not checked). Only the first image is used, and there is no video. Text up to 5,000 characters becomes the description. " +
       "Options go under the BulkPublish channel id: platformSpecific.dribbble = { \"<channelId>\": { title, tags } } (or flat). `title` is up to 120 characters; without it the first line of the text becomes it. The first 12 `tags` are used. " +
       "Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and the post still reports published, so tell the user. No threads, first comment, comments or metrics.",
   },

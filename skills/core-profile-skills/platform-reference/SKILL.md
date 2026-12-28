@@ -606,6 +606,6 @@ Keyed by **channel ID** (a flat object applies to every Dribbble channel).
 | `title` | Up to 120 characters. When omitted, the first line of the text becomes the title and is left out of the description. A shot with neither fails. |
 | `tags` | Array of up to 50 strings, up to 100 characters each. Dribbble takes 12, so the first 12 are used. |
 
-**Text:** plain text, up to 5,000 characters. It becomes the description, one paragraph per line. **Media:** an image is **required** (jpg, png, gif, max 8MB), at exactly 400×300, 800×600 or 1600×1200 pixels; another size fails that destination with the reason. Only the first image is used. No video.
+**Text:** plain text, up to 5,000 characters. It becomes the description, one paragraph per line. **Media:** an image is **required** (jpg, png, gif, max 8MB), at exactly 400×300, 800×600 or 1600×1200 pixels. Another size is rejected with `400 VALIDATION_ERROR` when the post is scheduled or published (a draft can still be saved with it); if the size is not known then, that destination fails with the reason instead. Only the first image is used. No video.
 
 **Gotchas:** Dribbble shows a shot to other people only when the account is a **Designer Account**. From any other account only its owner can see it, and the destination still reports `published`. Options sent outside `platformSpecific.dribbble` are ignored. `_firstComment` and threads are NOT supported. There are no comments to read, no metrics and no channel options to list.

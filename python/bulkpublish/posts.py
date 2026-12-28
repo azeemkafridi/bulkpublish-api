@@ -415,8 +415,11 @@ class PostsResource:
                 - **dribbble**: Optional: ``title`` (max 120 chars; defaults to the first
                   line of the text, which is then left out of the description), ``tags``
                   (up to 50 strings of 100 chars; the first 12 are used). An image is
-                  required (jpg, png or gif, max 8 MB) at exactly 400×300, 800×600 or 1600×1200;
-                  only the first is used, and there is no video.
+                  required (jpg, png or gif, max 8 MB) at exactly 400×300, 800×600 or 1600×1200:
+                  another size is rejected with a 400 ``VALIDATION_ERROR`` when the post is
+                  scheduled or published (drafts are not checked), or fails that
+                  destination if its size is not known then. Only the first image is used,
+                  and there is no video.
                   Dribbble shows a shot to other people only from a Designer Account:
                   from any other account only its owner sees it, and the destination
                   still reports ``published``. First comments are not supported.

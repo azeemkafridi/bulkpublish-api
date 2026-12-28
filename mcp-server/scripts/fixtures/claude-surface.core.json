@@ -1765,7 +1765,7 @@
                 ]
               },
               "dribbble": {
-                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels, only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
+                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels (another size is refused when the post is scheduled or published; drafts are not checked), only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
                 "anyOf": [
                   {
                     "type": "object",
@@ -10073,7 +10073,7 @@
                 ]
               },
               "dribbble": {
-                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels, only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
+                "description": "Dribbble (opening in stages, so not every organization has it) options, nested under the BulkPublish channel id: { \"12\": { \"title\": \"Banking app onboarding\", \"tags\": [\"ui\", \"mobile\"] } }. A flat object applies to every Dribbble channel on the post. The post becomes a shot: an image is required (JPG, PNG or GIF, up to 8 MB) at exactly 400×300, 800×600 or 1600×1200 pixels (another size is refused when the post is scheduled or published; drafts are not checked), only the first is used, no video; text up to 5,000 characters becomes the description. Other people see the shot only when the account is a Dribbble Designer Account; otherwise only its owner does, and it still reports published. No first comments.",
                 "anyOf": [
                   {
                     "type": "object",
