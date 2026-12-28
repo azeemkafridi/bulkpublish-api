@@ -119,11 +119,11 @@ Every value `postTypeOverrides` accepts; the first is the default.
 **platformSpecific options:**
 - `replySettings` — who can reply (single post and first post of a thread)
 - `poll` — `{ options: 2-4 strings of 1-25 chars, durationMinutes: 5-10080 }`; not with media or `quoteId`
-- `quoteId` — post to quote (numeric ID or x.com status URL); not with `poll`. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may go through
+- `quoteId` — post to quote (numeric ID or x.com status URL); not with `poll`. X now refuses most quote posts sent through its API: a post by the same account goes through, one that mentions it may, and any other fails
 - `communityId` — post into an X Community (numeric ID or `https://x.com/i/communities/<id>`; the account must be a member); `shareWithFollowers` — boolean, also show it to followers
 - `isAiGenerated` — boolean, `true` discloses to X that the post contains AI-generated media (single post, first post of a thread, and every later part that carries media; not on a repost). Set it only when the user says the content was made with AI
 
-**Media specs:** Image max 5MB (jpg/png/gif/webp), max 4. Video max 512MB (mp4/mov), max 1, up to 140s (up to 4 hours with X Premium; X checks this, BulkPublish does not).
+**Media specs:** Image max 5MB (jpg/png/webp), max 20, or one animated GIF on its own (max 15MB). Video max 512MB (mp4/mov), max 1, up to 140s (up to 4 hours with X Premium; X checks this, BulkPublish does not).
 
 ---
 
@@ -342,7 +342,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 - `ctaUrl` — CTA destination URL (not needed for CALL)
 - `eventTitle` — event title (required for event type)
 - `startDate` / `endDate` — `YYYY-MM-DD` format
-- `startTime` / `endTime` — `HH:MM` format; Google needs both, with both dates
+- `startTime` / `endTime` — `HH:MM` format; optional, both or neither. Both dates are required
 - `couponCode` — offer coupon code
 - `redeemOnlineUrl` — offer redemption URL
 - `termsConditions` — offer terms text

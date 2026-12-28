@@ -9,8 +9,9 @@ Spec + guides + MCP descriptions + skills (folded into the unreleased version). 
 - A Tumblr reblog with an uploaded video is refused, because Tumblr does not take one.
 - `platformSpecific.threads.quotePostId` now works on a thread (first post). It was accepted and ignored.
 - Shopify Blog: images after the first now follow the text. They were left out.
-- `platformSpecific.x.quoteId`: X now refuses most quote posts sent through its API.
-- Google Business events and offers need all four of `startDate`, `startTime`, `endDate` and `endTime`.
+- `platformSpecific.x.quoteId`: X now refuses most quote posts sent through its API. A post by the same account can still be quoted.
+- **Animated GIFs post on X.** They were uploaded as photos, and X refused the post ("Your media IDs are invalid"). A GIF must be the only file on the post, up to 15MB.
+- Google Business events and offers need `eventTitle`, `startDate` and `endDate`. `startTime` and `endTime` are optional: send both or neither.
 - Snapchat `overlayText` is one line; a line break is sent as a space.
 
 ## 2026-12-28: Posts on your own website

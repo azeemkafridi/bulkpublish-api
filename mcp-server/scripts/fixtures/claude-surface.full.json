@@ -455,7 +455,7 @@
                     "type": "string"
                   },
                   "startTime": {
-                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates.",
+                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts. Optional: send it with endTime, or neither.",
                     "type": "string"
                   },
                   "endDate": {
@@ -566,7 +566,7 @@
                     ]
                   },
                   "quoteId": {
-                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes.",
+                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: a post by the same account is accepted, one that mentions it may be, and any other quote fails when the post publishes.",
                     "type": "string"
                   },
                   "communityId": {
@@ -12877,7 +12877,7 @@
                     "type": "string"
                   },
                   "startTime": {
-                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates.",
+                    "description": "Start time, HH:MM in 24-hour time. Event and offer posts. Optional: send it with endTime, or neither.",
                     "type": "string"
                   },
                   "endDate": {
@@ -12988,7 +12988,7 @@
                     ]
                   },
                   "quoteId": {
-                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes.",
+                    "description": "The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: a post by the same account is accepted, one that mentions it may be, and any other quote fails when the post publishes.",
                     "type": "string"
                   },
                   "communityId": {

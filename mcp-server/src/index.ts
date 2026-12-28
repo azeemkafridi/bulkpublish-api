@@ -633,7 +633,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         ctaUrl: z.string().optional().describe("Link the call-to-action button opens. Not used with CALL. Never shortened; gets the workspace's automatic UTM tags when those are on."),
         eventTitle: z.string().optional().describe("Title of the event or offer. Used with postTypeOverrides.gmb of 'event' or 'offer'."),
         startDate: z.string().optional().describe("Start date, YYYY-MM-DD. Event and offer posts."),
-        startTime: z.string().optional().describe("Start time, HH:MM in 24-hour time. Event and offer posts need it, with endTime and both dates."),
+        startTime: z.string().optional().describe("Start time, HH:MM in 24-hour time. Event and offer posts. Optional: send it with endTime, or neither."),
         endDate: z.string().optional().describe("End date, YYYY-MM-DD. Event and offer posts."),
         endTime: z.string().optional().describe("End time, HH:MM in 24-hour time. Event and offer posts."),
         couponCode: z.string().optional().describe("Offer posts only: the coupon code shown to customers."),
@@ -677,7 +677,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
           })
           .optional()
           .describe("Adds a poll. Cannot be combined with media or quoteId. On a thread it goes on the first post."),
-        quoteId: z.string().optional().describe("The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: only a post by the same account, or one that mentions it, may be accepted, and any other quote fails when the post publishes."),
+        quoteId: z.string().optional().describe("The post to quote: its numeric ID or its x.com / twitter.com status URL. Cannot be combined with poll. On a thread it applies to the first post. X now refuses most quote posts sent through its API: a post by the same account is accepted, one that mentions it may be, and any other quote fails when the post publishes."),
         communityId: z.string().optional().describe("Posts into an X Community: its numeric ID or its https://x.com/i/communities/<id> URL. The account must be a member."),
         shareWithFollowers: z.boolean().optional().describe("With communityId, also shows the post to your followers (default false). Ignored without communityId."),
         isAiGenerated: z
