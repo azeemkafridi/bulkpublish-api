@@ -18,8 +18,6 @@ import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
 import {
   registerAppTool,
   registerAppResource,
@@ -28,6 +26,7 @@ import {
 import { WIDGET_HTML } from "./ui/widgets.generated.js";
 import { installTasks, MemoryTaskStore, type TaskStore } from "./tasks.js";
 import { registerPrompts } from "./prompts.js";
+import { fetchPublicUrl } from "./caller-fetch.js";
 import { rememberMediaTypes, knownMediaTypes } from "./media-types.js";
 
 const MIME_TYPES: Record<string, string> = {
@@ -70,67 +69,12 @@ function sniffMime(head: Uint8Array): string | undefined {
 // is cut off instead of buffered whole.
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 
-// Addresses a hosted server must never fetch for a caller: its own machine,
-// the private networks it sits on (the database, the cache, the other
-// containers) and the cloud metadata address.
-function isPrivateAddress(ip: string): boolean {
-  const v = ip.toLowerCase();
-  if (isIP(v) === 6) {
-    // IPv4-mapped, in either spelling: URL parsing turns [::ffff:127.0.0.1]
-    // into [::ffff:7f00:1].
-    const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateAddress(mapped[1]);
-    const hex = v.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-    if (hex) {
-      const hi = parseInt(hex[1], 16), lo = parseInt(hex[2], 16);
-      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
-    }
-    // Other embeddings of an IPv4 address (NAT64, 6to4, IPv4-compatible) are
-    // refused outright rather than decoded; no media host needs them.
-    if (v.startsWith("64:ff9b:") || v.startsWith("2002:") || /^::[0-9a-f]{1,4}:[0-9a-f]{1,4}$/.test(v)) return true;
-    return (
-      v === "::" || v === "::1" ||
-      v.startsWith("fc") || v.startsWith("fd") || // unique local
-      /^fe[89ab]/.test(v) || // link-local
-      v.startsWith("ff") // multicast
-    );
-  }
-  const [a, b] = v.split(".").map(Number);
-  return (
-    a === 0 || a === 10 || a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) || // carrier-grade NAT
-    (a === 169 && b === 254) || // link-local, incl. cloud metadata
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    a >= 224 // multicast and reserved
-  );
-}
-
-// fetch for a caller-supplied link. Hosted, every hop (redirects are followed
-// by hand, at most 20 as fetch itself allows) must be http(s) and resolve only to public
-// addresses, so neither a link nor a redirect can reach our internal network.
+// fetch for a caller-supplied link. Hosted, every hop goes through
+// fetchPublicUrl (src/caller-fetch.ts): public addresses only, checked where
+// the socket connects, and nothing of this server beyond its web ports.
 // Locally the caller is fetching from their own machine, and may mean to.
 async function fetchCallerUrl(link: string, hosted: boolean): Promise<Response> {
-  if (!hosted) return fetch(link);
-  let current = new URL(link);
-  for (let hop = 0; hop <= 20; hop++) {
-    if (current.protocol !== "https:" && current.protocol !== "http:") {
-      throw new Error("only http and https links can be downloaded");
-    }
-    const host = current.hostname.replace(/^\[|\]$/g, "");
-    const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
-    if (addrs.length === 0 || addrs.some((x) => isPrivateAddress(x.address))) {
-      throw new Error("that address is not reachable from here");
-    }
-    const res = await fetch(current, { redirect: "manual" });
-    const next = res.headers.get("location");
-    if (res.status >= 300 && res.status < 400 && next) {
-      current = new URL(next, current);
-      continue;
-    }
-    return res;
-  }
-  throw new Error("too many redirects");
+  return hosted ? fetchPublicUrl(link) : fetch(link);
 }
 
 async function readCapped(res: Response): Promise<Uint8Array<ArrayBuffer>> {
