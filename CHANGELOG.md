@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-29: Hosted MCP server, media links
+
+MCP **1.70.0** (folded into the unreleased version)
+
+- `upload_media` with a link, on the hosted server: the file is downloaded only from public addresses, and only on the standard web ports (80 and 443). A link on another port answers "only links on the standard web ports (80 and 443) can be downloaded"; upload the file itself instead, or serve it on a standard port. Redirects are checked the same way at every step. A server you run yourself is unchanged.
+
 ## 2026-12-28: Checks and notes that match what the networks take
 
-Spec + guides + MCP descriptions + skills (folded into the unreleased version). **Hold until the app change is live.**
+Spec + guides + MCP descriptions + skills (folded into the unreleased version). Live in the app since 2026-12-29.
 
 - **A thread part with media the network cannot take is refused** (`400 VALIDATION_ERROR` when scheduled or published). On X, Bluesky and Mastodon a part takes photos (up to 20 on X, 4 on the others) or one video. Bluesky used to publish the photos and leave the video out.
 - **The size of a Bluesky video is checked before publishing**: up to 300MB.
