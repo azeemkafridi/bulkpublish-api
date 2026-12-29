@@ -5533,7 +5533,7 @@ if (!HIDE_BILLING_TOOLS) {
         assigned: z.string().optional().describe("me, unassigned, or a teammate's user id."),
         labelId: z.number().optional().describe("Only conversations carrying this Inbox label (list_labels with type inbox). Combined with labelIds, both must match."),
         labelIds: z.array(z.number()).optional().describe("Only conversations carrying ANY of these Inbox labels."),
-        q: z.string().optional().describe("Search the person's name and handle, the message text and the team's internal notes (2 to 100 characters)."),
+        q: z.string().optional().describe("Search the person's name and handle, the message text (not of Discord replies) and the team's internal notes (2 to 100 characters)."),
         cursor: z.string().optional().describe("nextCursor from the previous page."),
         limit: z.number().optional().describe("Page size, 1 to 100 (default 50)."),
       },

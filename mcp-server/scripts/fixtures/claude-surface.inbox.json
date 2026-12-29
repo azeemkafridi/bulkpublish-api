@@ -19588,7 +19588,7 @@
             }
           },
           "q": {
-            "description": "Search the person's name and handle, the message text and the team's internal notes (2 to 100 characters).",
+            "description": "Search the person's name and handle, the message text (not of Discord replies) and the team's internal notes (2 to 100 characters).",
             "type": "string"
           },
           "cursor": {

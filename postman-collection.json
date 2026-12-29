@@ -17844,7 +17844,7 @@
                 {
                   "disabled": false,
                   "description": {
-                    "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored).",
+                    "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored). The text of Discord replies is not searched.",
                     "type": "text/plain"
                   },
                   "key": "q",
@@ -17996,7 +17996,7 @@
                     {
                       "disabled": false,
                       "description": {
-                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored).",
+                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored). The text of Discord replies is not searched.",
                         "type": "text/plain"
                       },
                       "key": "q",
@@ -18150,7 +18150,7 @@
                     {
                       "disabled": false,
                       "description": {
-                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored).",
+                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored). The text of Discord replies is not searched.",
                         "type": "text/plain"
                       },
                       "key": "q",
@@ -18294,7 +18294,7 @@
                     {
                       "disabled": false,
                       "description": {
-                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored).",
+                        "content": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored). The text of Discord replies is not searched.",
                         "type": "text/plain"
                       },
                       "key": "q",

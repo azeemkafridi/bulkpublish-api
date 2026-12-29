@@ -63,7 +63,7 @@ export interface ListConversationsParams {
   labelId?: number;
   /** Comma-separated inbox label ids; matches conversations carrying ANY of them (at most 50 are used). */
   labelIds?: string;
-  /** Search the participant's name and handle, the message text and your team's internal notes (2 to 100 characters). */
+  /** Search the participant's name and handle, the message text and your team's internal notes (2 to 100 characters). The text of Discord replies is not searched. */
   q?: string;
   /** `nextCursor` from the previous page. Opaque. */
   cursor?: string;

@@ -2,10 +2,11 @@
 
 ## 2026-12-29: Discord replies sent in the channel
 
-Spec + Postman, no package change
+Spec + Postman + the wording of `q` in the SDKs and MCP
 
 - `GET /api/posts/{id}/engagement` and the Inbox now include replies to a Discord message sent in the channel with Discord's Reply, as well as those in its thread. An answer goes to wherever the reply was written. Before, a message with no thread always returned empty `comments`.
 - When reading replies is turned off for a Discord server on the Channels page, `comments` is empty and `commentsNotice` says so.
+- `q` on `GET /api/inbox/conversations` no longer searches the text of Discord replies, which are now stored encrypted. Names and your team's notes are still searched.
 
 ## 2026-12-29: Hosted MCP server, media links
 

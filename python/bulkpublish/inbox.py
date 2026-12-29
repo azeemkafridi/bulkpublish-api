@@ -128,7 +128,8 @@ class InboxResource:
             channel_id: Only this channel.
             assigned: ``"me"``, ``"unassigned"``, or a teammate's user id.
             q: Search the participant's name and handle, the message text and
-                your team's internal notes (2 to 100 characters).
+                your team's internal notes (2 to 100 characters). The text of
+                Discord replies is not searched.
             cursor: ``nextCursor`` from the previous page (opaque).
             limit: Page size, 1 to 100 (default 50).
             offset: Skip this many conversations, for numbered pages. Ignored

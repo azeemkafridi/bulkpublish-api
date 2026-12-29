@@ -4146,7 +4146,7 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored).",
+            "description": "**optional** — Search the participant's name and handle and the message text, including your team's internal notes (2 to 100 characters; shorter is ignored). The text of Discord replies is not searched.",
             "schema": {
               "type": "string"
             }
