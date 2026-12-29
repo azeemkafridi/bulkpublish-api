@@ -338,6 +338,11 @@ export interface Channel {
    * On an Instagram channel, `connectionMethod` is `facebook` when the account
    * was connected through Facebook, which is the only way to add music to a
    * Reel (`platformSpecific.instagram.audio`).
+   * On a Mastodon channel, `mastodonMaxChars` is the longest post the
+   * account's server takes, read when the account is connected and present
+   * when the server states it; without it the limit is 500. Reconnect a
+   * channel connected earlier to read it. A post to several Mastodon accounts
+   * is held to the smallest of their limits.
    * On any channel, `missingPermissions` (when present) lists the features the
    * account cannot use until it is reconnected, keyed by feature (`comments`,
    * `insights` for analytics, `messages` or `mentions`), each value the ISO
@@ -351,6 +356,7 @@ export interface Channel {
         xSubscription?: string;
         xSubscriptionCheckedAt?: string;
         connectionMethod?: string;
+        mastodonMaxChars?: number;
         missingPermissions?: Partial<Record<MissingPermissionFeature, string>>;
       })
     | null;
@@ -936,6 +942,12 @@ export interface CreatePostParams {
    * `reel` 3–90s, `story` 3–60s; threads `video`/`carousel` up to 5min; linkedin 3s–30min; pinterest
    * `video_pin` at least 4s; snapchat `story` 5–60s, `spotlight` 6–60s (`saved_story` is not checked).
    *
+   * Two more checks on the attached files, refused the same way with a sentence saying what to change:
+   * an instagram `feed_photo` must be between 9:16 (tall) and 1.91:1 (wide), and the first photo of an
+   * instagram `carousel` no taller than 9:16 (`story` is not checked); a tiktok video must have 23 to 60
+   * frames per second. A file that has not been measured yet passes, and the rules are checked again when
+   * the post is due.
+   *
    * @example { instagram: 'reel', facebook: 'story' }
    */
   postTypeOverrides?: Record<string, string>;
@@ -1021,7 +1033,7 @@ export interface CreatePostParams {
    * - **mastodon**: Optional: `visibility` (public|unlisted|private|direct), `spoilerText`, `language`, `repostId` (with post type `repost`: status URL or ID to boost),
    *   `poll` (`{ options: 2-4 strings of 1-50 chars, expiresIn: 300-2629746 seconds, multiple?, hideTotals? }`; not with media), `sensitive` (hides attached media), `quoteId`
    *   (URL or status ID on your own server; needs a server running Mastodon 4.5 or later). `poll` and `quoteId` apply to the first post of a thread; `sensitive` to every part
-   * - **threads**: Optional: `repostId` (with post type `repost`: the numeric Threads post ID to repost), `quotePostId`, `topicTag` (one topic, no leading '#', no periods or ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post)), `locationId` (numeric place ID from `GET /api/channels/{id}/options?q=<place>`; needs location tagging granted on the channel),
+   * - **threads**: Optional: `repostId` (with post type `repost`: the numeric Threads post ID to repost), `quotePostId`, `topicTag` (one topic, up to 50 characters, no leading '#', no periods or ampersands; a longer value is rejected with a 400 `VALIDATION_ERROR`; on a video it is left out when the caption's first hashtag names a different topic (one topic per post)), `locationId` (numeric place ID from `GET /api/channels/{id}/options?q=<place>`; needs location tagging granted on the channel),
    *   `replyControl` (`'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only'`; default `everyone`; the post itself and the first part of a thread, never later replies),
    *   `pollOptions` (2-4 strings of 1-25 chars; text-only posts, left out on image/video/carousel), `linkAttachment` (public http(s) URL shown as the preview card on a text post; Threads refuses more than 5 links in total),
    *   `isAiGenerated` (boolean: shows Threads' "AI info" label on a text, image, video or carousel post and on every part of a thread; only `true` is sent)
@@ -1099,7 +1111,8 @@ export interface CreatePostParams {
    * Per-platform content overrides for different character limits.
    * Use for platforms with lower limits (x: 280, or 25,000 for an account with a paid
    * X subscription, and a post to several X accounts uses the smallest of their
-   * limits; bluesky: 300, pinterest/threads/mastodon: 500).
+   * limits; bluesky: 300, pinterest/threads: 500; mastodon: 500, or the limit of
+   * the account's own server when it states one, see `Channel.metadata.mastodonMaxChars`).
    *
    * @example { bluesky: 'Short version', linkedin: 'Longer professional version' }
    */

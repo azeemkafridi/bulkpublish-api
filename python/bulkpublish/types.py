@@ -246,6 +246,11 @@ class Channel(TypedDict, total=False):
     #: On an Instagram channel, ``connectionMethod`` is ``facebook`` when the
     #: account was connected through Facebook, which is the only way to add
     #: music to a Reel (``platformSpecific.instagram.audio``).
+    #: On a Mastodon channel, ``mastodonMaxChars`` (int) is the longest post
+    #: the account's server takes, read when the account is connected and
+    #: present when the server states it; without it the limit is 500.
+    #: Reconnect a channel connected earlier to read it. A post to several
+    #: Mastodon accounts is held to the smallest of their limits.
     #: On any channel, ``missingPermissions`` (when present) lists the features
     #: the account cannot use until it is reconnected: a dict keyed by feature
     #: (``comments``, ``insights`` for analytics, ``messages`` or

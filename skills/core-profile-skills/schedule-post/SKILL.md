@@ -97,7 +97,7 @@ when you set none.
 | Lemmy | `lemmy` | `post` |
 | Website | `website` | `article` |
 
-Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger, Lemmy and Website take images only; WordPress also takes up to 5 videos. Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.
+Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger, Lemmy and Website take images only; WordPress also takes up to 5 videos. Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s. Two more checks refuse a post with a sentence saying what to change: an Instagram feed photo must be between 9:16 (tall) and 1.91:1 (wide) and the first photo of an Instagram carousel no taller than 9:16 (stories are not checked), and a TikTok video must have 23 to 60 frames per second.
 
 ## Team approval
 
@@ -145,7 +145,7 @@ even when they are scheduled and overdue.
 | Bluesky | 300 |
 | Pinterest | 500 |
 | Google Business | 1,500 |
-| Mastodon | 500 (a link counts as 23) |
+| Mastodon | 500, or the limit of the account's own server when it states one (`metadata.mastodonMaxChars`); several Mastodon accounts use the smallest; a link counts as 23 |
 | Discord | 2,000 |
 | Telegram | 4,096 |
 | Snapchat | 160 (Spotlight description; plain stories send no text) |

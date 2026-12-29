@@ -127,7 +127,7 @@ See the [Partners guide](../guides/partners.md) for the whole flow.
 | Threads | `text`, `image`, `video`, `carousel` | Optional | — | 500 |
 | Bluesky | `post` | Optional (max 4 images or 1 video) | — | 300 |
 | GMB | `standard`, `event`, `offer` | Optional (image only) | dates for event | 1,500 |
-| Mastodon | `post` | Optional (max 4 images or 1 video) | — | 500 |
+| Mastodon | `post` | Optional (max 4 images or 1 video) | — | 500, or the account's own server limit |
 | Tumblr | `post` | Optional (up to 30 images, or 1 video) | — | 32,768 |
 | Snapchat | `story`, `saved_story`, `spotlight` | **Exactly 1 image or video** (Spotlight: video only) | — | 160 |
 | Shopify Blog | `article` | Optional (images only, first one used) | — (`title` defaults to the first line) | 100,000 |

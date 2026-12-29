@@ -194,7 +194,7 @@ approver passes `whenLate: "publish"` to `approve_post` (`"hold"` forces draft).
 | LinkedIn | 3,000 | no |
 | Threads | 500 | yes |
 | Bluesky | 300 | yes |
-| Mastodon | 500 | yes |
+| Mastodon | 500 (or the account's own server limit, `metadata.mastodonMaxChars`) | yes |
 | TikTok | 2,200 | no |
 | YouTube | 5,000 | no |
 | Pinterest | 500 | no |

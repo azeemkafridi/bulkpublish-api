@@ -123,7 +123,7 @@ even when they are scheduled and overdue.
 | Bluesky | 300 |
 | Pinterest | 500 |
 | Google Business | 1,500 |
-| Mastodon | 500 (a link counts as 23) |
+| Mastodon | 500, or the limit of the account's own server when it states one (`metadata.mastodonMaxChars`); several Mastodon accounts use the smallest; a link counts as 23 |
 | Discord | 2,000 |
 | Telegram | 4,096 |
 | Snapchat | 160 (Spotlight description; plain stories send no text) |

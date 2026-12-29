@@ -361,6 +361,8 @@ key, or a network-level one that is not a string or `null`, is refused with
 | `story` | Photo or video story (disappears after 24h) |
 | `carousel` | 2 to 20 photos/videos in a swipeable post |
 
+A `feed_photo` must be between 9:16 (tall) and 1.91:1 (wide), and the first photo of a `carousel` no taller than 9:16. See [Media Checks](#media-checks).
+
 ### Options
 
 ```json
@@ -507,6 +509,10 @@ video file is passed to TikTok exactly as uploaded, without re-encoding, so
 quality depends on the source file and on TikTok's own processing. TikTok
 recommends MP4 with H.264, and accepts 23 to 60 fps and 360 to 4096 pixels on
 each side.
+
+**Frame rate.** A video outside 23 to 60 frames per second is refused with
+`400 VALIDATION_ERROR` when the post is created, updated or published. See
+[Media Checks](#media-checks).
 
 **`sendToDrafts`.** TikTok notifies the creator in the app, where they add a
 sound, choose who can view the post and publish it themselves. With
@@ -811,7 +817,7 @@ and `communityId` apply to the first post only. None of these applies to a `repo
 | Field | Type | Description |
 |-------|------|-------------|
 | `quotePostId` | string | ID of a Threads post to quote. On a thread it applies to the first post |
-| `topicTag` | string | One topic per post, without a leading `#`. A value containing a period or an ampersand is rejected with `400 VALIDATION_ERROR`. On a video, if the caption's first hashtag names a different topic, the caption is published as written and `topicTag` is left out: Threads allows one topic per post, and the caption's first hashtag is then the post's topic. |
+| `topicTag` | string | One topic per post, up to 50 characters, without a leading `#`. A longer value, or one containing a period or an ampersand, is rejected with `400 VALIDATION_ERROR`. On a video, if the caption's first hashtag names a different topic, the caption is published as written and `topicTag` is left out: Threads allows one topic per post, and the caption's first hashtag is then the post's topic. |
 | `locationId` | string | Numeric place ID from `GET /api/channels/{id}/options?q=<place>` on the Threads channel. Location search answers `{ "unavailable": true }` until the connected account has granted location tagging; reconnect the channel after it is enabled. |
 
 Both apply to the root post of a thread, never to its replies.
@@ -960,7 +966,7 @@ Big news with @[Acme Corp](urn:li:organization:1337) and @[Jane Doe](urn:li:pers
 ### Media rules
 
 - **Images:** JPEG, PNG, GIF — up to 10 MB each, max 20 per post.
-- **Video:** MP4 — up to 500 MB, 3–1800 s, max 1 per post.
+- **Video:** MP4, up to 500 MB, 3 seconds to 30 minutes long, max 1 per post.
 - **Character limit:** 3,000.
 
 ### Account types
@@ -1025,7 +1031,11 @@ every part. None applies to a `repost`. A poll with media is rejected with
 
 - Thread posts (multi-part) are supported.
 - Up to 4 media attachments per post.
-- Character limit depends on the instance (typically 500).
+- Character limit: 500, or the limit of the account's own server when it states
+  one. The limit is read when the account is connected and returned as
+  `metadata.mastodonMaxChars` on `GET /api/channels`. An account connected
+  before the limit was read keeps 500 until it is reconnected. A post to several
+  Mastodon accounts is held to the smallest of their limits.
 
 ---
 
@@ -1623,7 +1633,7 @@ Each platform enforces its own character limit on the `content` field:
 | LinkedIn | 3,000 |
 | Pinterest | 500 |
 | Google Business | 1,500 |
-| Mastodon | 500 (varies by instance) |
+| Mastodon | 500, or the limit of the account's own server when it states one (`metadata.mastodonMaxChars` on the channel) |
 | Tumblr | 32,768 |
 | Discord | 2,000 |
 | Telegram | 4,096 (1,024 when the text rides as a media caption) |
@@ -1633,6 +1643,21 @@ Each platform enforces its own character limit on the `content` field:
 | Lemmy | 10,000 |
 
 BulkPublish validates content length per platform before creating the post and returns an error if any platform's limit is exceeded.
+
+The error message names the network and the limit, for example `X: content exceeds 280 character limit (300)`. The wording of these sentences can change, so branch on the `VALIDATION_ERROR` code and show the message to the person, without matching on its text.
+
+## Media Checks
+
+A post is refused with `400 VALIDATION_ERROR`, and a sentence saying what to change, when an attached file's measurements break a rule the network enforces. The checks run when a post is created, updated or published:
+
+| Network | Rule |
+|---|---|
+| Instagram `feed_photo` | The photo must be between 9:16 (tall) and 1.91:1 (wide) |
+| Instagram `carousel` | The first photo must be no taller than 9:16 |
+| TikTok video | 23 to 60 frames per second |
+| Video length | Checked per post type where the network states one, for example a Facebook Reel 3 to 90 seconds and a LinkedIn video 3 seconds to 30 minutes |
+
+Instagram Stories are not checked for shape. A file that has not been measured yet passes, and the same rules are checked again when the post is due. An example message: `LinkedIn: the video must be 3 seconds to 30 minutes long (this one is 2 seconds)`.
 
 ### Link tracking and the limit
 

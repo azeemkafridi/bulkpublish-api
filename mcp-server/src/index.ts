@@ -747,7 +747,7 @@ export const PLATFORM_SPECIFIC_SCHEMA = z
         topicTag: z
           .string()
           .optional()
-          .describe("One topic tag for the post, without a leading '#'. Must not contain periods or ampersands. On a video it is left out when the caption's first hashtag names a different topic (Threads allows one topic per post)."),
+          .describe("One topic tag for the post, up to 50 characters, without a leading '#'. Must not contain periods or ampersands; a longer value is refused. On a video it is left out when the caption's first hashtag names a different topic (Threads allows one topic per post)."),
         locationId: z
           .string()
           .optional()
@@ -2231,7 +2231,7 @@ function buildServer(
 server.registerTool(
   "list_channels",
   {
-    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
+    description: "List all connected social media channels (X/Twitter, Instagram, LinkedIn, Facebook, TikTok, etc.). Returns channel ID, platform, account name, and token status, plus a `capabilities` object saying whether the caller may create, publish or approve posts. Check that before attempting a write rather than discovering the permission from a 403. A read-only API key reports false for all three: it can read everything here but every change is refused. On an X channel, `metadata.xSubscription` of `Basic`, `Premium` or `PremiumPlus` means the account may post up to 25,000 characters; any other value, or none, means 280 (reconnect the channel after subscribing). On a Mastodon channel, `metadata.mastodonMaxChars` is the longest post the account's server takes, when the server states it; without it the limit is 500 (reconnect a channel connected earlier to read it). On any channel, `metadata.missingPermissions` (when present) lists features the account cannot use until it is reconnected, keyed by `comments`, `insights` (analytics), `messages` or `mentions`, each with the time it was found missing; everything else on the account keeps working. Tell the user which feature is affected and that reconnecting the channel and approving every permission turns it on (e.g. \"reconnect this account to enable comments\").",
     inputSchema: {
       active: z
         .boolean()
@@ -2387,6 +2387,7 @@ server.registerTool(
         .describe(
           "The post text content. Optional — defaults to empty for media-only posts. " +
           "X allows 280 characters, or 25,000 when every X channel on the post has a paid X subscription (metadata.xSubscription Basic, Premium or PremiumPlus in list_channels). " +
+          "Mastodon allows 500 characters, or the limit of the account's own server when it states one (metadata.mastodonMaxChars in list_channels); a post to several Mastodon accounts is held to the smallest of their limits. " +
           "LinkedIn mentions: write @[Display Name](urn:li:organization:ID) for a Page or @[Display Name](urn:li:person:ID) for a person; " +
           "search_mentions on a LinkedIn channel returns ready-made Page tokens. The token publishes as a real mention on LinkedIn and as plain @Display Name on other channels. " +
           "Facebook Page mentions: write @[Display Name](facebook:page:PAGE_ID); it publishes as a real mention on Facebook (in the post text and in a first comment) and as plain @Display Name on other channels." +

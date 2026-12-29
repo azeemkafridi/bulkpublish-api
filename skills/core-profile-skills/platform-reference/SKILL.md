@@ -14,7 +14,7 @@ description: Complete reference for the 15 BulkPublish social platforms, the sev
 - **Dribbble** requires an image of exactly 400×300, 800×600 or 1600×1200 pixels
 - **Blogger** needs `platformSpecific.blogger.blogId` when the account has several blogs and no default blog
 - **Instagram** defaults to `feed_photo` — set `postTypeOverrides.instagram` for video content
-- Use `platformContent` for shorter text on platforms with low char limits (Bluesky 300, Pinterest/Threads/Mastodon 500)
+- Use `platformContent` for shorter text on platforms with low char limits (Bluesky 300, Pinterest/Threads 500, Mastodon 500 or its server's own limit)
 
 ## Post types at a glance
 
@@ -103,7 +103,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | `story` | 1 image OR 1 video required | Disappears after 24h |
 | `carousel` | 2-20 images/videos required | Mixed media OK |
 
-**Media specs:** Image max 8MB (jpg/jpeg only). Video max 1GB (mp4/mov). Reel and feed video 3s–15min, Story video 3–60s; carousel videos are not length-checked.
+**Media specs:** Image max 8MB (jpg/jpeg only). Video max 1GB (mp4/mov). Reel and feed video 3s–15min, Story video 3–60s; carousel videos are not length-checked. A single feed photo must be between 9:16 (tall) and 1.91:1 (wide), and a carousel's first photo no taller than 9:16, or the post is refused; Stories are not checked for shape.
 
 **platformSpecific options:**
 - `collaborators` — string (comma-separated) or array of usernames, without a leading `@`. Tagged as co-authors. Post types `feed_photo`, `feed_video`, `reel` and `carousel`; ignored on `story`
@@ -204,7 +204,7 @@ Every value `postTypeOverrides` accepts; the first is the default.
 | `video` (default) | 1 video required | Standard video upload |
 | `photo_slideshow` | 1-35 images, no video | Must be set explicitly: with no type, TikTok images are refused. PNG is converted to JPEG when it publishes. No music unless `autoAddMusic` is true |
 
-**Media specs:** Video max 4GB (mp4/mov), max 1. Image max 20MB (jpg/jpeg/webp), max 35 for slideshow.
+**Media specs:** Video max 4GB (mp4/mov), max 1, 23 to 60 frames per second or the post is refused. Image max 20MB (jpg/jpeg/webp), max 35 for slideshow.
 
 **platformSpecific options:**
 - `privacyLevel` — `PUBLIC_TO_EVERYONE` (default when omitted), `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR`, `SELF_ONLY`; any other value is rejected with 400, and TikTok accepts only the levels the connected account offers
@@ -318,7 +318,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 
 **Media specs:** Image max 8MB (jpg/png), max 20. Video max 500MB (mp4/mov), max 20, each up to 5 min.
 
-**platformSpecific options:** `quotePostId` — quote another Threads post; `topicTag` — one topic, no leading `#`, no periods/ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post); `locationId` — numeric place ID from `get_channel_options` with `q` (only once the channel has granted location tagging); `replyControl` — `everyone` (default), `accounts_you_follow`, `mentioned_only`, `parent_post_author_only`, `followers_only`; `pollOptions` — 2-4 strings of 1-25 chars (text-only posts); `linkAttachment` — public http(s) URL for the preview card on a text post (Threads allows at most 5 links in total); `isAiGenerated` — `true` shows Threads' "AI info" label on every part of the post, set only when the user says the content was made with AI
+**platformSpecific options:** `quotePostId` — quote another Threads post; `topicTag` — one topic, up to 50 characters, no leading `#`, no periods/ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post); `locationId` — numeric place ID from `get_channel_options` with `q` (only once the channel has granted location tagging); `replyControl` — `everyone` (default), `accounts_you_follow`, `mentioned_only`, `parent_post_author_only`, `followers_only`; `pollOptions` — 2-4 strings of 1-25 chars (text-only posts); `linkAttachment` — public http(s) URL for the preview card on a text post (Threads allows at most 5 links in total); `isAiGenerated` — `true` shows Threads' "AI info" label on every part of the post, set only when the user says the content was made with AI
 
 ---
 
@@ -380,7 +380,7 @@ A chain of posts is not a post type here: send `postFormat: "thread"` with `thre
 | Field | Value |
 |---|---|
 | Platform key | `mastodon` |
-| Char limit | 500 |
+| Char limit | 500, or the limit of the account's own server when it states one (`metadata.mastodonMaxChars` in `list_channels`; several Mastodon accounts use the smallest) |
 | Title required | No |
 
 **Post types:**

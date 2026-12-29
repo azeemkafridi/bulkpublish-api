@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29: Media checks, Threads topic length, Mastodon server limits
+
+Node SDK **1.60.0** · Python **0.60.0** · MCP **1.70.0** (folded into the unreleased version) · spec + Postman + guides + skills
+
+- **Two media checks when a post is created, updated or published.** The post is refused with `400 VALIDATION_ERROR` and a sentence saying what to change when an Instagram single feed photo (`feed_photo`) is outside 9:16 (tall) to 1.91:1 (wide), when the first photo of an Instagram `carousel` is taller than 9:16, or when a TikTok video is outside 23 to 60 frames per second. Stories are not checked for shape. A file that has not been measured yet passes, and the rules are checked again when the post is due.
+- **`platformSpecific.threads.topicTag` takes up to 50 characters** (it was 100). A longer value is a `400 VALIDATION_ERROR`.
+- **Mastodon's character limit is 500, or the limit of the account's own server when it states one.** It is read when the account is connected and returned as `metadata.mastodonMaxChars` on `GET /api/channels` (typed in the Node SDK). An account connected earlier keeps 500 until it is reconnected. A post to several Mastodon accounts is held to the smallest of their limits.
+- **Validation messages name the network by its display name and say lengths in words**: `X: content exceeds 280 character limit (300)` (it was `x: content exceeds…`), `LinkedIn: the video must be 3 seconds to 30 minutes long (this one is 2 seconds)`. The `VALIDATION_ERROR` code is unchanged; branch on the code, not on the text.
+- MCP: the same facts in the `create_post` inputs, `list_channels`, the media rules the prompts state and the Threads and Mastodon prompts.
+
 ## 2026-12-29: Discord replies sent in the channel
 
 Spec + Postman + the wording of `q` in the SDKs and MCP

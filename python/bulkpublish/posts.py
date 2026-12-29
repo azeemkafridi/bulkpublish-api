@@ -361,7 +361,8 @@ class PostsResource:
                   ``everyone``; the post itself and first part of a thread), ``pollOptions`` (2-4 strings
                   of 1-25 chars; text-only posts), ``linkAttachment`` (public http(s) URL shown as the
                   preview card on a text post; Threads refuses more than 5 links in total), plus
-                  ``topicTag`` (left out on a video whose caption's first hashtag names a
+                  ``topicTag`` (up to 50 characters, a longer value is rejected with a 400
+                  ``VALIDATION_ERROR``; left out on a video whose caption's first hashtag names a
                   different topic: one topic per post), ``locationId``, ``quotePostId``,
                   ``isAiGenerated`` (bool: shows
                   Threads' "AI info" label on a text, image, video or carousel post and on every
@@ -491,7 +492,9 @@ class PostsResource:
             platform_content: Per-platform content overrides for different char limits
                 (x: 280, or 25,000 for an account with a paid X subscription, and a
                 post to several X accounts uses the smallest of their limits;
-                bluesky: 300, pinterest/threads/mastodon: 500, etc.).
+                bluesky: 300, pinterest/threads: 500; mastodon: 500, or the limit
+                of the account's own server when it states one, see
+                ``metadata["mastodonMaxChars"]`` on the channel; etc.).
             platform_media_file_ids: Which of the attached media each platform
                 publishes, keyed by platform, e.g.
                 ``{"instagram": [12, 14], "x": [12], "linkedin": []}``. A
@@ -547,6 +550,14 @@ class PostsResource:
                 ``video``/``carousel`` up to 5min; linkedin 3s–30min; pinterest
                 ``video_pin`` at least 4s; snapchat ``story`` 5–60s,
                 ``spotlight`` 6–60s (``saved_story`` is not checked).
+
+                Two more checks on the attached files, refused the same way with a
+                sentence saying what to change: an instagram ``feed_photo`` must be
+                between 9:16 (tall) and 1.91:1 (wide), and the first photo of an
+                instagram ``carousel`` no taller than 9:16 (``story`` is not
+                checked); a tiktok video must have 23 to 60 frames per second. A
+                file that has not been measured yet passes, and the rules are
+                checked again when the post is due.
 
             request_approval: Set ``True`` to hold a scheduled post for team
                 approval (``approvalStatus`` becomes ``"pending"``; default

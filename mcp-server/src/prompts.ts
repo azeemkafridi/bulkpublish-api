@@ -63,7 +63,8 @@ export const MEDIA_RULES =
   "Media rules the server enforces: YouTube needs a video. TikTok needs a video, or 1 to 35 images with postTypeOverrides.tiktok 'photo_slideshow' (images only, no video); neither goes on a text-only post. " +
   "Instagram defaults to a feed photo, so a video needs postTypeOverrides.instagram 'reel' or 'feed_video', and a carousel needs at least 2 files. " +
   "A Pinterest carousel takes 2 to 5 images. Every Snapchat post needs exactly one image or video. A Dribbble shot needs an image of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB, and no video. WordPress.com, Ghost, DEV, Blogger, Lemmy and Website take images only; WordPress also takes up to 5 videos. " +
-  "Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s.";
+  "Video lengths are checked when the post is scheduled or published: Instagram reel/feed_video 3s to 15min, story 3s to 60s; Facebook reel 3s to 90s, story 3s to 60s; Threads video up to 5min; LinkedIn 3s to 30min; Pinterest video pin at least 4s; Snapchat story 5s to 60s, spotlight 6s to 60s. " +
+  "Two more checks refuse a post with a sentence saying what to change: an Instagram feed photo must be between 9:16 (tall) and 1.91:1 (wide) and the first photo of an Instagram carousel no taller than 9:16 (stories are not checked), and a TikTok video must have 23 to 60 frames per second.";
 
 const THREAD_RULES =
   "Threads (chains of posts, each replying to the one before) publish on X, Threads, Bluesky and Mastodon only, so put only those channels on a thread post. " +
@@ -117,7 +118,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
     label: "Threads",
     guide: (ctx) =>
       "Post types (postTypeOverrides.threads): text, image, video, carousel, repost; it also takes thread posts. Video up to 5 minutes. " +
-      "platformSpecific.threads: `topicTag` (one tag, no #, no periods or ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post)); `replyControl` (everyone, accounts_you_follow, mentioned_only, parent_post_author_only, followers_only); " +
+      "platformSpecific.threads: `topicTag` (one tag, up to 50 characters, no #, no periods or ampersands; on a video it is left out when the caption's first hashtag names a different topic (one topic per post)); `replyControl` (everyone, accounts_you_follow, mentioned_only, parent_post_author_only, followers_only); " +
       "`pollOptions` (2 to 4, each 1 to 25 characters, text posts only); `linkAttachment` (preview card on a text post; more than 5 links in total is refused); `quotePostId`; `repostId` (numeric ID) with type 'repost'; `isAiGenerated` true for Threads' AI info label on every part, only when the user says it was made with AI; " +
       (ctx.has("get_channel_options")
         ? "`locationId` from get_channel_options with a `q` search (only once the channel has granted location tagging)."
@@ -158,7 +159,7 @@ const PLATFORM_GUIDES: Record<string, PlatformGuide> = {
   mastodon: {
     label: "Mastodon",
     guide: () =>
-      "Post types (postTypeOverrides.mastodon): post, thread, repost. A link counts as 23 characters. " +
+      "Post types (postTypeOverrides.mastodon): post, thread, repost. Up to 500 characters, or the limit of the account's own server when it states one (metadata.mastodonMaxChars in list_channels; several Mastodon accounts use the smallest). A link counts as 23 characters. " +
       "platformSpecific.mastodon: `poll` (2 to 4 options of 1 to 50 characters, `expiresIn` 300 to 2629746 seconds, optional `multiple` and `hideTotals`; not with media), `sensitive` (hides media behind a click), " +
       "`quoteId` (needs a server on Mastodon 4.5 or later), `repostId` to boost with type 'repost'.",
   },
