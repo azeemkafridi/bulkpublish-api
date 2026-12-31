@@ -1,4 +1,6 @@
 # BulkPublish MCP Server
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-azeemkafridi-bulkpublish-api-d5800bab/badge.svg)](https://www.tensorblock.co/mcp/servers/github-azeemkafridi-bulkpublish-api-d5800bab)
+
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude and other AI assistants interact with the BulkPublish social media publishing API.
 
